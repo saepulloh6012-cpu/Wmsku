@@ -1,5 +1,7 @@
 # Master item di Supabase
 
+> **Cara cepat:** `setup.sql` menggabungkan `schema.sql` (master item) dan `sync.sql` (data bersama) dalam satu file. Tempel di SQL Editor, ganti email di baris paling bawah, Run. Dua file lama tetap ada dan tidak berubah.
+
 Master item (kode + nama) disimpan sekali di Supabase. Aplikasi hanya **membaca**-nya untuk daftar pilihan "Barang lain". File adjustment tetap memakai **Kode Item** dari item yang dipilih.
 
 ## Pasang (sekali)
