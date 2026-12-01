@@ -1,5 +1,6 @@
 {
-  "url": "",
-  "anonKey": "",
-  "table": "items_master"
+  "url": "https://gmpbmzmahoimbuwlvqkf.supabase.co",
+  "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdtcGJtem1haG9pbWJ1d2x2cWtmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzMwNjgsImV4cCI6MjExMTcwOTA2OH0.nILAcaXDrJ9B5E9bN4bWQpJFHhNLTwvmd_AVJ7zVM0I",
+  "table": "items_master",
+  "sync": true
 }
