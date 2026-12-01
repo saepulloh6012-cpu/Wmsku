@@ -16,6 +16,8 @@ export type AdjKey = "site" | "loc" | "ketN" | "ketA" | "ketS" | "kat";
 export interface Conf {
   rev: number; people: Person[]; areas: Area[]; racks: Record<string, RackCfg>; sched: Sched[];
   primary: string; strict: boolean; adj: Record<AdjKey, string>;
+  /* waktu (ms) "Reset SO": hasil SO yang lebih lama dianggap sudah dikosongkan di semua perangkat. Tidak ada = tidak pernah direset. */
+  resetAt?: number;
 }
 export interface Item { s: string; n: string; q: number; x?: number; ag?: number | null; sg?: string; bs?: number; bm?: number }
 export interface Rack { area: string; status: string; items: Item[] }

@@ -2,7 +2,7 @@
 import type { AdjKey, Entry, Rack } from "../lib/types.ts";
 import { nat, rid, today } from "../lib/util.ts";
 import { ADJL, fixEntry, legacyEntry, normalize, validEntry } from "../domain/config.ts";
-import { areaObj, conf, curDone, entries, me, role, saves, visibleAreas } from "../domain/derive.ts";
+import { areaObj, conf, curDone, entries, me, pname, role, saves, visibleAreas } from "../domain/derive.ts";
 import { qtyNum, txt } from "../domain/parse.ts";
 import { D, R, S, emit, save } from "./state.ts";
 import { ask, info, notify } from "./ui.ts";
@@ -78,6 +78,50 @@ export function restore(f?: File) {
     notify("ok", "Cadangan dipulihkan", { detail: `${okR.filter(([, r]) => allow.has(r.area)).length} rak · ${tambah} hasil SO ditambahkan`, key: "restore" });
   };
   rd.readAsText(f);
+}
+/* ---- Backup Excel hasil SO + Reset SO (Admin) ---- */
+const AKSI: Record<string, string> = { ok: "Selesai", batal: "Batal", simpan: "Simpan SO" };
+/* Excel semua hasil SO yang sedang berlaku: sheet "Hasil SO" (satu baris per item) dan "Ringkasan" (satu baris per kejadian). false = gagal dibuat */
+export async function dlSO(): Promise<boolean> {
+  let X: any; try { X = await loadXlsx(); } catch { notify("er", "Backup Excel gagal", { detail: XLSX_MSG, key: "so-xlsx" }); return false; }
+  const list = entries(), wkt = (e: Entry) => new Date(e.t).toLocaleString("id-ID"), tipe = (e: Entry) => (e.type === "item" ? "Item" : "Stock");
+  const detail: unknown[][] = [], ring: unknown[][] = [];
+  list.forEach((e) => {
+    const rak = e.a === "simpan" ? `${e.ids?.length || 0} rak` : e.rack, pic = pname(e.pic) || e.name, aksi = AKSI[e.a] || e.a;
+    const dif = e.rows.reduce((t, x) => t + (+x.act - +x.sys), 0);
+    ring.push([wkt(e), rak, e.area, pic, aksi, e.a === "ok" ? tipe(e) : "", e.rows.length, e.a === "ok" ? Math.round(dif * 1e6) / 1e6 : ""]);
+    if (!e.rows.length) detail.push([wkt(e), rak, e.area, pic, aksi, e.a === "ok" ? tipe(e) : "", "", "", "", "", "", ""]);
+    e.rows.forEach((x) => detail.push([wkt(e), rak, e.area, pic, aksi, tipe(e), x.sku, x.name, +x.sys, +x.act, Math.round((+x.act - +x.sys) * 1e6) / 1e6, x.x ? "Ya" : ""]));
+  });
+  const wb = X.utils.book_new(), sh = (head: string[], rows: unknown[][], w: number[]) => { const ws = X.utils.aoa_to_sheet([head, ...rows]); ws["!cols"] = w.map((x) => ({ wch: x })); return ws; };
+  X.utils.book_append_sheet(wb, sh(["Waktu", "Rak", "Area", "PIC", "Aksi", "Tipe", "Kode Item", "Nama Item", "Sistem", "Aktual", "Selisih", "Item baru"], detail, [20, 14, 8, 18, 10, 8, 16, 34, 10, 10, 10, 10]), "Hasil SO");
+  X.utils.book_append_sheet(wb, sh(["Waktu", "Rak", "Area", "PIC", "Aksi", "Tipe", "Jumlah item", "Total selisih"], ring, [20, 14, 8, 18, 10, 8, 12, 14]), "Ringkasan");
+  const jam = new Date().toTimeString().slice(0, 5).replace(":", "");
+  await saveFile(`hasil_so_${today()}_${jam}.xlsx`, X.write(wb, { bookType: "xlsx", type: "array" })); return true;
+}
+/* Admin: unduh Excel + cadangan, lalu kosongkan hasil SO di semua perangkat. Data rak, pengguna, area, dan jadwal tidak diubah.
+   Caranya: conf.resetAt (semua perangkat mengabaikan hasil yang lebih lama) + dokumen so_log/so_done di database dikosongkan. */
+export async function resetSO() {
+  if (role() !== "admin") { notify("er", "Tidak punya izin", { detail: "Hanya Admin yang bisa mereset SO.", key: "reset" }); return; }
+  const n = entries().filter((e) => e.a === "ok").length;
+  if (!(await ask(`Backup lalu reset SO?\n\n1. Excel dan file cadangan (${n} hasil SO) diunduh dulu.\n2. Semua hasil SO dikosongkan di semua perangkat: rak kembali "belum SO".\n\nData rak, pengguna, area, dan jadwal tidak dihapus. Hasil SO yang belum terkirim dari perangkat lain ikut hilang. Tidak bisa dibatalkan.`, { ok: "Lanjut", danger: true }))) return;
+  const k = await ask("Ketik RESET untuk melanjutkan.", { input: "text", ok: "Backup & reset SO", danger: true });
+  if (String(k ?? "").trim().toUpperCase() !== "RESET") { if (k !== null) notify("in", "Reset dibatalkan", { detail: "Kata konfirmasi tidak cocok.", key: "reset" }); return; }
+  if (!(await dlSO())) { notify("wa", "Reset dibatalkan", { detail: "Backup Excel gagal dibuat, jadi data tidak dihapus.", key: "reset" }); return; }
+  try { await backup(); } catch { /* Excel sudah ada */ }
+  const log = R.log, legacy = R.legacy;
+  if (!(await commit("Reset", (c) => { c.resetAt = Date.now(); return `Reset SO: ${n} hasil SO dikosongkan (sudah dibackup ke Excel)`; }))) return;
+  D.log = []; emit(); save(true);
+  let gagal = 0;
+  if (R.db) {
+    const jobs: [string, unknown][] = [
+      ...Object.entries(log).filter(([, l]) => l.length).map(([id]): [string, unknown] => [`so_log/${id}`, { d: id.slice(0, 10), entries: [] }]),
+      ...[...new Set(legacy.map((e) => e.id.split("|")[1]).filter(Boolean))].map((c): [string, unknown] => [`so_done/${c}`, {}]),
+    ];
+    for (let i = 0; i < jobs.length; i += 5) await Promise.all(jobs.slice(i, i + 5).map(([p, d]) => R.db.doc(p).set(d).catch(() => { gagal++; })));
+  }
+  S.msg = ""; emit();
+  notify(gagal ? "wa" : "ok", "SO sudah di-reset", { detail: gagal ? `${gagal} dokumen di database belum terkosongkan, tetapi hasil lama tidak ditampilkan lagi.` : "Semua hasil SO kembali 0. Backup sudah diunduh.", key: "reset" });
 }
 export async function wipe() {
   const pend = D.log.filter((e) => !e.s).length;

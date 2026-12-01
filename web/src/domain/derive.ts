@@ -13,12 +13,13 @@ let CR: Record<string, Rack> | null = null;
 onDirty(() => { CR = null; });
 const TS = new WeakMap<Entry, number>();
 const ts = (e: Entry) => { let t = TS.get(e); if (t === undefined) { t = Date.parse(e.t); TS.set(e, t); } return t; };
-const stale = () => !CE || CK[0] !== R.log || CK[1] !== R.legacy || CK[2] !== D.log || CK[3] !== D.log.length;
+const stale = () => !CE || CK[0] !== R.log || CK[1] !== R.legacy || CK[2] !== D.log || CK[3] !== D.log.length || CK[4] !== D.conf?.resetAt;
 export function entries(): Entry[] {
   if (!stale()) return CE!; const m = new Map<string, Entry>();
   [R.legacy, ...Object.values(R.log), D.log].forEach((l) => l.forEach((e) => m.set(e.id, e)));
-  CK = [R.log, R.legacy, D.log, D.log.length]; CD = new Map();
-  return (CE = [...m.values()].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)));
+  const from = D.conf?.resetAt || 0; /* Reset SO: hasil sebelum waktu reset tidak dihitung lagi */
+  CK = [R.log, R.legacy, D.log, D.log.length, D.conf?.resetAt]; CD = new Map();
+  return (CE = [...m.values()].filter((e) => !from || ts(e) >= from).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)));
 }
 /* rak selesai di rentang waktu; entri "batal" membatalkan hasil sejak awal siklusnya. Hasilnya read-only (di-cache). */
 export function doneIn(start: number, end: number): DoneMap {

@@ -131,7 +131,12 @@ function listen(db: any) {
   setTimeout(() => { if (!R.ready) { ready(); emit(); } }, 10000);
   const fail = () => { ready(); emit(); };
   db.doc("so_cfg/main").onSnapshot((s: any) => {
-    if (s.exists) { D.conf = normalize(clone(s.data())); R.cfgRemote = true; save(); }
+    if (s.exists) {
+      D.conf = normalize(clone(s.data())); R.cfgRemote = true;
+      /* Reset SO dari perangkat lain: buang salinan hasil lama di HP ini (kalau tidak, hasil lama yang belum terkirim bisa terkirim lagi) */
+      const dari = D.conf.resetAt || 0; if (dari && D.log.some((e) => Date.parse(e.t) < dari)) D.log = D.log.filter((e) => Date.parse(e.t) >= dari);
+      save();
+    }
     if (!s.metadata.fromCache) { const first = !R.cfgSeen; R.cfgSeen = true; ready(); if (first) { flush(); writeAccount(); } }
     emit(); notifyCheck();
   }, fail);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { progress, role } from "../domain/derive.ts";
 import { DEMO, S, repaint } from "../store/state.ts";
-import { backup, fileIn, paste, restore, resync, wipe } from "../store/data.ts";
+import { backup, dlSO, fileIn, paste, resetSO, restore, resync, wipe } from "../store/data.ts";
 import { warmXlsx } from "../store/files.ts";
 import { ImportNote } from "./SoCard.tsx";
 import { Btn, Card, Note } from "../components/ui.tsx";
@@ -84,6 +84,14 @@ export function DataPage() {
           <details className="cd" id="backup-box"><summary className={lipat}>Cadangan &amp; pemeliharaan</summary>{tombolCadangan}{tombolHapus}</details>
         ) : <>
           <Card title="Cadangan" desc="Simpan salinan data di HP ini, atau pulihkan dari file.">{tombolCadangan}</Card>
+          {(role() === "admin" || role() === "supervisor") && (
+            <Card cls="border-ebd!" title="Backup Excel & reset SO" desc={role() === "admin" ? "Unduh semua hasil SO ke Excel. Reset mengunduh backup dulu, lalu mengosongkan hasil SO di semua perangkat (mulai dari 0). Data rak, pengguna, dan jadwal tetap." : "Unduh semua hasil SO ke Excel. Reset SO hanya bisa dilakukan Admin."}>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <Btn cls="s" icon="down" data-act="dl-so" onClick={dlSO}>Unduh Excel hasil SO</Btn>
+                {role() === "admin" && <Btn cls="dg" icon="trash" data-act="reset-so" onClick={resetSO}>Backup &amp; reset SO</Btn>}
+              </div>
+            </Card>
+          )}
           <Card cls="border-ebd!" title="Hapus data" desc="Menghapus data rak dan hasil SO yang tersimpan di HP ini.">{tombolHapus}</Card>
         </>}
         {DEMO && <Note kind="in">Mode demo: perubahan hanya memengaruhi data contoh.</Note>}

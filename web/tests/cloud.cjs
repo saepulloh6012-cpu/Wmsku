@@ -70,7 +70,7 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     p.setDefaultTimeout(8000); p.on("pageerror", (e) => errs.push(`${name}: ${e.message}`));
     await ctx.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => (window.__clip = t) } }));
     if (seed) await ctx.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, seed);
-    await ctx.route("**/*", (r) => { const u = r.request().url(); if (u.startsWith(SB)) return supabase(r, dev); if (u === "https://app.test/") return r.fulfill({ contentType: "text/html", body: HTML }); if (u === "https://app.test/supabase-config.json") return r.fulfill({ contentType: "application/json", body: JSON.stringify(cfg) }); return r.abort(); });
+    await ctx.route("**/*", (r) => { const u = r.request().url(); if (u.startsWith(SB)) return supabase(r, dev); if (u.includes("xlsx")) return r.fulfill({ contentType: "text/javascript", body: "window.XLSX={utils:{aoa_to_sheet:()=>({}),book_new:()=>({}),book_append_sheet(){}},write:()=>new Uint8Array([1])}" }); if (u === "https://app.test/") return r.fulfill({ contentType: "text/html", body: HTML }); if (u === "https://app.test/supabase-config.json") return r.fulfill({ contentType: "application/json", body: JSON.stringify(cfg) }); return r.abort(); });
     await p.goto("https://app.test/"); devices.push(dev); return dev;
   }
   const connect = async (p, email = "tim@contoh.com", pass = PASS) => { await p.fill("#cl-email", email); await p.fill("#cl-pass", pass); await p.click("#cl-go"); };
@@ -157,6 +157,16 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     await N.locator("#dlgc", { hasText: "3 pengguna: Admin, Manager, Encup" }).waitFor(); await N.click('[data-dlg="yes"]');
     await until(async () => { const l = await serverDocs(), c = l.find((d) => d.path === "so_cfg/main"); return c && c.data.people.length === 3 && l.some((d) => d.path === "so_racks/G_0") && (await logged()).includes("G-08"); }, "cadangan terkirim ke data bersama");
     await baru.ctx.close();
+  }
+
+  /* Reset SO (Admin): backup Excel diunduh, hasil di database dikosongkan, dan Manager ikut melihat 0 tanpa muat ulang; pengaturan tetap */
+  if (!REAL) {
+    await until(async () => (await logged()).length >= 1, "ada hasil di database"); await until(async () => !/0\/3/.test(await total(M)), "manager melihat hasil sebelum reset");
+    await A.setViewportSize({ width: 1280, height: 844 }); await tab(A, "data"); await A.click('[data-act="reset-so"]'); await A.locator('[data-dlg="yes"]').click(); await A.fill("#dlgi", "RESET"); await A.locator('[data-dlg="yes"]').click();
+    await until(async () => (await logged()).length === 0, "hasil SO di database dikosongkan");
+    await until(async () => /0\/3/.test(await total(M)), "Manager melihat 0 setelah reset", 30000);
+    const cfg = (await serverDocs()).find((d) => d.path === "so_cfg/main").data; assert.ok(cfg.resetAt > 0, "resetAt tersimpan di pengaturan bersama"); assert.equal(cfg.people.length, 3, "pengguna tidak berubah");
+    assert.ok((await serverDocs()).some((d) => d.path === "so_racks/G_0"), "data rak tidak dihapus");
   }
 
   /* aturan akses database (hanya dengan PostgreSQL asli) */
