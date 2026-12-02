@@ -56,6 +56,18 @@ Kasus nyata: berkas NOL masih berisi Qty 0 padahal logika sudah diperbaiki, kare
 - **Unduh dan Salin berkas adjustment diblokir** sampai dimuat ulang (dialog menjelaskan alasannya). Cek gagal / offline / `version.json` tidak ada = tidak menghambat kerja lapangan.
 - Deploy **wajib menyertakan `version.json`** (ikut di `dist/`). Tes: `npm run test:version`.
 
+## Pengaman isi berkas (stabilitas)
+Berkas ini langsung mengubah stok WMS, jadi dijaga berlapis. Kode: `domain/adjust.ts`, `domain/adjCheck.ts`, `lib/xlsxAdj.ts` (`verifyXlsx`), `store/files.ts` (`gerbang`).
+- **Kode Item** menjadi angka hanya bila angkanya persis sama dengan teks aslinya (tanpa nol di depan, maksimal 15 digit). Selain itu ditulis sebagai **teks**:
+  `001234` tetap `001234` (bukan 1234) dan kode 20 digit tidak dibulatkan. Kode biasa seperti `1001` tetap angka seperti sebelumnya.
+- **Selisih** dibulatkan 6 desimal dan selisih 0 tidak ditulis (galat pecahan biner, mis. 0,3 vs 0,1+0,2, dulu bisa menghasilkan baris Qty 0).
+- **Qty sistem/aktual bukan angka** (NaN, kosong, tak hingga) tidak lagi ditulis diam-diam; baris itu dilaporkan dan **berkas diblokir**.
+- **Teks sel** (Location, Keterangan, Rak, Kode Item): tab dan baris baru diganti spasi (merusak hasil Salin dan sel Excel).
+- **Pemeriksaan kontrak** sebelum Unduh/Salin: 8 kolom, Tanggal serial valid, Site/Location/Rak/Kode Item/Keterangan/Kategori tidak kosong, **Qty angka dan bukan 0**.
+  Ada pelanggaran = berkas **tidak dibuat**; halaman Hasil menampilkan rak dan item yang bermasalah dan tombol Unduh/Salin terkunci.
+- **Verifikasi bundar** sebelum Unduh: berkas yang baru dibuat dibaca ulang (struktur ZIP, CRC tiap bagian, sheet, sharedStrings) dan **setiap sel dicocokkan** dengan baris sumbernya. Tidak cocok = tidak diberikan.
+- Format kolom, nama sheet, nama berkas, dan logika 2 tahap tidak berubah. Tes: `npm run test:adjguard` (logika + verifikasi, termasuk bit rusak) dan `npm run test:adjgate` (layar).
+
 ## Bukti
 `tests/adjust.mjs`: contoh di atas + 6.000 rak acak (tipe Stock dan Item) dengan simulasi WMS (Tahap 1 → Tahap 2): stok akhir tiap item **selalu sama** dengan hitungan fisik; item sesuai tidak muncul di berkas mana pun; Tahap 1 berisi persis item WMS yang tidak ada fisiknya.
 `tests/parity.mjs` tetap membandingkan `build()` (Stock dan NOL) dengan HTML lama untuk skenario **tanpa** rak tipe Item (logika Stock tidak berubah).

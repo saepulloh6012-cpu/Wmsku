@@ -19,7 +19,8 @@ const xf = (fmt: number, extra = "") => `<xf numFmtId="${fmt}" fontId="0" fillId
 const STYLES = `${XML}<styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\/mm\\/yyyy;@"/></numFmts><fonts count="1"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(0)}${xf(1, ' applyNumberFormat="1"')}${xf(164, ' applyNumberFormat="1"')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
 /* karakter yang tidak sah di XML dibuang agar berkas tidak rusak */
-const esc = (s: string) => s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const bersih = (s: string) => s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g, "");
+const esc = (s: string) => bersih(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function sheetParts(head: string[], rows: Cell[][]) {
   const text: string[] = [], seen = new Map<string, number>(); let uses = 0;
@@ -61,4 +62,38 @@ function zip(files: [string, string][]) {
 export function adjXlsx(head: string[], rows: Cell[][]): ArrayBuffer {
   const { sheet, sst } = sheetParts(head, rows);
   return zip([["[Content_Types].xml", TYPES], ["_rels/.rels", ROOT_RELS], ["xl/workbook.xml", WORKBOOK], ["xl/_rels/workbook.xml.rels", BOOK_RELS], ["xl/styles.xml", STYLES], ["xl/sharedStrings.xml", sst], ["xl/worksheets/sheet1.xml", sheet]]).buffer as ArrayBuffer;
+}
+
+/* Pemeriksaan bundar: baca ulang berkas yang baru dibuat dan cocokkan SETIAP sel dengan baris sumbernya (struktur ZIP, CRC, sheet, sharedStrings).
+   Mengembalikan daftar masalah; kosong = berkas utuh dan isinya persis sama. Dipakai sebelum berkas diberikan ke pengguna. */
+const unesc = (t: string) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+export function verifyXlsx(buf: ArrayBuffer, head: string[], rows: Cell[][]): string[] {
+  const b = new Uint8Array(buf), dv = new DataView(buf), dec = new TextDecoder(), files = new Map<string, string>();
+  const e = b.length - 22;
+  if (e < 0 || dv.getUint32(e, true) !== 0x06054b50) return ["berkas bukan ZIP yang sah"];
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    if (p + 46 > b.length || dv.getUint32(p, true) !== 0x02014b50) return ["direktori ZIP rusak"];
+    const method = dv.getUint16(p + 10, true), crc = dv.getUint32(p + 16, true), size = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), at = dv.getUint32(p + 42, true), name = dec.decode(b.subarray(p + 46, p + 46 + nl));
+    if (at + 30 > b.length || dv.getUint32(at, true) !== 0x04034b50) return [`bagian ${name}: header lokal rusak`];
+    const start = at + 30 + dv.getUint16(at + 26, true) + dv.getUint16(at + 28, true), data = b.subarray(start, start + size);
+    if (method !== 0 || size !== usize || start + size > b.length) return [`bagian ${name}: ukuran tidak sesuai`];
+    if (crc32(data) !== crc) return [`bagian ${name}: CRC tidak cocok (data rusak)`];
+    files.set(name, dec.decode(data)); p += 46 + nl + el + cl;
+  }
+  for (const f of ["[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/styles.xml", "xl/sharedStrings.xml", "xl/worksheets/sheet1.xml"]) if (!files.has(f)) return [`bagian ${f} tidak ada`];
+  const sst = [...files.get("xl/sharedStrings.xml")!.matchAll(/<si><t[^>]*>([\s\S]*?)<\/t><\/si>/g)].map((m) => unesc(m[1]));
+  const xr = [...files.get("xl/worksheets/sheet1.xml")!.matchAll(/<row r="(\d+)">([\s\S]*?)<\/row>/g)], all = [head, ...rows], out: string[] = [];
+  if (xr.length !== all.length) return [`jumlah baris di berkas ${xr.length}, seharusnya ${all.length}`];
+  xr.forEach((m, i) => {
+    const cells = [...m[2].matchAll(/<c r="([A-Z]+)(\d+)"(?: s="\d+")?( t="s")?><v>([^<]*)<\/v><\/c>/g)], want = all[i];
+    if (+m[1] !== i + 1 || cells.length !== want.length) { out.push(`baris ${i + 1}: jumlah kolom ${cells.length}, seharusnya ${want.length}`); return; }
+    cells.forEach((c, k) => {
+      const v = want[k], isText = !!c[3], got = isText ? sst[+c[4]] : Number(c[4]);
+      const same = typeof v === "number" && Number.isFinite(v) ? !isText && got === v : isText && got === bersih(String(v));
+      if (c[1] !== String.fromCharCode(65 + k) || +c[2] !== i + 1 || !same) out.push(`baris ${i + 1}, kolom ${head[k] ?? k + 1}: isi berkas tidak sama dengan sumber`);
+    });
+  });
+  return out.slice(0, 20);
 }

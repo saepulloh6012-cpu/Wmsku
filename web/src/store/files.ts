@@ -1,8 +1,9 @@
 /* Excel dan unduhan. Berkas adjustment ditulis sendiri mengikuti template WMS (lib/xlsxAdj.ts); SheetJS dari CDN untuk impor dan berkas lain. */
 import { HEAD, NM, build, type AdjFile } from "../domain/adjust.ts";
+import { checkAdj } from "../domain/adjCheck.ts";
 import { dq, entries, me, pname, role, scope } from "../domain/derive.ts";
 import { today } from "../lib/util.ts";
-import { adjXlsx } from "../lib/xlsxAdj.ts";
+import { adjXlsx, verifyXlsx } from "../lib/xlsxAdj.ts";
 import { freshRecently, isOutdated } from "../lib/version.ts";
 import { D, R, S, emit } from "./state.ts";
 import { UI, ask, notify } from "./ui.ts";
@@ -58,13 +59,23 @@ async function freshOrReload(): Promise<boolean> {
   if (await ask("Ada versi baru aplikasi. Berkas adjustment dari versi lama bisa salah, jadi tidak dibuat. Muat ulang sekarang?", { ok: "Muat ulang" })) location.reload();
   return false;
 }
-export async function dlAdj(k: AdjFile) { if (!(await freshOrReload())) return; const a = build()[k]; if (!a.length) return; const who = role() === "pic" ? me()!.name : pname(S.hpic) || "semua"; const b = scope().batch, jam = b ? "_" + new Date(b.m.t).toTimeString().slice(0, 5).replace(":", "") : ""; /* beberapa simpanan sehari: nama berbeda */
-  return saveFile(`${NM[k]}_${who.replace(/[^\w]+/g, "")}_${today()}${jam}.xlsx`, adjXlsx(HEAD, a)); }
+/* Gerbang mutu: berkas hanya diberikan bila lolos pemeriksaan kontrak (kolom, tanggal, Qty angka ≠ 0, tidak kosong).
+   Satu pelanggaran = berkas TIDAK dibuat, karena langsung mengubah stok WMS. Pesan menyebut baris yang bermasalah. */
+function gerbang(k: AdjFile) {
+  const b = build(), a = b[k], masalah = checkAdj(a, b.bad);
+  if (masalah.length) { notify("er", "Berkas adjustment TIDAK dibuat", { detail: `${masalah.length} masalah. ${masalah.slice(0, 3).join("; ")}${masalah.length > 3 ? "; …" : ""}`, key: "file" }); return null; }
+  return a;
+}
+export async function dlAdj(k: AdjFile) { if (!(await freshOrReload())) return; const a = gerbang(k); if (!a || !a.length) return;
+  const buf = adjXlsx(HEAD, a), salah = verifyXlsx(buf, HEAD, a); /* baca ulang berkas yang baru dibuat dan cocokkan tiap sel dengan sumbernya */
+  if (salah.length) { console.error("verifikasi berkas gagal", salah); notify("er", "Berkas adjustment TIDAK dibuat", { detail: `Pemeriksaan isi berkas gagal (${salah[0]}). Muat ulang aplikasi lalu coba lagi; jika berulang, hubungi pengelola.`, key: "file" }); return; }
+  const who = role() === "pic" ? me()!.name : pname(S.hpic) || "semua"; const b = scope().batch, jam = b ? "_" + new Date(b.m.t).toTimeString().slice(0, 5).replace(":", "") : ""; /* beberapa simpanan sehari: nama berbeda */
+  return saveFile(`${NM[k]}_${who.replace(/[^\w]+/g, "")}_${today()}${jam}.xlsx`, buf); }
 const LABEL: Record<AdjFile, string> = { n0: "Tahap 1 · NOL", st: "Tahap 2 · Stock" };
 /* teks tab-separated; mengembalikan null bila sudah tersalin, atau teks untuk disalin manual */
 export async function copyAdj(k: AdjFile): Promise<string | null> {
   if (!(await freshOrReload())) return null;
-  const a = build()[k], tgl = today().split("-").reverse().join("/"), tx = [HEAD, ...a.map((r) => { const c = r.slice(); c[0] = tgl; return c; })].map((r) => r.join("\t")).join("\n");
+  const a = gerbang(k); if (!a) return null; const tgl = today().split("-").reverse().join("/"), tx = [HEAD, ...a.map((r) => { const c = r.slice(); c[0] = tgl; return c; })].map((r) => r.join("\t")).join("\n");
   try { await navigator.clipboard.writeText(tx); notify("ok", "Tersalin", { detail: `${LABEL[k]} · ${a.length} baris`, key: "copy" }); return null; }
   catch { notify("wa", "Salin manual", { detail: "Tekan lama teksnya, lalu pilih Salin.", key: "copy" }); return tx; }
 }

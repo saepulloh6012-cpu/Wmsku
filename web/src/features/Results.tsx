@@ -4,6 +4,7 @@ import { build, type AdjFile } from "../domain/adjust.ts";
 import { activePics, cycle, dq, doneList, hasDif, pname, primary, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
 import { copyAdj, dlAdj, warmFresh } from "../store/files.ts";
+import { checkAdj } from "../domain/adjCheck.ts";
 import { Btn, Card, Empty, FilterBar, FilterSelect, Note, Seg, Table } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
 import { VirtualList } from "../components/VirtualList.tsx";
@@ -47,7 +48,7 @@ export function Diff() {
 export function Results() {
   const [copy, setCopy] = useState("");
   useEffect(warmFresh, []);
-  const sc = scope(), b = build(), per = cycle(S.per);
+  const sc = scope(), b = build(), per = cycle(S.per), masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0)]; /* kontrak berkas: ada masalah = Unduh/Salin dikunci */
   /* kelompok "Simpan SO hari ini"; pemilihnya baru tampil setelah ada simpanan */
   const m = sc.batch?.m, batal = m ? (m.ids?.length || 0) - sc.sel.length : 0;
   const pilih = sc.items.length > 0 && <FilterBar label="Kelompok simpanan">
@@ -64,8 +65,8 @@ export function Results() {
       <div className="min-w-52 flex-1"><b>{t}</b><div className="mut">{d}</div></div>
       <span className={`tg num ${n ? "" : "text-mut!"}`}>{n} baris</span>
       <div className="flex w-full gap-2 sm:w-auto">
-        <Btn cls={`${cl} flex-1`} icon="down" disabled={!n} data-dl={k} aria-label={`Unduh ${t}`} onClick={() => dlAdj(k)}>Unduh</Btn>
-        <Btn cls="s flex-1" icon="copy" disabled={!n} data-copy={k} onClick={async () => { const tx = await copyAdj(k); if (tx !== null) { setCopy(tx); setTimeout(() => (document.getElementById("cp") as HTMLTextAreaElement | null)?.select(), 0); } }}>Salin</Btn>
+        <Btn cls={`${cl} flex-1`} icon="down" disabled={!n || masalah.length > 0} data-dl={k} aria-label={`Unduh ${t}`} onClick={() => dlAdj(k)}>Unduh</Btn>
+        <Btn cls="s flex-1" icon="copy" disabled={!n || masalah.length > 0} data-copy={k} onClick={async () => { const tx = await copyAdj(k); if (tx !== null) { setCopy(tx); setTimeout(() => (document.getElementById("cp") as HTMLTextAreaElement | null)?.select(), 0); } }}>Salin</Btn>
       </div>
     </div>
   );
@@ -74,6 +75,7 @@ export function Results() {
       <ResultFilters />
       {pilih}
       <Card title={`${b.cs + b.ci} rak selesai SO`} desc={`${m ? `Disimpan ${fdt(m.t)} oleh ${pname(m.pic) || m.name}` : sc.key === "new" ? "Belum disimpan" : `Sejak ${fdt(per.start)}`} · ${b.cs} rak koreksi Stock · ${b.ci} rak koreksi Item`} />
+      {masalah.length > 0 && <Note kind="er" id="adj-masalah"><b>Berkas adjustment tidak dibuat: {masalah.length} masalah pada data.</b><br />{masalah.slice(0, 3).join("; ")}{masalah.length > 3 ? "; …" : ""}<br />Perbaiki data rak yang disebut (SO ulang atau import ulang), lalu buka halaman ini lagi.</Note>}
       {batal > 0 && <Note>{batal} rak dari simpanan ini sudah dibatalkan atau di-SO ulang, jadi tidak ikut file ini.</Note>}
       {sc.key === "all" && sc.items.length > 0 && <Note>Pilihan ini <b>termasuk rak dari simpanan sebelumnya</b>. Jangan upload ulang yang sudah masuk WMS.</Note>}
       <Card flush title="File adjustment">
