@@ -65,7 +65,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     await p.getByRole("button", { name: /Barang lain/ }).click(); await wait(250); await dlgBtn("Ketik manual"); await p.locator(".dlg input").fill("88888"); await dlgBtn("Tambah");
     await p.locator("#shc [data-remove]").last().click(); await expect("Barang dihapus", "in");
     for (let i = 0; i < (await q.count()); i++) await q.nth(i).fill("1");
-    await p.click('[data-act="saveRack"]'); await wait(); if (await p.locator(".dlg").count()) await dlgBtn("Simpan"); await expect(`Rak ${code} tersimpan`, "ok", /Selisih \d+ pcs · koreksi Item/);
+    await p.click('[data-act="saveRack"]'); await wait(); if (await p.locator(".dlg").count()) await dlgBtn("Simpan"); await expect(`Rak ${code} tersimpan`, "ok", /Selisih \d+ Btg · koreksi Item/);
     await p.locator("#ls button.rk").first().click(); await wait(300); const code2 = (await p.locator("#shc").innerText()).match(/Rak (\S+)/)[1]; await p.click('[data-act="allok"]'); await wait();
     await expect(`Rak ${code2} tersimpan`, "ok", /Semua sesuai sistem/); assert.equal(await p.locator("#toasts b", { hasText: "tersimpan" }).count(), 1, tag("notifikasi rak saling menggantikan")); await shot("rak-tersimpan");
     await p.locator('[aria-label="Status SO"]').getByRole("button", { name: "Semua" }).click(); await wait(); await p.locator(`#ls [data-rack="${code2}"]`).click(); await wait(300);

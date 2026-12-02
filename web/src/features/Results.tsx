@@ -25,7 +25,7 @@ export function Diff() {
       <ResultFilters />
       <div className="mut mb-2">{l.length} rak dengan selisih (terbesar di atas)</div>
       <VirtualList items={l} keyOf={([c]) => c} est={150} row={([c, e]) => (
-        <Card flush title={<span className="flex flex-wrap items-center gap-2">{c}<span className="tg">{e.type === "item" ? "Item" : "Stock"}</span></span>} desc={`${pname(e.pic) || e.name} · ${fdt(e.t)}`} actions={<span className="tg w num">Selisih {dq(e)} pcs</span>}>
+        <Card flush title={<span className="flex flex-wrap items-center gap-2">{c}<span className="tg">{e.type === "item" ? "Item" : "Stock"}</span></span>} desc={`${pname(e.pic) || e.name} · ${fdt(e.t)}`} actions={<span className="tg w num">Selisih {dq(e)} Btg</span>}>
           <Table cols="minmax(0,2fr) minmax(0,1fr) 84px 84px 84px" head={["Item", "Kode", ["Sistem", "right"], ["Aktual", "right"], ["Selisih", "right"]]}>
             {e.rows.filter((x) => x.act !== x.sys || x.x).map((x, i) => {
               const d = r6(x.act - x.sys), txt = (d > 0 ? "+" : "") + d;

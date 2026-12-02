@@ -113,7 +113,7 @@ export async function finishRack(auto: boolean) {
   const done = rows.map((x) => ({ ...x, act: x.act ?? 0 }));
   if (done.some((x) => x.x) && sh.type === "stock") { sh.type = "item"; emit(); await info("Ada barang yang berbeda dengan sistem, jadi otomatis memakai Hitung ulang dari nol (Item)."); }
   const e = addLog({ a: "ok", rack: c, area: allRacks()[c].area, type: sh.type, rows: done, cycle: cycle().start });
-  const hasil = hasDif(e) ? `Selisih ${dq(e)} pcs · koreksi ${e.type === "item" ? "Item" : "Stock"}` : "Semua sesuai sistem";
+  const hasil = hasDif(e) ? `Selisih ${dq(e)} Btg · koreksi ${e.type === "item" ? "Item" : "Stock"}` : "Semua sesuai sistem";
   notify("ok", `Rak ${c} tersimpan`, { detail: R.db && !NET.online ? `${hasil} · dikirim saat online` : hasil, key: "rack" }); if (S.auto) nextRack(); else closeSheet();
 }
 export function nextRack() {

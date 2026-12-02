@@ -313,7 +313,7 @@ function list(){
  if(!$("ls"))return;const q=S.q.toLowerCase(),done=curDone();
  let rs=mine(S.area).filter(([c,r])=>!q||c.toLowerCase().includes(q)||r.items.some(i=>(i.s+" "+i.n).toLowerCase().includes(q)));
  if(S.pend)rs=rs.filter(([c])=>!done[c]);
- $("ls").innerHTML=(rs.length?`<div class="mut" style="margin-bottom:6px">${rs.length} rak</div>`:`<div class="cd">${mine().length?"Tidak ada rak yang cocok, atau semua sudah SO.":"Belum ada data rak untuk areamu."}</div>`)+rs.slice(0,120).map(([c,r])=>{const f=r.items[0];return `<button class="rk" data-a="rack" data-v="${esc(c)}"><span class="ic ${done[c]?"ok":""}">${done[c]?"✓":esc(r.area)}</span><span style="flex:1;min-width:0"><b>${esc(c)}</b> ${f?.sg?`<span class="tg ${sg(f.sg)}">${esc(f.sg)}</span>`:""}<br><span class="mut">${f?`${esc(f.n)} · ${r.items.reduce((s,i)=>s+(+i.q||0),0)} pcs${r.items.length>1?` · ${r.items.length} item`:""}`:"Rak tanpa data item"}</span></span><span class="mut" aria-hidden="true">›</span></button>`}).join("");
+ $("ls").innerHTML=(rs.length?`<div class="mut" style="margin-bottom:6px">${rs.length} rak</div>`:`<div class="cd">${mine().length?"Tidak ada rak yang cocok, atau semua sudah SO.":"Belum ada data rak untuk areamu."}</div>`)+rs.slice(0,120).map(([c,r])=>{const f=r.items[0];return `<button class="rk" data-a="rack" data-v="${esc(c)}"><span class="ic ${done[c]?"ok":""}">${done[c]?"✓":esc(r.area)}</span><span style="flex:1;min-width:0"><b>${esc(c)}</b> ${f?.sg?`<span class="tg ${sg(f.sg)}">${esc(f.sg)}</span>`:""}<br><span class="mut">${f?`${esc(f.n)} · ${r.items.reduce((s,i)=>s+(+i.q||0),0)} Btg${r.items.length>1?` · ${r.items.length} item`:""}`:"Rak tanpa data item"}</span></span><span class="mut" aria-hidden="true">›</span></button>`}).join("");
 }
 function openRack(c){
  if(!canWork(c)){toast("Rak ini bukan area tugasmu");return}
@@ -358,7 +358,7 @@ function nextRack(){
 /* ===================== Monitoring ===================== */
 const dq=e=>e.rows.reduce((s,x)=>s+Math.abs((+x.act||0)-(+x.sys||0)),0),hasDif=e=>dq(e)>0||e.rows.some(x=>x.x);
 function activity(limit,pid){return entries().filter(e=>!pid||e.pic===pid).slice(-limit).reverse()}
-const entryLine=e=>`<div class="it"><div><b>${esc(e.rack)}</b> · ${esc(pname(e.pic)||e.name)}<div class="mut">${fdt(e.t)} · ${e.a==="batal"?"SO dibatalkan":hasDif(e)?`Selisih ${dq(e)} pcs (${e.type==="item"?"Item":"Stock"})`:"Sesuai"}</div></div></div>`;
+const entryLine=e=>`<div class="it"><div><b>${esc(e.rack)}</b> · ${esc(pname(e.pic)||e.name)}<div class="mut">${fdt(e.t)} · ${e.a==="batal"?"SO dibatalkan":hasDif(e)?`Selisih ${dq(e)} Btg (${e.type==="item"?"Item":"Stock"})`:"Sesuai"}</div></div></div>`;
 function monitor(al){
  const act=conf().sched.filter(s=>s.active);if(!act.length)return `<div class="cd">Belum ada deadline aktif.</div>`;
  const s=act.find(x=>x.id===S.sched)||act.find(x=>x.id===primary().id)||act[0],per=period(s),done=doneIn(per.start,per.end),now=Date.now();
@@ -438,7 +438,7 @@ function historyPage(){
 }
 function dlWork(){
  const rows=entries().map(e=>[new Date(e.t).toLocaleString("id-ID"),e.rack,e.area,pname(e.pic)||e.name,e.a==="batal"?"Batal":"Selesai",e.a==="batal"?"":e.type,e.a==="batal"?"":dq(e)]);
- saveFile(`riwayat_so_${today()}.xlsx`,sheetFile(["Waktu","Rak","Area","PIC","Aksi","Tipe koreksi","Selisih pcs"],rows,"Pekerjaan"));
+ saveFile(`riwayat_so_${today()}.xlsx`,sheetFile(["Waktu","Rak","Area","PIC","Aksi","Tipe koreksi","Selisih Btg"],rows,"Pekerjaan"));
 }
 function dlHist(){saveFile(`riwayat_pengaturan_${today()}.xlsx`,sheetFile(["Waktu","Oleh","Bagian","Perubahan"],histList().map(x=>[new Date(x.t).toLocaleString("id-ID"),x.by,x.sec,x.text]),"Perubahan"))}
 

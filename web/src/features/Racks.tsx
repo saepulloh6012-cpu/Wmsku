@@ -41,7 +41,7 @@ export function Racks() {
                   return (
                     <button type="button" className="rk tr" data-rack={c} onClick={() => run(() => openRack(c))}>
                       <span className="flex items-center gap-2.5"><span className={`ic ${done[c] ? "ok" : ""}`} title={done[c] ? "Sudah SO" : `Area ${r.area}`}>{done[c] ? "✓" : r.area}</span><b className="truncate">{c}</b></span>
-                      <span className="sub mut truncate">{st && <span className={`tg ${st[1]} mr-1.5`}>{st[0]}</span>}{f ? <>{f.n}<span className="mo"> · {qty} pcs{r.items.length > 1 ? ` · ${r.items.length} item` : ""}</span></> : "Rak tanpa data item"}</span>
+                      <span className="sub mut truncate">{st && <span className={`tg ${st[1]} mr-1.5`}>{st[0]}</span>}{f ? <>{f.n}<span className="mo"> · {qty} Btg{r.items.length > 1 ? ` · ${r.items.length} item` : ""}</span></> : "Rak tanpa data item"}</span>
                       <span className="dk right num">{r.items.length}</span>
                       <span className="dk right num">{qty.toLocaleString("id-ID")}</span>
                       <span className="end">{f?.sg ? <span className={`tg ${signalClass(f.sg)}`}>{f.sg}</span> : <span className="mut" aria-hidden="true"><span className="mo">›</span><span className="hidden @min-[640px]:inline">–</span></span>}</span>

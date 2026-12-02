@@ -11,7 +11,7 @@ import { Alerts, Bar, Card, Chip, ChipRow, Empty, FilterBar, FilterSelect, Note,
 export const rackName = (e: Entry) => (e.a === "simpan" ? "Simpan SO" : e.rack);
 /* hasil satu entri riwayat: teks dan warna */
 export const outcome = (e: Entry): [string, string] =>
-  e.a === "simpan" ? [`${e.ids?.length || 0} rak disimpan`, "ip"] : e.a === "batal" ? ["SO dibatalkan", ""] : hasDif(e) ? [`Selisih ${dq(e)} pcs (${e.type === "item" ? "Item" : "Stock"})`, "w"] : ["Sesuai", "ok"];
+  e.a === "simpan" ? [`${e.ids?.length || 0} rak disimpan`, "ip"] : e.a === "batal" ? ["SO dibatalkan", ""] : hasDif(e) ? [`Selisih ${dq(e)} Btg (${e.type === "item" ? "Item" : "Stock"})`, "w"] : ["Sesuai", "ok"];
 export function EntryLine({ e }: { e: Entry; key?: string }) {
   const [text, tone] = outcome(e);
   return (
@@ -44,7 +44,7 @@ function Tasks({ scheduleId }: { scheduleId: string }) {
           <VirtualList key={`${filter}|${pic}|${find}`} items={shown} keyOf={(t) => t.c} est={52} row={(t) => (
             <div className="tr">
               <b className="truncate">{t.c}</b>
-              <span className="end"><span className={`tg ${t.d ? (hasDif(t.d) ? "w" : "ok") : ""}`}>{t.d ? (hasDif(t.d) ? `Selisih ${dq(t.d)} pcs` : "Selesai") : "Belum SO"}</span></span>
+              <span className="end"><span className={`tg ${t.d ? (hasDif(t.d) ? "w" : "ok") : ""}`}>{t.d ? (hasDif(t.d) ? `Selisih ${dq(t.d)} Btg` : "Selesai") : "Belum SO"}</span></span>
               <span className="dk">{t.area}</span>
               <span className="dk truncate">{t.who!.name}</span>
               <span className="sub mut"><span className="mo">Area {t.area} · {t.who!.name}{t.d ? " · " : ""}</span>{t.d ? `${fdt(t.d.t)} oleh ${pname(t.d.pic) || t.d.name}` : <span className="hidden @min-[640px]:inline">–</span>}</span>

@@ -63,7 +63,7 @@ async function scenario(browser, isNew, host) {
   /* fakta tampilan: kode rak, persen, jumlah baris file, dan pesan hasil import (tidak bergantung tata letak) */
   const view = async (k) => {
     const t = (await p.locator("main").innerText()).replace(/\s+/g, " "), all = (re) => [...new Set(t.match(re) || [])].sort();
-    snaps["view:" + k] = { rak: all(/\b[A-Z]\d?-\d\d-[A-Z]\b/g), persen: all(/\b\d+%/g), baris: all(/\b\d+ baris\b/g), selesai: all(/\b\d+ rak selesai SO\b/g), selisih: all(/Selisih \d+ pcs/g), impor: all(/\d+ rak \(\d+ baris\) berhasil diimport/g) };
+    snaps["view:" + k] = { rak: all(/\b[A-Z]\d?-\d\d-[A-Z]\b/g), persen: all(/\b\d+%/g), baris: all(/\b\d+ baris\b/g), selesai: all(/\b\d+ rak selesai SO\b/g), selisih: all(/Selisih \d+ Btg/g), impor: all(/\d+ rak \(\d+ baris\) berhasil diimport/g) };
     /* tab Selisih versi baru menambahkan total selisih per rak (info tambahan, tidak ada di app lama). Angka yang sama sudah dibandingkan lewat tab Monitor. */
     if (k === "diff") snaps["view:" + k].selisih = [];
   };
