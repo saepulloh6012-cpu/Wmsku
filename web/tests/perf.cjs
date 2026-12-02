@@ -6,7 +6,7 @@ const assert = require("node:assert/strict"), { resolve, extname } = require("no
 const web = resolve(__dirname, ".."), DIST = resolve(web, "dist");
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const hits = [];
-const server = http.createServer((q, r) => { const u = new URL(q.url, "http://x"); let f = resolve(DIST, "." + (u.pathname === "/" ? "/index.html" : u.pathname)); hits.push(u.pathname); if (!f.startsWith(DIST) || !existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" }); r.end(readFileSync(f)); });
+const server = http.createServer((q, r) => { const u = new URL(q.url, "http://x"); let f = resolve(DIST, "." + (u.pathname === "/" ? "/index.html" : u.pathname)); hits.push(u.pathname); /* tes ini menguji mode lokal: konfigurasi Supabase proyek (sync:true) tidak boleh ikut, atau header menampilkan status login */ if (u.pathname === "/supabase-config.json" || !f.startsWith(DIST) || !existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream" }); r.end(readFileSync(f)); });
 const person = (id, name, role) => ({ id, name, role, active: true, pin: "", uid: "" });
 const NRACK = 5000, NNAMES = 15000;
 const racks = {}; for (let i = 1; i <= NRACK; i++) racks[`A1-${String(i).padStart(5, "0")}`] = { area: "A1", status: "", items: [1, 2, 3].map((j) => ({ s: `SKU${i}-${j}`, n: `Barang ${i} varian ${j}`, q: 5 })) };

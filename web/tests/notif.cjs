@@ -70,8 +70,16 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     await expect(`Rak ${code2} tersimpan`, "ok", /Semua sesuai sistem/); assert.equal(await p.locator("#toasts b", { hasText: "tersimpan" }).count(), 1, tag("notifikasi rak saling menggantikan")); await shot("rak-tersimpan");
     await p.locator('[aria-label="Status SO"]').getByRole("button", { name: "Semua" }).click(); await wait(); await p.locator(`#ls [data-rack="${code2}"]`).click(); await wait(300);
     await p.click('[data-act="undo"]'); await wait(); assert.equal(await p.locator(".dlg svg").count() > 0, true, tag("dialog berikon")); await shot("dialog"); await dlgBtn("Batalkan SO"); await expect(`SO rak ${code2} dibatalkan`, "in", /riwayat/);
+    /* Unduh berkas: layar sentuh (HP/tablet) memunculkan dialog "File siap" dengan tautan yang diketuk pengguna (tanpa unduhan otomatis);
+       desktop mengunduh langsung dan menampilkan notifikasi "File diunduh". Mengembalikan objek unduhan untuk dibaca ulang. */
+    const unduh = async (klik, nama) => {
+      if (w >= 800) { const [d] = await Promise.all([p.waitForEvent("download"), klik()]); await expect("File diunduh", "ok", nama); return d; }
+      await klik(); await p.waitForSelector('#dlgc a[data-dlg="file"]'); assert.match(await p.locator("#dlgc").innerText(), new RegExp("File siap: " + nama.source), tag("dialog File siap menyebut nama berkas")); n++;
+      const [d] = await Promise.all([p.waitForEvent("download"), p.locator('#dlgc a[data-dlg="file"]').tap()]); assert.match(d.suggestedFilename(), nama, tag("tautan mengunduh berkas yang benar"));
+      await p.click('#dlgc [data-dlg="yes"]'); await p.waitForSelector("#dlgc", { state: "detached" }); return d;
+    };
     /* ---- hasil ---- */
-    await go("adj"); await p.locator('[data-dl="n0"]').click(); await expect("File diunduh", "ok", /adjust_item_1_NOL/);
+    await go("adj"); await unduh(() => p.locator('[data-dl="n0"]').click(), /adjust_item_1_NOL/);
     await p.locator('[data-copy="st"]').click(); await expect("Tersalin", "ok", /Tahap 2 · Stock · \d+ baris/); await shot("hasil");
     await p.evaluate(() => (window.__noclip = true)); await p.locator('[data-copy="st"]').click(); await expect("Salin manual", "wa", /Tekan lama/);
     /* hilang sendiri: berhasil ±3 dtk, peringatan bertahan lebih lama */
@@ -84,7 +92,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     await paste("Rak\tArea\tKode Item\tNama Item\tOnhand\nA1-09-A\tA1\t111\tPipa\t5\nZZ-1\t\t1\tx\t1"); await expect("Import selesai, sebagian dilewati", "wa", /1 baris dilewati/);
     await paste("bukan\tdata"); await expect("Import gagal", "er", /Kolom Rak tidak ditemukan/); assert.match(await p.getAttribute("#msg", "class"), /\ber\b/, tag("kotak hasil merah")); await shot("import-gagal");
     await p.setInputFiles("#f", { name: "r.csv", mimeType: "text/csv", buffer: Buffer.from("Rak,Kode Item,Onhand\nA1-08-A,5,2\n") }); await expect("Import berhasil", "ok");
-    const [dl] = await Promise.all([p.waitForEvent("download"), p.click('[data-act="backup"]')]); await expect("File diunduh", "ok", /cadangan_so_rak/);
+    const dl = await unduh(() => p.click('[data-act="backup"]'), /cadangan_so_rak/);
     await p.setInputFiles("#rs", { name: "b.json", mimeType: "application/json", buffer: readFileSync(await dl.path()) }); await wait(250); await p.locator(".dlg").getByRole("button", { name: "Ya" }).click(); await expect("Cadangan dipulihkan", "ok", /\d+ rak · 0 hasil SO/);
     await p.click('[data-act="wipe"]'); await wait(); await dlgBtn("Hapus"); await expect("Data di HP ini dihapus", "ok");
     await logout(); await expect("Kamu sudah keluar", "in"); assert.equal(await p.locator("#toasts .note").count(), 1, tag("notifikasi pengguna lama dibersihkan"));
@@ -100,7 +108,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     /* library Excel gagal dimuat (halaman baru supaya belum ada di memori) */
     await ctx.close(); ({ ctx, p, errs, state } = await open(false)); state.xlsx = false; await p.waitForSelector('[data-act="demo"], #lg-user'); if (await p.locator('[data-act="demo"]').count()) await p.click('[data-act="demo"]'); await p.waitForSelector("#lg-user"); await login("Admin Demo");
     /* berkas adjustment tidak butuh library; berkas riwayat masih butuh */
-    await go("adj"); await p.locator('[data-dl="st"]').click(); await expect("File diunduh", "ok", /adjust_stock_.*\.xlsx/);
+    await go("adj"); await unduh(() => p.locator('[data-dl="st"]').click(), /adjust_stock_.*\.xlsx/);
     await logout(); await login("Supervisor Demo"); await go("hist"); await p.getByRole("button", { name: /Unduh riwayat pekerjaan/ }).click(); await expect("Excel belum siap", "er", /koneksi internet/);
     assert.deepEqual(errs, [], tag("tanpa error halaman")); await ctx.close();
 
