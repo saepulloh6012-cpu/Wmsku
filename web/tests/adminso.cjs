@@ -51,8 +51,7 @@ const SEED = {
     /* 3. Mulai SO Admin dibatasi area terpilih */
     await tab("rak"); await p.locator(".chip", { hasText: /^B1/ }).first().click(); await wait();
     assert.equal(await p.locator("#fab").count(), 1, `${tag}: Mulai SO muncul setelah memilih area`); await p.click("#fab"); await p.waitForSelector("#shc"); await wait();
-    assert.match(await tx("#shc"), /B1-02/, `${tag}: Mulai SO membuka rak B1 berikutnya, bukan area lain`); await p.keyboard.press("Escape"); await wait(); if (await p.locator("#shc").count()) await p.locator("#shc").evaluate(() => {});
-    await p.evaluate(() => { document.querySelector('[data-act="close"], #shx')?.dispatchEvent(new MouseEvent("click", { bubbles: true })); }); ok(`${tag}: Mulai SO Admin hanya di area terpilih`);
+    assert.match(await tx("#shc"), /B1-02/, `${tag}: Mulai SO membuka rak B1 berikutnya, bukan area lain`); await p.click('[data-act="allok"]'); await wait(300); assert.match(await tx("#toasts"), /Semua rak selesai/); assert.doesNotMatch(await tx("#toasts"), /Ketuk Simpan SO hari ini/, `${tag}: Admin tidak disuruh menekan tombol yang tidak ia punya`); ok(`${tag}: Mulai SO Admin hanya di area terpilih`);
 
     /* 4. PIC Andi: hanya areanya, rak yang dibantu Admin sudah terhitung, ikut Simpan SO hari ini */
     await logout(); await login("Andi"); await tab("rak"); await semua();

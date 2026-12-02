@@ -122,7 +122,7 @@ export async function finishRack(auto: boolean) {
 }
 export function nextRack() {
   const adm = me()?.role === "admin", done = curDone(), stale = staleAreas(), p = mine(adm ? S.area : undefined).filter(([c]) => !done[c]), siap = p.filter(([, r]) => !stale.has(r.area));
-  if (!p.length) { closeSheet(); notify("ok", "Semua rak selesai", { detail: "Ketuk Simpan SO hari ini, lalu unduh filenya.", key: "rack-all" }); return; }
+  if (!p.length) { closeSheet(); notify("ok", "Semua rak selesai", { detail: adm ? "Hasil ikut Simpan SO hari ini milik PIC area." : "Ketuk Simpan SO hari ini, lalu unduh filenya.", key: "rack-all" }); return; }
   if (!siap.length) { closeSheet(); void mintaImport([...new Set(p.map(([, r]) => r.area))].sort(nat)); return; }
   openRack(siap[0][0]);
 }
