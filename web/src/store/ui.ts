@@ -2,7 +2,7 @@
 import { repaint } from "./state.ts";
 
 /* pick: daftar [kode, nama] yang bisa dicari; mengetuk satu baris menutup dialog dengan kodenya. Tombol ok menutup dengan true (mis. "ketik manual"). */
-export interface AskOpts { input?: "text" | "password"; select?: [string, string][]; pick?: [string, string][]; info?: boolean; ok?: string; danger?: boolean }
+export interface AskOpts { file?: { name: string; url: string; canShare: boolean; share: () => void }; input?: "text" | "password"; select?: [string, string][]; pick?: [string, string][]; info?: boolean; ok?: string; danger?: boolean }
 
 /* Jenis: ok berhasil, er gagal, wa perlu perhatian, in keterangan, load sedang diproses (diganti hasilnya lewat key yang sama). */
 export type NKind = "ok" | "er" | "wa" | "in" | "load";

@@ -30,18 +30,19 @@ export async function sheetFile(head: string[], rows: unknown[][], name: string)
 }
 /* di luar host Claude (R.dl tidak ada): unduh lewat Blob + anchor; berjalan sinkron */
 const gagalSimpan = (nama: string) => notify("er", "Gagal menyimpan file", { detail: nama, key: "file" });
-/* iPhone/iPad (termasuk aplikasi di layar utama): unduhan lewat tautan sering tidak berbuat apa-apa, tetapi lembar Bagikan → "Simpan ke File" selalu jalan */
-const iOS = () => typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
-async function shareSave(filename: string, blob: Blob): Promise<boolean> {
-  const nav: any = navigator, f = new File([blob], filename, { type: blob.type });
-  if (!iOS() || !nav.canShare || !nav.canShare({ files: [f] })) return false;
-  try { await nav.share({ files: [f], title: filename }); notify("ok", "File siap", { detail: `${filename} · pilih "Simpan ke File"`, key: "file" }); return true; }
-  catch (e: any) { if (e && e.name === "AbortError") return true; return false; } /* dibatalkan pengguna = selesai; gagal lain = coba cara tautan */
-}
+/* HP/tablet (layar sentuh): unduhan yang dipicu kode setelah jeda sering diam-diam gagal (iPad, aplikasi layar utama, browser dalam aplikasi),
+   padahal pemberitahuan "berhasil" tetap muncul. Jadi berkas dibuat dulu, lalu pengguna mengetuk tautan unduh sungguhan (atau Bagikan). */
+const sentuh = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+const ukuran = (n: number) => (n < 1024 ? `${n} B` : `${Math.max(1, Math.round(n / 1024))} KB`);
 async function browserSave(filename: string, data: any) {
-  const ext = filename.split(".").pop()!.toLowerCase(), blob = new Blob([data], { type: MIME[ext] || "application/octet-stream" });
-  if (await shareSave(filename, blob)) return;
-  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  const ext = filename.split(".").pop()!.toLowerCase(), blob = new Blob([data], { type: MIME[ext] || "application/octet-stream" }), url = URL.createObjectURL(blob);
+  if (sentuh()) {
+    const nav: any = navigator, f = new File([blob], filename, { type: blob.type }), canShare = !!(nav.canShare && nav.canShare({ files: [f] }));
+    await ask(`File siap: ${filename} (${ukuran(blob.size)})\n\nKetuk "Simpan file" lalu cek folder Unduhan. Kalau tidak muncul, pakai "Bagikan / Simpan ke File", atau buka aplikasi ini lewat Chrome/Safari (bukan browser di dalam aplikasi lain).`,
+      { info: true, ok: "Tutup", file: { name: filename, url, canShare, share: () => { nav.share({ files: [f], title: filename }).catch(() => {}); } } });
+    setTimeout(() => URL.revokeObjectURL(url), 10000); return;
+  }
+  const a = document.createElement("a");
   a.href = url; a.download = filename; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 30000); notify("ok", "File diunduh", { detail: `${filename} · cek folder Unduhan`, key: "file" });
 }

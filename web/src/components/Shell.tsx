@@ -225,6 +225,13 @@ function DialogBody() {
             {!(o.pick || o.input || o.select) && <span className={`grid size-9 flex-none place-items-center rounded-lg ${o.danger ? "bg-ebg text-er" : "bg-pbg text-pri"}`} aria-hidden="true"><Icon name={o.danger ? "alert" : "info"} className="size-4.5" /></span>}
             <div className={`min-w-0 flex-1 text-sm leading-relaxed whitespace-pre-line ${o.pick || o.input || o.select ? "mb-3 font-semibold" : "pt-1.5"}`}>{d.msg}</div>
           </div>
+          {o.file && (
+            <div className="mt-3 grid gap-2">
+              {/* tautan sungguhan yang diketuk pengguna: satu-satunya cara unduh yang diterima semua browser tablet, termasuk browser dalam aplikasi */}
+              <a className="btn" href={o.file.url} download={o.file.name} rel="noopener" data-dlg="file"><Icon name="down" className="size-4" />Simpan file</a>
+              {o.file.canShare && <button type="button" className="btn s" data-dlg="share" onClick={() => o.file!.share()}>Bagikan / Simpan ke File</button>}
+            </div>
+          )}
           {o.pick && <PickList list={o.pick} onPick={(c) => d.done(c)} />}
           {o.input && <input id="dlgi" autoFocus type={o.input} {...(o.input === "password" ? { inputMode: "numeric" as const, autoComplete: "off" } : {})} aria-label="Isian" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); yes(); } }} />}
           {o.select && <select id="dlgi" autoFocus aria-label="Pilihan" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); yes(); } }}>{o.select.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}

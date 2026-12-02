@@ -163,6 +163,8 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
   if (!REAL) {
     await until(async () => (await logged()).length >= 1, "ada hasil di database"); await until(async () => !/0\/3/.test(await total(M)), "manager melihat hasil sebelum reset");
     await A.setViewportSize({ width: 1280, height: 844 }); await tab(A, "data"); await A.click('[data-act="reset-so"]'); await A.locator('[data-dlg="yes"]').click(); await A.fill("#dlgi", "RESET"); await A.locator('[data-dlg="yes"]').click();
+    /* perangkat sentuh: Excel dan cadangan masing-masing menampilkan dialog "File siap" (tautan unduh yang diketuk pengguna); tutup keduanya */
+    for (let i = 0; i < 2; i++) { if (await A.locator('#dlgc [data-dlg="file"]').waitFor({ timeout: 4000 }).then(() => true, () => false)) await A.click('#dlgc [data-dlg="yes"]'); }
     await until(async () => (await logged()).length === 0, "hasil SO di database dikosongkan");
     await until(async () => /0\/3/.test(await total(M)), "Manager melihat 0 setelah reset", 30000);
     const cfg = (await serverDocs()).find((d) => d.path === "so_cfg/main").data; assert.ok(cfg.resetAt > 0, "resetAt tersimpan di pengaturan bersama"); assert.equal(cfg.people.length, 3, "pengguna tidak berubah");
