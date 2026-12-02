@@ -9,8 +9,8 @@ const item = (s, n, q) => ({ s, n, q });
 const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true, moves: [] }], people: [person("p_e", "Encup", "pic")] }, rackUpd: { G: 1 }, log: [], names: {},
   racks: { "G-08": { area: "G", status: "Active", items: [item("10172005060058", "PIPA RUCIKA STANDARD AW 2 1/2\" SC 5.8M BERWARNA ABU-ABU TEBAL", 5000), item("111", "KRAN", 12.5), item("222", "SEAL", 0)] } } };
 /* [nama, lebar, tinggi, sentuh, lebar kolom minimal, lebar kolom maksimal] */
-const VIEWS = [["hp", 390, 844, true, 120, 400], ["hp kecil", 320, 640, true, 90, 400], ["tablet 768 tegak", 768, 1024, true, 100, 130], ["tablet 1024 datar", 1024, 768, true, 100, 130],
-  ["tablet 820 tegak", 820, 1180, true, 100, 130], ["tablet 1180 datar", 1180, 820, true, 100, 130], ["desktop 1280", 1280, 800, false, 90, 100]];
+const VIEWS = [["hp", 390, 844, true, 120, 400], ["hp kecil", 320, 640, true, 90, 400], ["tablet 768 tegak", 768, 1024, true, 127, 129], ["tablet 1024 datar", 1024, 768, true, 127, 129],
+  ["tablet 820 tegak", 820, 1180, true, 127, 129], ["tablet 1180 datar", 1180, 820, true, 127, 129], ["desktop 1280", 1280, 800, false, 127, 129]];
 (async () => {
   const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : {});
   for (const [nama, w, h, touch, min, max] of VIEWS) {
@@ -20,9 +20,9 @@ const VIEWS = [["hp", 390, 844, true, 120, 400], ["hp kecil", 320, 640, true, 90
     await p.route("**/*", (r) => r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort());
     await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: "Encup" }); await p.click("#lg-go"); await p.waitForSelector("#nav");
     await p.locator('#nav [data-tab="rak"]:visible').first().click(); await p.locator('[data-rack="G-08"]').click(); await p.waitForSelector("#shc"); await p.waitForTimeout(400);
-    const inp = p.locator("#shc input[type=number]").first(); await inp.click(); await p.keyboard.type("5000.5");
+    const inp = p.locator("#shc input[type=number]").first(); await inp.click(); const nilai = w >= 640 ? "99999.999" : "5000.5"; await p.keyboard.type(nilai);
     const m = await inp.evaluate((e) => ({ w: e.getBoundingClientRect().width, cw: e.clientWidth, sw: e.scrollWidth, v: e.value }));
-    assert.equal(m.v, "5000.5", `${nama}: nilai terketik`);
+    assert.equal(m.v, nilai, `${nama}: nilai terketik`);
     assert.ok(m.w >= min && m.w <= max, `${nama}: lebar kolom jumlah ${Math.round(m.w)} px di luar ${min}-${max}`);
     assert.ok(m.cw >= 60 && m.sw <= m.cw + 1, `${nama}: angka terpotong (isi ${m.cw} px, perlu ${m.sw} px)`);
     /* semua kontrol baris item tetap dalam panel (tidak keluar layar) */
