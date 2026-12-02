@@ -4,6 +4,7 @@ import { fdt } from "../../lib/util.ts";
 import { ADJL, FREQ, ROLE } from "../../domain/config.ts";
 import { conf, period, pname, primary } from "../../domain/derive.ts";
 import { R } from "../../store/state.ts";
+import { makeLoginLink } from "../../store/cloud.ts";
 import { editDue, linkAccount, loadProfiles, saveAdj, schedDesc, setStrict } from "../../store/admin.ts";
 import { Btn, Card, Check, Empty, Note, Options, Table, run } from "../../components/ui.tsx";
 
@@ -30,6 +31,24 @@ export function Deadlines() {
   );
 }
 const RIGHTS: [string, string][] = [["Admin", "Mengatur PIC, area, rak, deadline, dan akses."], ["Supervisor", "Memantau progress, selisih, hasil, dan riwayat. Tidak bisa mengubah."], ["PIC", "Hanya melihat dan mengerjakan area yang ditugaskan."]];
+/* Admin membuat link yang langsung menyambungkan perangkat ke data bersama (tanpa mengetik akun tim). Akun tidak disimpan di aplikasi. */
+function LoginLink() {
+  const [email, setEmail] = useState(""), [pass, setPass] = useState(""), [link, setLink] = useState(""), [ok, setOk] = useState(false);
+  return (
+    <Card id="login-link" title="Link masuk langsung" desc="Bagikan link ini ke PIC: sekali buka, perangkat langsung tersambung tanpa mengetik akun tim. PIC tetap memilih nama dan PIN.">
+      <label htmlFor="ll-email" className="mt-3!">Email tim</label>
+      <input id="ll-email" type="text" inputMode="email" autoCapitalize="none" autoComplete="off" value={email} onChange={(e) => { setEmail(e.target.value); setLink(""); }} />
+      <label htmlFor="ll-pass">Kata sandi tim</label>
+      <input id="ll-pass" type="password" autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); setLink(""); }} />
+      <Btn cls="block mt-3" id="ll-go" disabled={!email.trim() || !pass} onClick={() => { setLink(makeLoginLink(email, pass)); setOk(false); }}>Buat link</Btn>
+      {link && <>
+        <input id="ll-out" readOnly className="mt-3" value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Link masuk langsung" />
+        <Btn cls="s block mt-2" id="ll-copy" onClick={async () => { try { await navigator.clipboard.writeText(link); setOk(true); } catch { (document.getElementById("ll-out") as HTMLInputElement | null)?.select(); } }}>{ok ? "Tersalin" : "Salin link"}</Btn>
+      </>}
+      <Note cls="mt-3 mb-0!">Siapa pun yang memegang link ini bisa membuka data tim. Bagikan hanya lewat chat pribadi, dan ganti kata sandi tim di Supabase bila link bocor.</Note>
+    </Card>
+  );
+}
 export function Access() {
   const ak = Object.entries(R.akun).sort((a, b) => String(b[1].t).localeCompare(String(a[1].t))), people = conf().people.filter((p) => p.active);
   const ids = ak.map((a) => a[0]);
@@ -39,6 +58,7 @@ export function Access() {
       <div>
         <Card flush title="Hak akses">{RIGHTS.map(([r, d]) => <div className="it flex gap-3 px-3.5 py-2.5 compact:px-4" key={r}><b className="w-24 flex-none">{r}</b><span className="mut">{d}</span></div>)}</Card>
         <Card><Check checked={conf().strict} onChange={(v) => setStrict(v)}><b>Wajib akun tertaut</b></Check><div className="mut">Aktif: pengguna tidak bisa memilih nama sendiri. Akunnya harus ditautkan di Tautkan akun ke pengguna. Pemilik aplikasi tetap bisa masuk.</div></Card>
+        {R.sync.on && <LoginLink />}
         <Note kind="in">Pengaturan dan riwayat perubahan hanya bisa ditulis oleh pemilik atau Editor (dijaga database). PIN, penautan akun, dan batas area PIC dijaga oleh aplikasi, jadi beri akses hanya kepada orang yang dipercaya.</Note>
       </div>
       <Card flush title="Tautkan akun ke pengguna">

@@ -125,3 +125,9 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - **Anti-bentrok:** Admin yang menyimpan rak yang sudah di-SO orang lain diminta konfirmasi ("Ganti hasil"); batal tidak mengubah apa pun. Hal serupa untuk batalkan hasil. "Mulai SO" Admin dibatasi pada area yang dipilih. Admin tidak punya tombol Simpan SO hari ini; hasil bantuannya ikut batch PIC saat PIC menyimpan.
 - **Tampilan:** tag "Dibantu Admin" dan nama PIC pemilik pada baris rak; Monitor menulis "N rak dibantu Admin" dan tidak lagi menghitung Admin sebagai "PIC lain" (`Eval.bantu`). Area tanpa PIC tidak punya pemilik KPI (notifikasi menyebutnya).
 - **Tes:** `tests/adminso.cjs` (HP, tablet, desktop; terbukti gagal di kode lama). `tests/parity.mjs` menormalkan `other + bantu` agar tetap sebanding dengan HTML asli. `EXPECT.Admin` di `tests/nav.cjs` kini memuat Rak.
+
+## Link masuk langsung (3 Des 2026)
+- Admin membuat link di **Pengaturan > Akses > Link masuk langsung** (isi email + sandi tim, tombol Buat link, Salin). Bentuk: `https://<situs>/#tim=<base64url>`. Hash tidak pernah dikirim ke server; aplikasi memakainya sekali saat start, menyambungkan perangkat ke data bersama, lalu menghapusnya dari bilah alamat. Form "Sambungkan ke data bersama" tidak muncul. Pengguna tetap memilih nama dan PIN.
+- Link salah / sandi sudah diganti: form akun tim biasa muncul dengan pesan galat. Akun tim tidak disimpan di aplikasi (hanya di link yang dibuat Admin).
+- Risiko: pemegang link bisa membuka data tim. Bagikan lewat chat pribadi; bila bocor, ganti sandi tim di Supabase. Hanya relevan bila `"sync": true`.
+- Tes: blok "link masuk langsung" di `tests/cloud.cjs` (link benar, sandi salah, hash terhapus).

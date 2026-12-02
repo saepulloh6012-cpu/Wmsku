@@ -35,8 +35,22 @@ export async function initCloud(onAttach: (db: any) => void) {
   attach = onAttach;
   cloud = createCloud(cfg, { load: () => load() || memory, save: store, onState, hidden: () => document.hidden, online: () => NET.online });
   R.sync.on = true;
-  if (cloud.session()) { R.sync.state = "wait"; start(); } else R.sync.state = "login";
+  /* link masuk langsung: alamat ber-"#tim=..." berisi akun tim; dipakai sekali lalu dihapus dari bilah alamat dan riwayat */
+  const l = linkLogin();
+  if (cloud.session()) { R.sync.state = "wait"; start(); } else R.sync.state = l ? "wait" : "login";
   emit();
+  if (l) { if (!cloud.session()) { const e = await signInCloud(l.e, l.p); if (e) { R.sync.state = "login"; R.sync.err = e; emit(); notify("er", "Link masuk tidak berlaku", { detail: e + " Masuk manual dengan akun tim.", key: "cloud" }); } } }
+}
+/* membuat / membaca link masuk langsung (#tim=base64url(JSON{e,p})). Hash tidak pernah dikirim ke server. */
+const b64 = (t: string) => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = (t: string) => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+export function makeLoginLink(email: string, pass: string) { return `${location.origin}${location.pathname}#tim=${b64(JSON.stringify({ e: email.trim(), p: pass }))}`; }
+function linkLogin(): { e: string; p: string } | null {
+  try {
+    const m = /(?:^#|&)tim=([\w-]+)/.exec(location.hash); if (!m) return null;
+    history.replaceState(null, "", location.pathname + location.search);
+    const j = JSON.parse(unb64(m[1])); return typeof j?.e === "string" && typeof j?.p === "string" && j.e && j.p ? { e: j.e, p: j.p } : null;
+  } catch { return null; }
 }
 function start() { if (!R.db) attach(cloud!.db); cloud!.poke(); }
 /* mengembalikan "" bila berhasil, atau pesan kesalahan */

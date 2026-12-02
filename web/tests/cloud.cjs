@@ -183,6 +183,21 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     assert.equal((await call("/so_docs", { ...post(token("tim@contoh.com")), body: '[{"path":"lain/x","data":{}}]' }))[0], 400, "path di luar aplikasi ditolak");
     console.log("  aturan akses PostgreSQL: lulus");
   }
+  /* link masuk langsung: Admin membuat link di Pengaturan > Akses, perangkat baru yang membukanya langsung tersambung (tanpa form akun tim) */
+  {
+    const adm = await device("admin-link", { seed: SEED, w: 1280 }), L = adm.p; await L.waitForSelector("#cloud-login"); await connect(L); await L.waitForSelector("#cloud-login", { state: "detached" }); await login(L, "Admin");
+    await L.locator('#nav [data-tab="set"]:visible').first().click(); await L.locator('[aria-label="Menu pengaturan"]').getByRole("button", { name: "Akses", exact: true }).click(); await L.waitForSelector("#login-link");
+    assert.equal(await L.locator("#ll-go").isDisabled(), true, "tombol Buat link mati sebelum diisi");
+    await L.fill("#ll-email", "tim@contoh.com"); await L.fill("#ll-pass", PASS); await L.click("#ll-go"); const link = await L.inputValue("#ll-out");
+    assert.match(link, /^https:\/\/app\.test\/#tim=[\w-]+$/); await L.click("#ll-copy"); assert.equal(await L.evaluate(() => window.__clip), link, "link tersalin");
+    for (const [nama, hash, ok] of [["benar", link.split("#")[1], true], ["sandi salah", "tim=" + Buffer.from(JSON.stringify({ e: "tim@contoh.com", p: "salah" })).toString("base64url"), false]]) {
+      const d = await device("hp-" + nama, { seed: SEED }), H = d.p; await H.waitForSelector("#cloud-login"); await H.goto("https://app.test/#" + hash); await H.reload();
+      if (ok) { await until(async () => (await H.locator("#lg-user option", { hasText: "Encup" }).count()) > 0, "langsung tersambung, pilihan pengguna muncul"); assert.equal(await H.locator("#cloud-login").count(), 0, "tanpa form akun tim"); }
+      else { await H.waitForSelector("#cloud-login"); assert.equal(await H.evaluate(() => localStorage.getItem("so_sync_v1")), null, "sandi salah tidak disimpan"); }
+      assert.equal(await H.evaluate(() => location.hash), "", "akun dihapus dari alamat"); assert.doesNotMatch(await H.evaluate(() => location.href), /tim=/, "akun tidak tertinggal di alamat");
+    }
+    console.log("  link masuk langsung: lulus");
+  }
   assert.deepEqual(errs, []);
   await browser.close(); console.log(`Tes data bersama LULUS (${REAL ? "PostgreSQL + PostgREST asli" : "server tiruan"}; Dashboard manager berubah ${(jeda / 1000).toFixed(1)} dtk setelah PIC menyimpan)`);
 })().catch((e) => { console.error(e); process.exit(1); });
