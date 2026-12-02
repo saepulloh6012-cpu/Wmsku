@@ -111,3 +111,7 @@ Lihat docs/DEPLOY_VERCEL_SUPABASE.md. Koneksi dibuat dari env saat build (`web/s
 
 ## Ketukan di HP (aturan UI)
 Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan segmen 44), dan label tombol aksi satu baris (baris daftar rak/item/pengguna boleh dua baris). Dijaga oleh `npm run test:tap` (`tests/tap-audit.cjs --strict`: memindai semua halaman, sheet, dialog, dan drawer untuk PIC/Supervisor/Admin di 390x844 dan 360x640). Halaman Data PIC dibuat ringkas (tempel dari Excel serta Cadangan & pemeliharaan dilipat); Admin/Supervisor tetap lengkap.
+
+## Tablet (QA 2 Des 2026)
+- **Diperbaiki:** di tablet sentuh (≥640 px, pointer kasar) kolom jumlah di panel isi rak menyusut ke ±26 px (lebar isi 0), jadi angka yang diketik tidak terlihat. Kini lebar tetap 112 px (desktop/mouse 96 px, HP tetap mengisi sisa baris). Tes: `npm run test:tablet` (ikut `test:ui`; 768×1024, 1024×768, 820×1180, 1180×820, HP, desktop).
+- **Belum dikerjakan (temuan QA):** label tombol pecah 2 baris di halaman Data pada tablet datar 1024 px ("Unduh cadangan", "Kirim ulang data", "Unduh Excel hasil SO", "Backup & reset SO"); `test:tap` baru memindai ukuran HP, belum tablet.

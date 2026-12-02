@@ -180,7 +180,9 @@
 
   /* ---- hitung rak ---- */
   .qty{@apply flex items-center gap-1.5}
-  .qty input[type=number]{@apply w-0 min-w-0 flex-1 text-center text-lg font-semibold tabular-nums compact:w-24 compact:flex-none compact:text-base;appearance:textfield}
+  /* HP (<640px): kolom jumlah mengisi sisa baris. Tablet sentuh (>=640px, pointer kasar): barisnya selebar isi, jadi kolom WAJIB berlebar tetap (w-28),
+     kalau tidak menyusut ke ~26px dan angka yang diketik tidak terlihat. Desktop/mouse: w-24. */
+  .qty input[type=number]{@apply w-0 min-w-0 flex-1 text-center text-lg font-semibold tabular-nums sm:w-28 sm:flex-none compact:w-24 compact:text-base;appearance:textfield}
   .qty input::-webkit-inner-spin-button{appearance:none}
   .qty .btn{@apply text-lg compact:text-base}
   .opt{@apply flex-1 whitespace-normal py-2 text-left leading-snug}
