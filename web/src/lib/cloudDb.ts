@@ -58,7 +58,8 @@ export function createCloud(cfg: CloudCfg, o: CloudOpts) {
     if (r.status === 404) throw new CloudError("setup", "Tabel belum dibuat (jalankan supabase/sync.sql)");
     if (r.status === 401 || r.status === 403) throw new CloudError("denied", "Akses ditolak: akun belum terdaftar di so_members");
     if (!r.ok) throw new CloudError("net", "Server menjawab HTTP " + r.status);
-    return r.status === 204 ? null : r.json();
+    if (r.status === 204) return null;
+    const t = await r.text(); return t ? JSON.parse(t) : null; /* 201 return=minimal: isi kosong = berhasil */
   }
 
   function emitTo(s: Sub) {
@@ -130,6 +131,8 @@ export function createCloud(cfg: CloudCfg, o: CloudOpts) {
   return {
     db: { doc, collection: (name: string) => query(name) },
     session,
+    /* panggilan REST bebas (mis. tulis master item) memakai sesi masuk yang sama, termasuk pembaruan token */
+    request: (query: string, init: RequestInit = {}) => rest(query, init),
     async signIn(email: string, password: string) {
       const s = await auth("password", { email, password }); s.email = s.email || email;
       /* akun yang belum didaftarkan tidak error saat membaca (hanya kosong), jadi diperiksa di sini */

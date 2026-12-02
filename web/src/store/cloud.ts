@@ -12,6 +12,8 @@ const store = (s: Session | null) => { try { if (s) localStorage.setItem(SK, JSO
 let memory: Session | null = null;
 
 export const cloudEmail = () => cloud?.session()?.email || "";
+export const cloudReady = () => !!cloud?.session();
+export const cloudRequest = (query: string, init?: RequestInit): Promise<any> => { if (!cloud) throw new Error("Data bersama belum aktif"); return cloud.request(query, init); };
 function onState(s: CloudState, err: string) {
   const old = R.sync.state; R.sync.state = s; R.sync.err = err; if (s === "ok") R.sync.last = Date.now();
   if (old !== s) { if (s === "login" && old === "ok") notify("wa", "Perlu masuk lagi ke data bersama", { detail: err, key: "cloud" }); emit(); }

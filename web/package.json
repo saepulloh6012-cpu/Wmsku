@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "build:offline": "node scripts/build-offline.mjs",
     "typecheck:offline": "tsc --noEmit -p tsconfig.offline.json",
-    "test": "node tests/parity.mjs && node tests/kpi.mjs && node tests/adjust.mjs",
+    "test": "node tests/parity.mjs && node tests/kpi.mjs && node tests/adjust.mjs && node tests/masterimport.mjs",
     "test:e2e": "node tests/e2e.cjs",
     "test:filter": "node tests/filter.cjs",
     "test:ui": "node tests/nav.cjs && node tests/login.cjs && node tests/dashboard.cjs && node tests/filter.cjs && node tests/ui.cjs && node tests/notif.cjs && node tests/report.cjs && node tests/adjust-ui.cjs && node tests/swap-ui.cjs && node tests/harian.cjs && node tests/desimal.cjs && node tests/reset.cjs",
@@ -24,7 +24,8 @@
     "test:desimal": "node tests/desimal.cjs && node tests/reset.cjs",
     "test:template": "node tests/template.cjs",
     "test:version": "node tests/version.cjs",
-    "test:tap": "node tests/tap-audit.cjs --strict"
+    "test:tap": "node tests/tap-audit.cjs --strict",
+    "test:masterimport": "node tests/masterimport.mjs && node tests/masterimport.cjs"
   },
   "dependencies": {
     "react": "^19.2.0",

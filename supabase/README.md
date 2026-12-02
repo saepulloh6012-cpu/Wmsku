@@ -56,3 +56,14 @@ Tanpa bagian ini, hasil SO hanya tersimpan di perangkat masing-masing.
 - Semua pemegang akun tim bisa membaca dan menulis seluruh data. PIN dan batas area PIC dijaga aplikasi, bukan database. Beri kata sandi
   hanya kepada tim; ganti kata sandi bila ada yang keluar. Tidak ada izin hapus lewat aplikasi.
 - Mematikan: hapus `"sync": true`. Data di database tetap ada.
+
+## Import master item dari aplikasi (Admin)
+
+Tab **Data** → kartu **Master item** → **Unduh template** (kolom `Kode Item`, `Nama Item`), isi, lalu **Import master item** (xlsx/xls/csv).
+Aplikasi menampilkan ringkasan (item baru, nama diperbarui, tanpa perubahan) dan meminta konfirmasi. Item yang tidak ada di file **tidak dihapus**.
+
+Struktur tabel `items_master` tidak berubah. Yang perlu dipasang sekali hanya izin tulis untuk akun tim: jalankan `master_import.sql`
+di SQL Editor (butuh `sync.sql`/`setup.sql` sudah dijalankan). Admin harus sudah masuk ke data bersama (akun tim). Tanpa itu, import ditolak dengan pesan jelas;
+cara lama lewat Table Editor tetap bisa dipakai.
+
+Mencari item: kotak **Cari item di master** (kode atau nama) di kartu yang sama, tersedia untuk semua peran.

@@ -2,8 +2,12 @@
    Konfigurasi dibaca saat jalan dari ./supabase-config.json (tanpa build ulang): { "url": "...", "anonKey": "...", "table": "items_master" }.
    Salinan terakhir disimpan di localStorage agar daftar tetap tersedia saat offline. */
 import { emit } from "./state.ts";
-import { notify } from "./ui.ts";
+import { ask, notify } from "./ui.ts";
 import { HttpError, fetchRetry } from "../lib/net.ts";
+import { diffMaster, parseMasterRows, TEMPLATE_HEAD, TEMPLATE_ROWS, templateCsv } from "../domain/masterImport.ts";
+import { txt } from "../domain/parse.ts";
+import { loadXlsx, saveFile, sheetFile, XLSX_MSG } from "./files.ts";
+import { cloudReady, cloudRequest } from "./cloud.ts";
 
 const MK = "so_master_v1", PAGE = 1000, MAX_PAGES = 200, FRESH = 30 * 60 * 1000, PARALLEL = 4;
 const COLL = new Intl.Collator(undefined, { numeric: true }); /* satu collator dipakai ulang: jauh lebih cepat daripada localeCompare per pasangan */
@@ -75,4 +79,53 @@ export async function loadMaster(force = true) {
       else notify("wa", "Belum tersambung ke Supabase", { key: "master" });
     }
   }
+}
+
+/* ---------- Import master item (Admin) ----------
+   Menulis ke tabel items_master yang sudah ada (kolom code, name, updated_at): TANPA mengubah struktur tabel.
+   Butuh izin tulis untuk anggota tim: jalankan supabase/master_import.sql sekali. Yang dikirim hanya item baru / nama berubah. */
+const WRITE = 500, SETUP_MSG = "Izin tulis master belum dipasang atau akun bukan anggota tim. Jalankan supabase/master_import.sql di Supabase (sekali), lalu coba lagi.";
+export async function masterTemplate() {
+  try { return await saveFile("template_master_item.xlsx", await sheetFile(TEMPLATE_HEAD, TEMPLATE_ROWS, "Master Item")); }
+  catch { return saveFile("template_master_item.csv", templateCsv()); } /* SheetJS gagal dimuat (offline): CSV tetap bisa dibuka Excel */
+}
+async function readRows(f: File): Promise<unknown[][]> {
+  if (/\.xlsx?$/i.test(f.name)) {
+    const X = await loadXlsx(); const buf = await f.arrayBuffer(), w = X.read(buf, { type: "array" });
+    return X.utils.sheet_to_json(w.Sheets[w.SheetNames[0]], { header: 1, defval: "" });
+  }
+  return txt(await f.text());
+}
+const errMsg = (e: any) => e?.kind === "denied" || e?.kind === "setup" ? SETUP_MSG : e?.kind === "login" ? "Sesi berakhir. Masuk lagi ke data bersama." : e?.kind === "net" ? "Tidak bisa menghubungi server. Coba lagi saat online." : e?.message || "Gagal menyimpan";
+export async function importMaster(f?: File) {
+  if (!f) return;
+  if (!cloudReady()) { notify("wa", "Belum masuk ke data bersama", { detail: "Import master disimpan ke Supabase. Masuk dengan akun tim dulu.", key: "master" }); return; }
+  let p;
+  try { p = parseMasterRows(await readRows(f)); }
+  catch (e: any) { notify("er", "File tidak bisa dibaca", { detail: e?.xlsx ? XLSX_MSG + " Atau pakai file CSV." : f.name, key: "master" }); return; }
+  if (!p.items.length) { notify("er", "Tidak ada item yang bisa diimport", { detail: p.header ? "Semua baris kosong atau tanpa kode/nama." : "Kolom Kode Item dan Nama Item tidak ditemukan. Pakai template.", key: "master" }); return; }
+  const d = diffMaster(p.items, M.items), kirim = [...d.baru, ...d.ubah];
+  const lewat = [p.noCode && `${p.noCode} baris tanpa kode`, p.noName && `${p.noName} baris tanpa nama`, p.dupe && `${p.dupe} kode kembar (baris terakhir dipakai)`].filter(Boolean).join(", ");
+  if (!kirim.length) { notify("in", "Master sudah sama", { detail: `${d.sama} item di file sudah ada dengan nama yang sama.${lewat ? " Dilewati: " + lewat + "." : ""}`, key: "master" }); return; }
+  if (!(await ask(`Import master item dari ${f.name}\n${d.baru.length} item baru · ${d.ubah.length} nama diperbarui · ${d.sama} tanpa perubahan${lewat ? "\nDilewati: " + lewat : ""}\nItem lain di master tidak dihapus. Lanjut?`, { ok: "Import" }))) return;
+  const now = new Date().toISOString(), table = (await readConfig())?.table || "items_master"; let sent = 0;
+  try {
+    for (let i = 0; i < kirim.length; i += WRITE) {
+      const part = kirim.slice(i, i + WRITE).map(([code, name]) => ({ code, name, updated_at: now }));
+      notify("load", "Mengirim master item…", { detail: `${Math.min(i + WRITE, kirim.length)} dari ${kirim.length}`, key: "master" });
+      await cloudRequest(`${table}?on_conflict=code`, { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(part) });
+      sent += part.length;
+    }
+  } catch (e: any) { notify("er", "Import master gagal", { detail: (sent ? `${sent} item sudah terkirim. ` : "") + errMsg(e), key: "master" }); if (sent) await loadMaster(false); return; }
+  /* langsung tersedia di perangkat ini; lalu baca ulang dari server sebagai pemeriksaan */
+  const m = new Map(M.items); kirim.forEach(([c, n]) => m.set(c, n)); M.items = [...m.entries()].sort((a, b) => COLL.compare(a[1], b[1])); M.t = Date.now(); M.status = "ok";
+  try { localStorage.setItem(MK, JSON.stringify({ t: M.t, items: M.items })); } catch { /* penuh: tetap di memori */ }
+  emit(); await loadMaster(true);
+  notify("ok", "Import master selesai", { detail: `${d.baru.length} baru · ${d.ubah.length} diperbarui · total ${M.items.length} item`, key: "master" });
+}
+/* cari item di master: semua kata harus cocok (kode atau nama) */
+export function searchMaster(q: string, max = 30): { rows: [string, string][]; total: number } {
+  const w = q.toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return { rows: [], total: 0 };
+  const hit = M.items.filter(([c, n]) => { const t = (c + " " + n).toLowerCase(); return w.every((x) => t.includes(x)); });
+  return { rows: hit.slice(0, max), total: hit.length };
 }

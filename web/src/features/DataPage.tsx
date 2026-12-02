@@ -6,7 +6,7 @@ import { warmXlsx } from "../store/files.ts";
 import { ImportNote } from "./SoCard.tsx";
 import { Btn, Card, Note } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
-import { M, loadMaster } from "../store/master.ts";
+import { M, importMaster, loadMaster, masterTemplate, searchMaster } from "../store/master.ts";
 import { fdt } from "../lib/util.ts";
 
 const rich = (s: string) => s.split("\n").map((line, i) => <div key={i}>{line.split("**").map((t, j) => (j % 2 ? <b key={j}>{t}</b> : t))}</div>);
@@ -32,6 +32,24 @@ function DropZone({ id, accept, aria, onFile }: { id: string; accept: string; ar
       <span className="mut text-xs!">.xlsx, .xls, .csv, atau .txt · bisa juga diseret ke sini</span>
       <input type="file" id={id} accept={accept} aria-label={aria} className="sr-only" onChange={pick(onFile)} />
     </label>
+  );
+}
+/* cari item di master (kode atau nama), untuk mencari barang yang sesuai saat SO rak tidak cocok */
+function MasterSearch() {
+  const [q, setQ] = useState(""), r = searchMaster(q);
+  return (
+    <div className="mt-3">
+      <label htmlFor="ms-q">Cari item di master</label>
+      <input id="ms-q" type="search" inputMode="search" autoComplete="off" spellCheck={false} placeholder="Ketik kode atau nama barang" value={q} onChange={(e) => setQ(e.target.value)} />
+      {q.trim() && (
+        <div id="ms-res" className="mt-2 text-[13px]" role="status">
+          {r.total === 0 ? <div className="mut">Tidak ada item yang cocok.</div> : <>
+            <div className="mut mb-1">{r.total > r.rows.length ? `${r.rows.length} dari ${r.total} item. Perjelas kata kunci untuk mempersempit.` : `${r.total} item`}</div>
+            <ul className="m-0 list-none p-0">{r.rows.map(([c, n]) => <li key={c} className="flex gap-2 border-t border-bd2 py-2"><b className="num shrink-0">{c}</b><span className="min-w-0 break-words">{n}</span></li>)}</ul>
+          </>}
+        </div>
+      )}
+    </div>
   );
 }
 /* judul lipatan: area ketuk 44px di HP */
@@ -79,6 +97,16 @@ export function DataPage() {
               : M.status === "error" ? `Gagal memuat master: ${M.err}.${M.items.length ? ` Memakai salinan terakhir (${M.items.length} item).` : ""}`
               : M.items.length ? `Belum tersambung ke Supabase. Memakai salinan terakhir (${M.items.length} item).` : "Belum tersambung ke Supabase. Daftar \"Barang lain\" memakai nama dari data import."}</span>
           </div>
+          {M.items.length > 0 && <MasterSearch />}
+          {role() === "admin" && (
+            <div id="master-import" className="mt-3">
+              <div className="mut mb-2">Import master item (kolom <b>Kode Item</b> dan <b>Nama Item</b>). Item baru ditambahkan, nama yang berubah diperbarui, item lain tidak dihapus.</div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Btn cls="s" icon="down" data-act="master-template" onClick={masterTemplate}>Unduh template</Btn>
+                <FilePick id="mi" accept=".csv,.txt,.xlsx,.xls" label="Import master item" aria="Import master item" onFile={importMaster} />
+              </div>
+            </div>
+          )}
         </Card>}
         {pic ? (
           <details className="cd" id="backup-box"><summary className={lipat}>Cadangan &amp; pemeliharaan</summary>{tombolCadangan}{tombolHapus}</details>
