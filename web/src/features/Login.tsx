@@ -26,7 +26,7 @@ export function Login() {
   };
   const sub = sel ? `${ROLE[sel.role]}${sel.role === "pic" ? ` · Area ${areasOf(sel.id).join(", ") || "belum ditugaskan"}` : ""}` : "";
   return (
-    <div className="mx-auto w-full max-w-[380px] pt-6 sm:pt-[9vh]">
+    <div className="mx-auto w-full max-w-[380px] pt-6 sm:max-w-[460px] sm:pt-[14vh]">
       <div className="mb-5 flex items-center gap-3">
         <Logo className="size-11" />
         <div><h1 className="text-xl!">SO Rak WMS</h1><div className="mut">Stock opname per rak</div></div>

@@ -1,4 +1,4 @@
-/* Tes tablet: kolom jumlah di panel isi rak harus tetap terlihat dan terbaca di HP, tablet (sentuh), dan desktop (mouse).
+/* Tes tablet: kolom jumlah di panel isi rak harus tetap terlihat dan terbaca di HP, tablet (sentuh), dan desktop (mouse); halaman Data, notifikasi, dan login tidak rusak di tablet.
    Dulu di tablet kolom menyusut ke ±26 px (lebar isi 0) sehingga angka yang diketik tidak terlihat. Butuh build:offline + Playwright.
    CHROME_PATH (opsional) = jalur Chrome bila browser bawaan Playwright tidak terpasang. */
 const { chromium } = require("playwright");
@@ -30,6 +30,19 @@ const VIEWS = [["hp", 390, 844, true, 120, 400], ["hp kecil", 320, 640, true, 90
     assert.equal(out, 0, `${nama}: ${out} kontrol jumlah keluar panel`);
     assert.deepEqual(errs, [], `${nama}: galat JS`);
     console.log(`ok  ${nama.padEnd(18)} kolom jumlah ${Math.round(m.w)} px`); await ctx.close();
+  }
+  /* Halaman Data (Admin, mode demo): label tombol satu baris, notifikasi tidak menutup header, kartu login cukup lebar */
+  for (const [nama, w, h] of VIEWS.filter((v) => v[1] >= 640 && v[3])) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }), p = await ctx.newPage(); p.setDefaultTimeout(6000);
+    await p.route("**/*", (r) => r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort());
+    await p.goto("https://app.test/"); await p.waitForSelector("#lg-user");
+    const card = await p.evaluate(() => document.querySelector("#lg-go").closest(".cd").getBoundingClientRect().width); assert.ok(card >= 440, `${nama}: kartu login ${Math.round(card)} px (min 440)`);
+    await p.click('[data-act="demo"]'); await p.selectOption("#lg-user", { label: "Admin Demo" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); await p.waitForSelector("#toasts .note");
+    const top = await p.evaluate(() => document.querySelector("#toasts .note").getBoundingClientRect().top); assert.ok(top >= 100, `${nama}: notifikasi menutup header (top ${Math.round(top)} px)`);
+    await p.locator('#nav [data-tab="data"]:visible').first().click(); await p.waitForTimeout(500);
+    const dua = await p.evaluate(() => [...document.querySelectorAll("main button, main label.btn")].filter((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 52).map((e) => e.innerText.trim().replace(/\s+/g, " ")));
+    assert.deepEqual(dua, [], `${nama}: label tombol pecah 2 baris di halaman Data`);
+    console.log(`ok  ${nama.padEnd(18)} login ${Math.round(card)} px, notifikasi top ${Math.round(top)} px, tombol Data 1 baris`); await ctx.close();
   }
   await b.close(); console.log("Tes tablet LULUS");
 })().catch((e) => { console.error(e.stack || e.message); process.exit(1); });

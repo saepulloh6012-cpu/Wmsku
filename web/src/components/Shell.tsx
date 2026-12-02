@@ -243,7 +243,7 @@ const NICON: Record<Exclude<NKind, "load">, IconName> = { ok: "check", er: "aler
 export function Toasts() {
   const busy = !!(S.sheet || UI.dlg);
   return (
-    <div id="toasts" role="region" aria-label="Notifikasi" aria-live="polite" className="pointer-events-none fixed top-[calc(10px+env(safe-area-inset-top,0px))] left-1/2 z-99 flex w-[min(25rem,calc(100%-20px))] -translate-x-1/2 flex-col gap-2">
+    <div id="toasts" role="region" aria-label="Notifikasi" aria-live="polite" className="pointer-events-none fixed top-[calc(10px+env(safe-area-inset-top,0px))] sm:top-[calc(108px+env(safe-area-inset-top,0px))] left-1/2 z-99 flex w-[min(25rem,calc(100%-20px))] -translate-x-1/2 flex-col gap-2">
       {UI.notes.map((n) => (
         <div key={n.id} className={`note ${n.kind}`} data-kind={n.kind} role={n.kind === "er" ? "alert" : undefined}>
           <span className="note-i" aria-hidden="true">{n.kind === "load" ? <i className="spin" /> : <Icon name={NICON[n.kind]} className="size-4 stroke-2!" />}</span>

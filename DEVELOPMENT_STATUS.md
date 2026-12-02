@@ -114,4 +114,5 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 
 ## Tablet (QA 2 Des 2026)
 - **Diperbaiki:** di tablet sentuh (≥640 px, pointer kasar) kolom jumlah di panel isi rak menyusut ke ±26 px (lebar isi 0), jadi angka yang diketik tidak terlihat. Kini lebar tetap 112 px (desktop/mouse 96 px, HP tetap mengisi sisa baris). Tes: `npm run test:tablet` (ikut `test:ui`; 768×1024, 1024×768, 820×1180, 1180×820, HP, desktop).
-- **Belum dikerjakan (temuan QA):** label tombol pecah 2 baris di halaman Data pada tablet datar 1024 px ("Unduh cadangan", "Kirim ulang data", "Unduh Excel hasil SO", "Backup & reset SO"); `test:tap` baru memindai ukuran HP, belum tablet.
+- **Diperbaiki juga:** (1) tombol di halaman Data tak lagi pecah 2 baris di tablet datar: pasangan tombol memakai container query (`@md:`), dua kolom hanya bila wadah ≥448 px; (2) notifikasi di layar ≥640 px turun ke bawah header (top 108 px) agar tak menutup judul halaman, nama pengguna, dan judul panel rak; (3) kartu login di tablet 460 px dan turun ke 14vh. Semuanya dijaga `tests/tablet.cjs` (memakai demo Admin).
+- **Catatan:** `test:tap` masih memindai ukuran HP saja; tes tablet memeriksa label tombol halaman Data secara khusus.

@@ -67,11 +67,11 @@ export function DataPage() {
     </>
   );
   const tombolCadangan = (
-    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+    <div className="@container mt-3"><div className="grid gap-2 @md:grid-cols-2">
       <Btn cls="s" icon="down" data-act="backup" onClick={backup}>Unduh cadangan</Btn>
       <Btn cls="s" icon="refresh" onClick={resync}>Kirim ulang data</Btn>
-      <div className="sm:col-span-2"><FilePick id="rs" accept=".json" label="Pulihkan dari file cadangan" aria="Pulihkan dari file cadangan" onFile={restore} /></div>
-    </div>
+      <div className="@md:col-span-2"><FilePick id="rs" accept=".json" label="Pulihkan dari file cadangan" aria="Pulihkan dari file cadangan" onFile={restore} /></div>
+    </div></div>
   );
   const tombolHapus = <Btn cls="dg block mt-3" icon="trash" data-act="wipe" onClick={wipe}>Hapus data di HP ini</Btn>;
   return (
@@ -101,10 +101,10 @@ export function DataPage() {
           {role() === "admin" && (
             <div id="master-import" className="mt-3">
               <div className="mut mb-2">Import master item (kolom <b>Kode Item</b> dan <b>Nama Item</b>). Item baru ditambahkan, nama yang berubah diperbarui, item lain tidak dihapus.</div>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="@container"><div className="grid gap-2 @md:grid-cols-2">
                 <Btn cls="s" icon="down" data-act="master-template" onClick={masterTemplate}>Unduh template</Btn>
                 <FilePick id="mi" accept=".csv,.txt,.xlsx,.xls" label="Import master item" aria="Import master item" onFile={importMaster} />
-              </div>
+              </div></div>
             </div>
           )}
         </Card>}
@@ -114,10 +114,10 @@ export function DataPage() {
           <Card title="Cadangan" desc="Simpan salinan data di HP ini, atau pulihkan dari file.">{tombolCadangan}</Card>
           {(role() === "admin" || role() === "supervisor") && (
             <Card cls="border-ebd!" title="Backup Excel & reset SO" desc={role() === "admin" ? "Unduh semua hasil SO ke Excel. Reset mengunduh backup dulu, lalu mengosongkan hasil SO di semua perangkat (mulai dari 0). Data rak, pengguna, dan jadwal tetap." : "Unduh semua hasil SO ke Excel. Reset SO hanya bisa dilakukan Admin."}>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="@container mt-3"><div className="grid gap-2 @md:grid-cols-2">
                 <Btn cls="s" icon="down" data-act="dl-so" onClick={dlSO}>Unduh Excel hasil SO</Btn>
                 {role() === "admin" && <Btn cls="dg" icon="trash" data-act="reset-so" onClick={resetSO}>Backup &amp; reset SO</Btn>}
-              </div>
+              </div></div>
             </Card>
           )}
           <Card cls="border-ebd!" title="Hapus data" desc="Menghapus data rak dan hasil SO yang tersimpan di HP ini.">{tombolHapus}</Card>
