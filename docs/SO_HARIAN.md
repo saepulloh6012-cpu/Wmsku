@@ -23,6 +23,9 @@ dan yang dibaca dari import hanya rak yang belum SO.
   (stok sistem ikut terbaru). Menyimpan ulang langsung meminta konfirmasi, karena selisihnya masih dihitung dari stok lama.
 - Rak yang dibatalkan atau di-SO ulang tidak ikut lagi di file simpanan lamanya.
 
+- **Peringatan file lama:** setelah Simpan SO atau Reset SO, bila isi file import untuk suatu area SAMA PERSIS dengan import sebelumnya (kode rak, item, dan qty), aplikasi memperingatkan bahwa itu kemungkinan file lama.
+  **Batal** = tetap menunggu data baru; **Tetap pakai** = lanjut (mis. stok memang tidak berubah). Sidik jari disimpan per perangkat (`so_rak_v3_sig`), di luar data utama.
+
 ## Data
 Catatan simpan disimpan bersama riwayat SO (`so_log`, `a: "simpan"`, `ids` = hasil yang ikut, `upd` = versi data rak per area saat disimpan),
 jadi ikut tersinkron dan masuk cadangan. Tidak ada koleksi atau tabel baru, dan format file adjustment tidak berubah.

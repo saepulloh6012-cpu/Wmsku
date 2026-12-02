@@ -74,7 +74,7 @@ export function removeItem(n: number) {
 }
 /* SO sudah disimpan, data WMS belum diperbarui: arahkan ke halaman import */
 export async function mintaImport(areas: string[]) {
-  if (!(await ask(`SO sudah disimpan, jadi data WMS area ${areas.join(", ")} harus di-import lagi sebelum lanjut.\nHanya rak yang belum SO yang diperbarui.`, { ok: "Import data" }))) return;
+  if (!(await ask(`SO sudah disimpan atau di-reset, jadi data WMS area ${areas.join(", ")} harus di-import lagi (tarikan terbaru) sebelum lanjut.\nHanya rak yang belum SO yang diperbarui.`, { ok: "Import data" }))) return;
   S.sheet = null; S.auto = false; S.tab = "data"; S.msg = ""; repaint();
 }
 /* Simpan SO hari ini: hasil yang belum disimpan jadi satu kelompok file adjustment, lalu sisa rak menunggu import baru */

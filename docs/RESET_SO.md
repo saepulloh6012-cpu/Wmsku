@@ -8,6 +8,7 @@ Tab **Data** (Admin dan Supervisor):
 ## Yang direset / tidak
 - Direset: semua hasil SO (rak kembali "belum SO"), di semua perangkat.
 - Tidak berubah: data rak (hasil import), pengguna, PIN, area, jadwal, riwayat pengaturan (reset dicatat di sana).
+- **Wajib import ulang:** data rak yang diimport sebelum reset dianggap lama. Setelah reset, SO di semua area ditahan sampai ada import baru (tarikan WMS terbaru); rak lama tetap terlihat tapi tidak bisa dikerjakan. Versi data import baru selalu dibuat melewati waktu reset, jadi jam HP yang berbeda dari jam Admin tidak mengunci PIC.
 
 ## Cara kerja
 1. `conf.resetAt` (waktu reset) disimpan di `so_cfg/main`. Semua perangkat mengabaikan hasil yang lebih lama dari waktu itu, dan membuang salinan lama di HP-nya agar tidak terkirim lagi.

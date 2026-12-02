@@ -170,10 +170,13 @@ export function scope() {
 }
 /* rak yang sudah masuk simpanan: id hasil -> catatan simpanan */
 export const savedBy = (id: string) => saves().find((m) => m.ids?.includes(id));
-/* Area yang datanya belum di-import ulang sejak SO disimpan (versi data rak belum naik). Rak belum SO di area ini ditahan. */
+/* Area yang datanya belum di-import ulang sejak SO disimpan atau Reset SO (versi data rak belum naik). Rak belum SO di area ini ditahan. */
 export function staleAreas(): Set<string> {
   const out = new Set<string>();
   for (const m of saves()) for (const [a, v] of Object.entries(m.upd || {})) if ((D.rackUpd[a] || 0) <= v) out.add(a);
+  /* Reset SO: data rak yang diimport sebelum/saat reset dianggap lama di semua area; harus import ulang dulu */
+  const ra = D.conf?.resetAt || 0;
+  if (ra) for (const r of Object.values(D.racks)) if ((D.rackUpd[r.area] || 0) <= ra) out.add(r.area);
   return out;
 }
 /* ringkasan pekerjaan PIC pada siklus berjalan */

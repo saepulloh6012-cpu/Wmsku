@@ -8,7 +8,7 @@ import { Bar, Btn, Note, Pill } from "../components/ui.tsx";
 const keImport = () => { S.tab = "data"; S.msg = ""; repaint(); };
 /* data WMS area tertentu harus di-import lagi */
 export const ImportNote = ({ areas, children }: { areas: string[]; children?: any }) => (
-  <Note kind="in" cls="mt-3 mb-0!" id="perlu-import"><b>Import data WMS terbaru untuk area {areas.join(", ")}</b><br />SO sebelumnya sudah disimpan. Rak yang belum SO bisa dikerjakan setelah di-import; rak yang sudah SO tidak diubah.{children}</Note>
+  <Note kind="in" cls="mt-3 mb-0!" id="perlu-import"><b>Import data WMS terbaru untuk area {areas.join(", ")}</b><br />SO sebelumnya sudah disimpan atau di-reset. Rak yang belum SO bisa dikerjakan setelah di-import; rak yang sudah SO tidak diubah.{children}</Note>
 );
 /* Deadline utama yang targetnya seluruh rak ditampilkan menyatu di kartu ini, jadi Beranda tidak mengulang angka yang sama */
 export const menyatu = (total = progress().total) => { const p = me(), s = primary(); return !!p && s.active && statusOf(s, p.id).T === total; };

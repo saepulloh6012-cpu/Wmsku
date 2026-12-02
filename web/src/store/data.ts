@@ -2,9 +2,9 @@
 import type { AdjKey, Entry, Rack } from "../lib/types.ts";
 import { nat, rid, today } from "../lib/util.ts";
 import { ADJL, fixEntry, legacyEntry, normalize, validEntry } from "../domain/config.ts";
-import { areaObj, conf, curDone, entries, me, pname, role, saves, visibleAreas } from "../domain/derive.ts";
+import { areaObj, conf, curDone, entries, me, pname, role, saves, staleAreas, visibleAreas } from "../domain/derive.ts";
 import { qtyNum, txt } from "../domain/parse.ts";
-import { D, R, S, emit, save } from "./state.ts";
+import { D, K, R, S, emit, save } from "./state.ts";
 import { ask, info, notify } from "./ui.ts";
 import { NET } from "../lib/net.ts";
 import { XLSX_MSG, histList, loadXlsx, saveFile } from "./files.ts";
@@ -24,7 +24,18 @@ export function fileIn(f?: File) {
   } else { rd.onload = (e) => { try { proc(txt(e.target!.result)); } catch { gagal("File tidak bisa dibaca."); } }; rd.readAsText(f); }
 }
 export function paste() { if (S.paste.trim()) proc(txt(S.paste)); else { notify("wa", "Belum ada data", { detail: "Tempel data dari Excel dulu, atau pilih file.", key: "import" }); document.getElementById("pt")?.focus(); } }
-export function proc(rows: unknown[][]) {
+/* sidik jari import terakhir per area: disimpan di kunci sendiri (bukan di D) supaya format data lokal tidak berubah */
+const SIGK = () => K + "_sig";
+const readSig = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SIGK()) as string) || {}; } catch { return {}; } };
+const writeSig = (m: Record<string, string>) => { try { localStorage.setItem(SIGK(), JSON.stringify(m)); } catch { /* penuh: abaikan, hanya peringatan file lama yang hilang */ } };
+/* sidik jari isi file untuk satu area (kode rak + item + qty), tidak bergantung urutan baris */
+function sigOf(X: Record<string, Rack>, a: string): string {
+  const t = Object.entries(X).filter(([, r]) => r.area === a).map(([c, r]) => c + "\t" + r.items.map((i) => i.s + ":" + i.q).sort().join(",")).sort().join("\n");
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const ch = t.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0") + ":" + t.length;
+}
+export function proc(rows: unknown[][], sama = false) {
   /* tanpa ringkasan = gagal; isi pesan lengkap tetap tampil di bawah tombol Proses data */
   const done = (m: string, ok?: { ringkas: string; lewat: boolean }) => {
     S.msg = m; S.msgKind = !ok ? "er" : ok.lewat ? "wa" : "ok"; S.paste = ""; emit();
@@ -44,6 +55,15 @@ export function proc(rows: unknown[][]) {
     if (kd) { o.items.push({ s: kd, n: nmx || kd, q: qtyNum(g(r, "oh")), ag: g(r, "ag") === "" ? null : Number(g(r, "ag")), sg: String(g(r, "sg")), bs: Number(g(r, "bs")) || 0, bm: Number(g(r, "bm")) || 0 }); n++; }
   });
   const ar = [...new Set(Object.values(X).map((r) => r.area))].sort(nat);
+  /* Area yang wajib import ulang (setelah Simpan SO / Reset) tapi isi file sama persis dengan import sebelumnya: kemungkinan file lama */
+  const sigs = Object.fromEntries(ar.map((a) => [a, sigOf(X, a)])), basi = staleAreas(), sebelum = readSig(), lama = ar.filter((a) => basi.has(a) && sebelum[a] === sigs[a]);
+  if (lama.length && !sama) {
+    S.msg = ""; emit();
+    void ask(`Isi file untuk area ${lama.join(", ")} SAMA PERSIS dengan import sebelumnya.\nKemungkinan ini file lama, bukan tarikan WMS terbaru, sehingga stok sistem bisa salah.\nTarik ulang dari WMS, lalu import lagi. Tetap pakai file ini?`, { ok: "Tetap pakai", danger: true }).then((y) => {
+      if (y) proc(rows, true); else { S.msg = `Import dibatalkan: file area **${lama.join(", ")}** sama dengan import sebelumnya.\nTarik data terbaru dari WMS, lalu import lagi.`; S.msgKind = "wa"; emit(); notify("wa", "Import dibatalkan", { detail: `File area ${lama.join(", ")} sama dengan import sebelumnya.`, key: "import" }); }
+    });
+    return;
+  }
   if (!ar.length) return done(`Tidak ada rak yang bisa diproses.${unknown ? ` ${unknown} baris areanya belum terdaftar.` : ""}${skip ? ` ${skip} baris di luar area tugasmu.` : ""}`);
   /* Hanya rak yang belum SO pada siklus ini yang diperbarui. Rak yang sudah SO dibiarkan (diisi hanya bila belum ada di HP). */
   const sudah = curDone(), lewati = new Set(Object.keys(X).filter((c) => sudah[c]));
@@ -51,7 +71,7 @@ export function proc(rows: unknown[][]) {
   Object.entries(X).forEach(([c, r]) => { if (!sudah[c] || !D.racks[c]) D.racks[c] = r; });
   const baru = Object.keys(X).length - lewati.size, baris = n - [...lewati].reduce((t, c) => t + X[c].items.length, 0);
   /* versi data harus naik melewati versi saat SO disimpan, walau jam HP berubah */
-  const now = Date.now(), batas = saves(); ar.forEach((a) => (D.rackUpd[a] = Math.max(now, ...batas.map((m) => (m.upd?.[a] ?? -1) + 1)))); save(true); ar.forEach(uploadArea);
+  const now = Date.now(), batas = saves(), ra = (conf().resetAt || 0) + 1; ar.forEach((a) => { D.rackUpd[a] = Math.max(now, ra, ...batas.map((m) => (m.upd?.[a] ?? -1) + 1)); }); writeSig({ ...readSig(), ...sigs }); save(true); ar.forEach(uploadArea);
   const sm = ar.map((a) => { const m = areaObj(a)!.master, c = Object.values(X).filter((r) => r.area === a).length; return !m || c === m ? `${a}: ${c} rak` : `${a}: ${c} rak dari ${m} (master)`; }).join("\n");
   const sdh = lewati.size ? `\n${lewati.size} rak sudah SO dilewati, datanya tidak diubah.` : "";
   done(`${baru} rak (${baris} baris) berhasil diimport.${sdh}\n${sm}${unknown ? `\n${unknown} baris dilewati karena areanya belum terdaftar.` : ""}${skip ? `\n${skip} baris dilewati karena di luar area tugasmu.` : ""}`,
