@@ -92,7 +92,7 @@ export function Monitor({ al }: { al: Alert[] }) {
                     <div><b className="clip">{p.name}</b><span className="mut clip">Area {areasOf(p.id).join(", ") || "-"}</span></div>
                     <span className="dk right num">{none ? "–" : r.T}</span><span className="dk right num">{none ? "–" : r.A}</span><span className="dk right num font-semibold">{none ? "–" : r.left}</span>
                     <div className="sub">
-                      {!none && <><div className="mut mo">Target {r.T} · Actual {r.A} · Kurang {r.left}</div><Bar a={r.A} b={r.T} cls="my-1!" /><div className="mut text-xs!"><b>{remain(r)}</b> · {r.diff} rak selisih{r.last ? ` · terakhir ${fdt(r.last)}` : ""}{r.other ? ` · ${r.other} rak dikerjakan PIC lain` : ""}</div>{m && <div className="text-xs text-er">Periode lalu: {m.A}/{m.T} rak</div>}</>}
+                      {!none && <><div className="mut mo">Target {r.T} · Actual {r.A} · Kurang {r.left}</div><Bar a={r.A} b={r.T} cls="my-1!" /><div className="mut text-xs!"><b>{remain(r)}</b> · {r.diff} rak selisih{r.last ? ` · terakhir ${fdt(r.last)}` : ""}{r.other ? ` · ${r.other} rak dikerjakan PIC lain` : ""}{r.bantu ? ` · ${r.bantu} rak dibantu Admin` : ""}</div>{m && <div className="text-xs text-er">Periode lalu: {m.A}/{m.T} rak</div>}</>}
                     </div>
                     <span className="end"><Pill r={r} /></span>
                   </div>

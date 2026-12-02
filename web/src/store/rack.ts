@@ -1,7 +1,7 @@
 /* Login dan alur hitung rak */
 import type { Entry, Item } from "../lib/types.ts";
 import { clone, fdt, hashPin, r6, rid, nat } from "../lib/util.ts";
-import { allRacks, canWork, curDone, cycle, dq, hasDif, me, mine, person, progress, savedBy, staleAreas } from "../domain/derive.ts";
+import { allRacks, canWork, curDone, cycle, dq, hasDif, me, mine, owner, person, pname, progress, savedBy, staleAreas } from "../domain/derive.ts";
 import { ROLE } from "../domain/config.ts";
 import { NET } from "../lib/net.ts";
 import { D, R, S, emit, repaint, save, type Sheet } from "./state.ts";
@@ -108,16 +108,20 @@ export async function finishRack(auto: boolean) {
   if (out.length && !(await ask(`${out.length} barang WMS tidak ada di rak dan akan dikeluarkan:\n${out.slice(0, 8).map((i) => `• ${i.n}: −${+i.q}`).join("\n")}${out.length > 8 ? `\n… dan ${out.length - 8} lainnya` : ""}\n\nSimpan?`, { ok: "Simpan" }))) return;
   if (S.sheet !== sh) return;
   const lama = curDone()[c]?.e, simpanan = lama && savedBy(lama.id);
+  /* Admin membantu: jangan diam-diam menimpa hasil orang lain (mis. PIC baru saja menyelesaikan rak ini di perangkatnya) */
+  if (lama && me()!.role === "admin" && lama.pic !== me()!.id && !(await ask(`Rak ${c} sudah di-SO oleh ${pname(lama.pic) || lama.name} (${fdt(lama.t)}).\nHasilmu akan menggantikan hasil itu. KPI tetap atas nama PIC area ${allRacks()[c].area}.`, { ok: "Ganti hasil" }))) return;
+  if (S.sheet !== sh) return;
   if (simpanan && !(await ask(`Rak ini sudah masuk SO yang disimpan ${fdt(simpanan.t)}.\nSimpan ulang hanya bila file simpanan itu belum di-upload ke WMS.`, { ok: "Simpan ulang" }))) return;
   if (S.sheet !== sh) return;
   const done = rows.map((x) => ({ ...x, act: x.act ?? 0 }));
   if (done.some((x) => x.x) && sh.type === "stock") { sh.type = "item"; emit(); await info("Ada barang yang berbeda dengan sistem, jadi otomatis memakai Hitung ulang dari nol (Item)."); }
   const e = addLog({ a: "ok", rack: c, area: allRacks()[c].area, type: sh.type, rows: done, cycle: cycle().start });
   const hasil = hasDif(e) ? `Selisih ${dq(e)} Btg · koreksi ${e.type === "item" ? "Item" : "Stock"}` : "Semua sesuai sistem";
-  notify("ok", `Rak ${c} tersimpan`, { detail: R.db && !NET.online ? `${hasil} · dikirim saat online` : hasil, key: "rack" }); if (S.auto) nextRack(); else closeSheet();
+  const milik = me()!.role === "admin" ? ` · KPI ${owner(e.area)?.name ? "atas nama " + owner(e.area)!.name : "area " + e.area + " (belum ada PIC)"}` : "";
+  notify("ok", `Rak ${c} tersimpan`, { detail: (R.db && !NET.online ? `${hasil} · dikirim saat online` : hasil) + milik, key: "rack" }); if (S.auto) nextRack(); else closeSheet();
 }
 export function nextRack() {
-  const done = curDone(), stale = staleAreas(), p = mine().filter(([c]) => !done[c]), siap = p.filter(([, r]) => !stale.has(r.area));
+  const adm = me()?.role === "admin", done = curDone(), stale = staleAreas(), p = mine(adm ? S.area : undefined).filter(([c]) => !done[c]), siap = p.filter(([, r]) => !stale.has(r.area));
   if (!p.length) { closeSheet(); notify("ok", "Semua rak selesai", { detail: "Ketuk Simpan SO hari ini, lalu unduh filenya.", key: "rack-all" }); return; }
   if (!siap.length) { closeSheet(); void mintaImport([...new Set(p.map(([, r]) => r.area))].sort(nat)); return; }
   openRack(siap[0][0]);
@@ -150,7 +154,8 @@ export async function addItem() {
   notify("ok", "Barang ditambahkan", { detail: keluar ? `${name} · ${keluar} barang sistem ditandai tidak ada di rak.` : `${name} · isi jumlah yang ada di rak.`, key: "item" });
 }
 export async function undoRack() {
-  const sh = sheet()!; if (!(await ask("Batalkan hasil SO rak ini?\nPembatalan tetap tercatat di riwayat.", { ok: "Batalkan SO", danger: true }))) return;
+  const sh = sheet()!; const lama = curDone()[sh.c]?.e, orang = lama && me()!.role === "admin" && lama.pic !== me()!.id ? `\nHasil ini dicatat oleh ${pname(lama.pic) || lama.name}.` : "";
+  if (!(await ask("Batalkan hasil SO rak ini?" + orang + "\nPembatalan tetap tercatat di riwayat.", { ok: "Batalkan SO", danger: true }))) return;
   if (!canWork(sh.c)) return closeSheet(); addLog({ a: "batal", rack: sh.c, area: allRacks()[sh.c].area, rows: [], from: cycle().start }); closeSheet();
   notify("in", `SO rak ${sh.c} dibatalkan`, { detail: "Pembatalan tercatat di riwayat.", key: "rack" });
 }

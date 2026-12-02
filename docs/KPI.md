@@ -37,3 +37,6 @@ Di mode lokal (mis. Vercel atau GitHub Pages) data hanya ada di perangkat masing
 
 ## Tes
 `npm test` (rumus) dan `node tests/report.cjs` (tampilan, butuh `build:offline` + Playwright).
+
+## Admin membantu SO
+Hasil SO yang dicatat Admin pada rak di area PIC dihitung ke PIC pemilik area (Target/Actual/Progres), karena KPI berbasis rak. Monitor menampilkan jumlahnya sebagai "rak dibantu Admin"; Admin sendiri bukan baris KPI. Pencatat asli tetap tersimpan di riwayat.

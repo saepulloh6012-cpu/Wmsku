@@ -36,7 +36,7 @@ export interface LocalData {
 export interface Period { start: number; end: number; due: number; begins: number }
 export type DoneMap = Record<string, { e: Entry; first: number }>;
 export interface Eval {
-  pid: string; n: number; T: number; A: number; left: number; other: number; st: Status; late: boolean;
+  pid: string; n: number; T: number; A: number; left: number; other: number; bantu: number; st: Status; late: boolean;
   due: number; per: Period; last: string; diff: number;
 }
 export interface Alert { k: string; lvl: "" | "er"; text: string }

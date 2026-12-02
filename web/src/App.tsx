@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useSyncExternalStore, type ComponentType } from "react";
-import { alerts, identity, progress } from "./domain/derive.ts";
+import { alerts, identity, progress, siapDi } from "./domain/derive.ts";
 import { R, S, getVersion, isWide, repaint, subscribe } from "./store/state.ts";
 import { startSO } from "./store/rack.ts";
 import { UI } from "./store/ui.ts";
@@ -52,7 +52,7 @@ export function App() {
   if (p && !TABS[p.role].some((t) => t[0] === S.tab)) S.tab = TABS[p.role][0][0];
   const al = p ? alerts(p.role === "pic" ? p.id : "") : [];
   /* tombol mengambang hanya bila ada rak yang bisa dikerjakan sekarang (bukan yang menunggu import) */
-  const fab = !!p && S.tab === "rak" && progress().siap > 0;
+  const fab = !!p && S.tab === "rak" && (p.role === "admin" ? !!S.area && siapDi(S.area).length > 0 : progress().siap > 0); /* Admin: Mulai SO hanya setelah memilih area */
   const tab = p ? S.tab : "";
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   useEffect(() => { warmPages(); }, [!p]); /* sejak layar login, agar halaman pertama setelah masuk langsung tampil */

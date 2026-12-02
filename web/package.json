@@ -13,7 +13,7 @@
     "test": "node tests/parity.mjs && node tests/kpi.mjs && node tests/adjust.mjs && node tests/masterimport.mjs && node tests/adjguard.mjs",
     "test:e2e": "node tests/e2e.cjs",
     "test:filter": "node tests/filter.cjs",
-    "test:ui": "node tests/nav.cjs && node tests/login.cjs && node tests/dashboard.cjs && node tests/filter.cjs && node tests/ui.cjs && node tests/notif.cjs && node tests/report.cjs && node tests/adjust-ui.cjs && node tests/swap-ui.cjs && node tests/harian.cjs && node tests/desimal.cjs && node tests/reset.cjs && node tests/reimport.cjs && node tests/tablet.cjs && node tests/adjgate.cjs",
+    "test:ui": "node tests/nav.cjs && node tests/login.cjs && node tests/dashboard.cjs && node tests/filter.cjs && node tests/ui.cjs && node tests/notif.cjs && node tests/report.cjs && node tests/adjust-ui.cjs && node tests/swap-ui.cjs && node tests/harian.cjs && node tests/desimal.cjs && node tests/reset.cjs && node tests/reimport.cjs && node tests/tablet.cjs && node tests/adjgate.cjs && node tests/adminso.cjs",
     "test:reset": "node tests/reset.cjs",
     "test:unduh": "npm run build && node tests/unduh.cjs",
     "test:harian": "node tests/harian.cjs",
@@ -30,7 +30,8 @@
     "test:reimport": "node tests/reimport.cjs",
     "test:tablet": "node tests/tablet.cjs",
     "test:adjguard": "node tests/adjguard.mjs",
-    "test:adjgate": "node tests/adjgate.cjs"
+    "test:adjgate": "node tests/adjgate.cjs",
+    "test:adminso": "node tests/adminso.cjs"
   },
   "dependencies": {
     "react": "^19.2.0",

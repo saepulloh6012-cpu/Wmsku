@@ -1,4 +1,4 @@
-import { curDone, mine, saves, staleAreas, visibleAreas } from "../domain/derive.ts";
+import { bantuan, curDone, me, mine, owner, pname, saves, staleAreas, visibleAreas } from "../domain/derive.ts";
 import { r6 } from "../lib/util.ts";
 import type { Item } from "../lib/types.ts";
 import { useDebouncedInput } from "../lib/hooks.ts";
@@ -12,6 +12,16 @@ export const signalClass = (s: string) => (/merah/i.test(s) ? "od" : /kuning/i.t
 /* teks pencarian per rak (huruf kecil) dibuat sekali per daftar item; ikut hilang otomatis saat data rak diganti */
 const IDX = new WeakMap<Item[], string>();
 const hay = (c: string, items: Item[]) => { let s = IDX.get(items); if (s === undefined) { s = items.map((i) => i.s + " " + i.n).join("\n").toLowerCase(); IDX.set(items, s); } return c.toLowerCase() + "\n" + s; };
+/* Admin: membantu SO rak mana pun. Hasil dihitung ke PIC pemilik area (KPI per rak/area), bukan ke Admin. */
+function BantuCard({ rs }: { rs: [string, { area: string }][] }) {
+  const done = curDone(), n = rs.filter(([c]) => done[c]).length, o = S.area ? owner(S.area) : null;
+  return (
+    <section className="cd" id="bantu-card" aria-label="Mode bantu Admin">
+      <div className="cd-t" data-so="bantu">Mode bantu Admin · {n} dari {rs.length} rak selesai{S.area ? ` (area ${S.area})` : ""}</div>
+      <div className="mut">Kamu bisa SO rak di semua area. Hasil dan KPI tetap masuk ke PIC pemilik area{o ? ` (area ${S.area}: ${o.name})` : ""}, dan ikut file adjustment saat PIC menekan Simpan SO hari ini.{!S.area && " Pilih satu area untuk memakai tombol Mulai SO."}</div>
+    </section>
+  );
+}
 export function Racks() {
   const set = (f: () => void) => () => { f(); repaint(); };
   const [qv, setQv] = useDebouncedInput(S.q, (v) => { S.q = v; repaint(); });
@@ -19,11 +29,11 @@ export function Racks() {
   let rs = mine(S.area).filter(([c, r]) => !q || hay(c, r.items).includes(q));
   if (S.stat !== "all") rs = rs.filter(([c]) => !!done[c] === (S.stat === "done"));
   /* dihitung sekali per render, bukan per baris */
-  const saved = new Set(saves().flatMap((m) => m.ids || [])), stale = staleAreas(), semua = mine();
+  const adm = me()?.role === "admin", saved = new Set(saves().flatMap((m) => m.ids || [])), stale = staleAreas(), semua = mine();
   const status = (c: string, area: string): [string, string] | null => (done[c] ? (saved.has(done[c].e.id) ? ["Tersimpan", "ok"] : ["Belum disimpan", "w"]) : stale.has(area) ? ["Perlu import", "ip"] : null);
   return (
     <>
-      <SoCard ringkas />
+      {me()?.role === "admin" ? <BantuCard rs={mine(S.area)} /> : <SoCard ringkas />}
       <FilterBar>
         <ChipRow label="Filter area"><Chip on={!S.area} onClick={set(() => (S.area = ""))}>Semua</Chip>{visibleAreas().map((a) => { const x = semua.filter(([, r]) => r.area === a); return <Chip key={a} on={S.area === a} onClick={set(() => (S.area = a))}>{a}{x.length > 0 && <span aria-hidden="true" className="num font-normal opacity-75"> {x.filter(([c]) => done[c]).length}/{x.length}</span>}</Chip>; })}</ChipRow>
         <SearchBox id="q" placeholder="Cari rak, kode item, atau nama" label="Cari rak" value={qv} onChange={setQv} />
@@ -40,8 +50,8 @@ export function Racks() {
                   const f = r.items[0], qty = r6(r.items.reduce((s, i) => s + (+i.q || 0), 0)), st = status(c, r.area);
                   return (
                     <button type="button" className="rk tr" data-rack={c} onClick={() => run(() => openRack(c))}>
-                      <span className="flex items-center gap-2.5"><span className={`ic ${done[c] ? "ok" : ""}`} title={done[c] ? "Sudah SO" : `Area ${r.area}`}>{done[c] ? "✓" : r.area}</span><b className="truncate">{c}</b></span>
-                      <span className="sub mut truncate">{st && <span className={`tg ${st[1]} mr-1.5`}>{st[0]}</span>}{f ? <>{f.n}<span className="mo"> · {qty} Btg{r.items.length > 1 ? ` · ${r.items.length} item` : ""}</span></> : "Rak tanpa data item"}</span>
+                      <span className="flex items-center gap-2.5"><span className={`ic ${done[c] ? "ok" : ""}`} title={done[c] ? `Sudah SO oleh ${pname(done[c].e.pic) || done[c].e.name}` : `Area ${r.area}`}>{done[c] ? "✓" : r.area}</span><b className="truncate">{c}</b></span>
+                      <span className="sub mut truncate">{st && <span className={`tg ${st[1]} mr-1.5`}>{st[0]}</span>}{done[c] && bantuan(done[c].e) && <span className="tg mr-1.5" data-bantu="1">Dibantu Admin</span>}{adm && <span className="tg mr-1.5" data-pic="1">{owner(r.area)?.name || "Tanpa PIC"}</span>}{f ? <>{f.n}<span className="mo"> · {qty} Btg{r.items.length > 1 ? ` · ${r.items.length} item` : ""}</span></> : "Rak tanpa data item"}</span>
                       <span className="dk right num">{r.items.length}</span>
                       <span className="dk right num">{qty.toLocaleString("id-ID")}</span>
                       <span className="end">{f?.sg ? <span className={`tg ${signalClass(f.sg)}`}>{f.sg}</span> : <span className="mut" aria-hidden="true"><span className="mo">›</span><span className="hidden @min-[640px]:inline">–</span></span>}</span>

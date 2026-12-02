@@ -119,3 +119,9 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 
 ## Satuan
 - Satuan stok di seluruh tampilan, notifikasi, riwayat, dan header Excel riwayat ("Selisih Btg") kini **Btg** (dulu pcs). Berkas adjustment WMS tidak berubah (Qty angka murni, tanpa satuan). Nama barang demo "Obeng Set 6 pcs" sengaja tidak diubah.
+
+## Admin membantu SO semua rak (3 Des 2026)
+- **Aturan:** Admin boleh SO rak di semua area (tab **Rak** baru untuk Admin, `canWork`), tetapi progres, KPI, status, dan Simpan SO hari ini tetap milik **PIC pemilik area** karena KPI dihitung per rak/area, bukan per pencatat. `Entry.pic` tetap mencatat Admin sebagai pencatat asli (jejak audit jujur, shard log terpisah sehingga tidak bentrok dengan log PIC).
+- **Anti-bentrok:** Admin yang menyimpan rak yang sudah di-SO orang lain diminta konfirmasi ("Ganti hasil"); batal tidak mengubah apa pun. Hal serupa untuk batalkan hasil. "Mulai SO" Admin dibatasi pada area yang dipilih. Admin tidak punya tombol Simpan SO hari ini; hasil bantuannya ikut batch PIC saat PIC menyimpan.
+- **Tampilan:** tag "Dibantu Admin" dan nama PIC pemilik pada baris rak; Monitor menulis "N rak dibantu Admin" dan tidak lagi menghitung Admin sebagai "PIC lain" (`Eval.bantu`). Area tanpa PIC tidak punya pemilik KPI (notifikasi menyebutnya).
+- **Tes:** `tests/adminso.cjs` (HP, tablet, desktop; terbukti gagal di kode lama). `tests/parity.mjs` menormalkan `other + bantu` agar tetap sebanding dengan HTML asli. `EXPECT.Admin` di `tests/nav.cjs` kini memuat Rak.

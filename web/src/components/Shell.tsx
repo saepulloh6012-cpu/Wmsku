@@ -17,7 +17,7 @@ import { AreaSheet, DueSheet, PicSheet, RackCfgSheet } from "../features/setting
 export const TABS: Record<Role, [IconName, string][]> = {
   pic: [["home","Beranda"],["rak","Rak"],["adj","Hasil"],["data","Data"]],
   supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["hist","Riwayat"]],
-  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["data","Data"],["set","Pengaturan"]],
+  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["rak","Rak"],["data","Data"],["set","Pengaturan"]],
 };
 export function Header() {
   const who = identity(), p = who.p, pend = D.log.filter((e) => !e.s).length;

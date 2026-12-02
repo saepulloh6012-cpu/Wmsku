@@ -6,7 +6,7 @@ const { resolve } = require("node:path");
 const web = resolve(__dirname, ".."), HTML = readFileSync(resolve(web, "dist-offline/index.html"), "utf8");
 const SIZES = { hp: [390, 844], hpkecil: [320, 640], tablet: [768, 1024], tabletL: [1024, 768], desktop: [1280, 800] };
 const WHO = { Admin: "Admin Demo", Supervisor: "Supervisor Demo", PIC: "Andi" };
-const EXPECT = { Admin: ["Monitor", "Dashboard", "Selisih", "Hasil", "Data", "Pengaturan"], Supervisor: ["Monitor", "Dashboard", "Selisih", "Hasil", "Riwayat"], PIC: ["Beranda", "Rak", "Hasil", "Data"] };
+const EXPECT = { Admin: ["Monitor", "Dashboard", "Selisih", "Hasil", "Rak", "Data", "Pengaturan"], Supervisor: ["Monitor", "Dashboard", "Selisih", "Hasil", "Riwayat"], PIC: ["Beranda", "Rak", "Hasil", "Data"] };
 (async () => {
   mkdirSync(resolve(web, ".test-build"), { recursive: true });
   const browser = await chromium.launch(); let n = 0;

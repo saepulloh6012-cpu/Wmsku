@@ -23,7 +23,9 @@ const ctx = () => {
 const o = ctx(); vm.runInContext(script + "\n;globalThis.APP={D,R,S,normalize,defaultConf,txt,qtyNum,period,allRacks,doneIn,statusOf,missed,alerts,build,remain,identity,cycle,doneList,proc,validEntry,fixEntry,legacyEntry,dirty:()=>{dirtyData();dirtyRacks()},render:()=>{}};render=()=>{dirtyRacks()};uploadArea=()=>{};", o);
 const n = ctx(); vm.runInContext(bundle + ";globalThis.APP=APP", n);
 const A = o.APP, B = n.APP, J = (x) => JSON.parse(JSON.stringify(x ?? null));
-let checks = 0; const same = (a, b, msg) => { checks++; assert.deepStrictEqual(J(b), J(a), msg); };
+let checks = 0; /* "bantu" (rak dibantu Admin) baru: Admin tidak lagi dihitung "PIC lain", jadi other_lama = other + bantu; sisanya harus identik dengan HTML asli */
+const noBantu = (x) => { const j = JSON.parse(JSON.stringify(x ?? null)); const fix = (o) => { if (o && typeof o === "object") { if (typeof o.bantu === "number") { if (typeof o.other === "number") o.other += o.bantu; delete o.bantu; } Object.values(o).forEach(fix); } }; fix(j); return j; };
+const same = (a, b, msg) => { checks++; assert.deepStrictEqual(noBantu(b), J(a), msg); };
 
 let seed = 7; const rnd = (k) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * k); }, pick = (l) => l[rnd(l.length)];
 

@@ -1,6 +1,6 @@
 import type { Alert } from "../lib/types.ts";
 import { addDays, dayStart, fdt, fdy, ymd } from "../lib/util.ts";
-import { areaObj, areasOf, conf, curDone, cycle, entries, me, mine, primary, remain, scopeOf, statusOf } from "../domain/derive.ts";
+import { areaObj, areasOf, bantuan, conf, curDone, cycle, entries, me, mine, primary, remain, scopeOf, statusOf } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
 import { Alerts, Bar, Btn, Card, Empty, Pill, Stats } from "../components/ui.tsx";
 import { SoCard, menyatu } from "./SoCard.tsx";
@@ -9,8 +9,9 @@ import { Icon } from "../components/icons.tsx";
 /* jumlah rak unik yang selesai per hari, 7 hari terakhir (satu kali lintasan atas riwayat) */
 export function Week({ pid }: { pid?: string }) {
   const W = [...Array(7)].map((_, i) => addDays(dayStart(Date.now()), i - 6)), keys = W.map((d) => ymd(d)), sets = W.map(() => new Set<string>()), from = W[0].getTime();
+  const areaPic = pid ? new Set(areasOf(pid)) : null; /* hasil bantuan Admin di area PIC ikut dihitung (KPI-nya juga atas nama PIC) */
   for (const e of entries()) {
-    if (e.a !== "ok" || (pid && e.pic !== pid)) continue;
+    if (e.a !== "ok" || (pid && e.pic !== pid && !(bantuan(e) && areaPic!.has(e.area)))) continue;
     const t = Date.parse(e.t); if (t < from) continue;
     const i = keys.indexOf(ymd(t)); if (i >= 0) sets[i].add(e.rack);
   }

@@ -89,7 +89,7 @@ export function evalPeriod(s: Sched, pid: string, per: Period, areas: string[], 
   const got = mineR.map((c) => done[c]).filter(Boolean), A = got.length, times = got.map((g) => g.first).sort((a, b) => a - b);
   const doneAt = T && A >= T ? times[T - 1] : 0;
   const st = !n ? "none" : now < per.begins ? "soon" : A >= T ? "ok" : now > per.due ? "od" : A ? "ip" : "ns";
-  return { pid, n, T, A, left: Math.max(0, T - A), other: got.filter((g) => g.e.pic && g.e.pic !== pid).length, st, late: !!doneAt && doneAt > per.due, due: per.due, per, last: got.reduce((m, g) => (g.e.t > m ? g.e.t : m), ""), diff: got.filter((g) => hasDif(g.e)).length };
+  return { pid, n, T, A, left: Math.max(0, T - A), other: got.filter((g) => g.e.pic && g.e.pic !== pid && !bantuan(g.e)).length, bantu: got.filter((g) => bantuan(g.e)).length, st, late: !!doneAt && doneAt > per.due, due: per.due, per, last: got.reduce((m, g) => (g.e.t > m ? g.e.t : m), ""), diff: got.filter((g) => hasDif(g.e)).length };
 }
 export function statusOf(s: Sched, pid: string, done?: DoneMap, now = Date.now()) { const per = period(s, now); return evalPeriod(s, pid, per, areasOf(pid), done || doneIn(per.start, per.end), now); }
 /* periode sebelumnya: hanya dinilai jika jadwal sudah berlaku pada saat itu */
@@ -143,7 +143,12 @@ export function mine(area?: string) {
   if (MA !== all || MK !== key) { MA = all; MK = key; const v = new Set(vis); ML = Object.entries(all).filter(([, r]) => v.has(r.area)).sort((a, b) => nat(a[0], b[0])); }
   return area ? ML.filter(([, r]) => r.area === area) : ML.slice();
 }
-export const canWork = (c: string) => role() === "pic" && !!allRacks()[c] && areasOf(me()!.id).includes(allRacks()[c].area);
+/* PIC: hanya rak di areanya. Admin: semua rak (membantu PIC); hasilnya tetap dihitung ke PIC pemilik area karena KPI/progres dihitung per rak dan area, bukan per pencatat. */
+export const canWork = (c: string) => { const r = allRacks()[c]; return !!r && (role() === "admin" || (role() === "pic" && areasOf(me()!.id).includes(r.area))); };
+/* hasil yang dicatat Admin di rak milik area PIC lain (bukan area tanpa PIC) */
+export const bantuan = (e: Entry) => person(e.pic)?.role === "admin";
+/* rak di satu area (atau semua area) yang belum SO dan sudah boleh dikerjakan (datanya tidak menunggu import); dipakai tombol Mulai SO Admin */
+export function siapDi(area?: string) { const done = curDone(), stale = staleAreas(); return mine(area).filter(([c, r]) => !done[c] && !stale.has(r.area)); }
 export const curDone = () => { const p = cycle(); return doneIn(p.start, p.end); };
 /* rak selesai pada siklus terpilih, disaring sesuai peran / filter PIC */
 export function doneList(): [string, Entry][] {
