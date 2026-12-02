@@ -128,8 +128,10 @@ export function createCloud(cfg: CloudCfg, o: CloudOpts) {
     add: (data: unknown) => write(`${coll}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`, data),
   });
 
+  /* tarik semua perubahan terbaru sekarang juga (mis. sebelum Reset SO, agar Excel dan pengosongan mencakup kiriman HP lain yang belum sampai) */
+  async function catchUp() { while (busy) await new Promise((r) => setTimeout(r, 100)); busy = true; try { await pull(); } finally { busy = false; } }
   return {
-    db: { doc, collection: (name: string) => query(name) },
+    db: { doc, collection: (name: string) => query(name), catchUp },
     session,
     /* panggilan REST bebas (mis. tulis master item) memakai sesi masuk yang sama, termasuk pembaruan token */
     request: (query: string, init: RequestInit = {}) => rest(query, init),

@@ -127,6 +127,8 @@ export async function resetSO() {
   if (!(await ask(`Backup lalu reset SO?\n\n1. Excel dan file cadangan (${n} hasil SO) diunduh dulu.\n2. Semua hasil SO dikosongkan di semua perangkat: rak kembali "belum SO".\n\nData rak, pengguna, area, dan jadwal tidak dihapus. Hasil SO yang belum terkirim dari perangkat lain ikut hilang. Tidak bisa dibatalkan.`, { ok: "Lanjut", danger: true }))) return;
   const k = await ask("Ketik RESET untuk melanjutkan.", { input: "text", ok: "Backup & reset SO", danger: true });
   if (String(k ?? "").trim().toUpperCase() !== "RESET") { if (k !== null) notify("in", "Reset dibatalkan", { detail: "Kata konfirmasi tidak cocok.", key: "reset" }); return; }
+  /* pastikan semua kiriman terbaru dari HP lain sudah diterima: masuk ke Excel dan ikut dikosongkan. Gagal (offline) = batal. */
+  if (R.db?.catchUp) { try { await R.db.catchUp(); } catch { notify("wa", "Reset dibatalkan", { detail: "Tidak bisa mengambil data terbaru dari server. Periksa koneksi, lalu coba lagi.", key: "reset" }); return; } }
   if (!(await dlSO())) { notify("wa", "Reset dibatalkan", { detail: "Backup Excel gagal dibuat, jadi data tidak dihapus.", key: "reset" }); return; }
   try { await backup(); } catch { /* Excel sudah ada */ }
   const log = R.log, legacy = R.legacy;

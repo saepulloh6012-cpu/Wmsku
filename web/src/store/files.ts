@@ -3,7 +3,7 @@ import { HEAD, NM, build, type AdjFile } from "../domain/adjust.ts";
 import { dq, entries, me, pname, role, scope } from "../domain/derive.ts";
 import { today } from "../lib/util.ts";
 import { adjXlsx } from "../lib/xlsxAdj.ts";
-import { isOutdated } from "../lib/version.ts";
+import { freshRecently, isOutdated } from "../lib/version.ts";
 import { D, R, S, emit } from "./state.ts";
 import { UI, ask, notify } from "./ui.ts";
 
@@ -19,6 +19,8 @@ export function loadXlsx(): Promise<any> {
   return (xlP = once().catch(() => new Promise((r) => setTimeout(r, 1500)).then(once)).catch(() => { xlP = null; const e: any = new Error(XLSX_MSG); e.xlsx = true; throw e; }));
 }
 /* panggil saat halaman yang akan mengunduh/mengimpor Excel dibuka, agar library sudah siap saat tombol diketuk */
+/* panggil saat halaman unduhan dibuka: cek versi lebih dulu, supaya ketukan Unduh langsung membuat berkas (tanpa jeda jaringan) */
+export function warmFresh() { if (!freshRecently()) void isOutdated(); }
 export function warmXlsx() { if (xlsx() || xlP) return; const f = (globalThis as any).requestIdleCallback || ((g: () => void) => setTimeout(g, 800)); f(() => { loadXlsx().catch(() => {}); }); }
 const MIME: Record<string, string> = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", json: "application/json" };
 export async function sheetFile(head: string[], rows: unknown[][], name: string) {
@@ -28,17 +30,28 @@ export async function sheetFile(head: string[], rows: unknown[][], name: string)
 }
 /* di luar host Claude (R.dl tidak ada): unduh lewat Blob + anchor; berjalan sinkron */
 const gagalSimpan = (nama: string) => notify("er", "Gagal menyimpan file", { detail: nama, key: "file" });
-function browserSave(filename: string, data: any) {
-  const ext = filename.split(".").pop()!.toLowerCase(), url = URL.createObjectURL(new Blob([data], { type: MIME[ext] || "application/octet-stream" })), a = document.createElement("a");
+/* iPhone/iPad (termasuk aplikasi di layar utama): unduhan lewat tautan sering tidak berbuat apa-apa, tetapi lembar Bagikan → "Simpan ke File" selalu jalan */
+const iOS = () => typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+async function shareSave(filename: string, blob: Blob): Promise<boolean> {
+  const nav: any = navigator, f = new File([blob], filename, { type: blob.type });
+  if (!iOS() || !nav.canShare || !nav.canShare({ files: [f] })) return false;
+  try { await nav.share({ files: [f], title: filename }); notify("ok", "File siap", { detail: `${filename} · pilih "Simpan ke File"`, key: "file" }); return true; }
+  catch (e: any) { if (e && e.name === "AbortError") return true; return false; } /* dibatalkan pengguna = selesai; gagal lain = coba cara tautan */
+}
+async function browserSave(filename: string, data: any) {
+  const ext = filename.split(".").pop()!.toLowerCase(), blob = new Blob([data], { type: MIME[ext] || "application/octet-stream" });
+  if (await shareSave(filename, blob)) return;
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.download = filename; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000); notify("ok", "File diunduh", { detail: filename, key: "file" });
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 30000); notify("ok", "File diunduh", { detail: `${filename} · cek folder Unduhan`, key: "file" });
 }
 export async function saveFile(filename: string, data: any) {
-  if (!R.dl) { try { browserSave(filename, data); } catch (e) { console.error(e); gagalSimpan(filename); } return; }
+  if (!R.dl) { try { await browserSave(filename, data); } catch (e) { console.error(e); gagalSimpan(filename); } return; }
   try { await R.dl.save({ filename, data }); notify("ok", "File siap", { detail: filename, key: "file" }); } catch (e: any) { if (e && e.code !== "declined") gagalSimpan(filename); }
 }
 /* Berkas adjustment hanya boleh dibuat dari versi aplikasi terbaru: logikanya bisa berubah (mis. Qty file NOL). Gagal cek (offline) = lanjut. */
 async function freshOrReload(): Promise<boolean> {
+  if (freshRecently()) return true; /* sudah dicek beberapa menit lalu: jangan menunda unduhan dengan menunggu jaringan */
   if (!(await isOutdated())) return true;
   UI.stale = true; emit();
   if (await ask("Ada versi baru aplikasi. Berkas adjustment dari versi lama bisa salah, jadi tidak dibuat. Muat ulang sekarang?", { ok: "Muat ulang" })) location.reload();

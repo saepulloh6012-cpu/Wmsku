@@ -4,12 +4,16 @@
 declare const __BUILD_ID__: string | undefined;
 export const BUILD = typeof __BUILD_ID__ === "undefined" ? "dev" : __BUILD_ID__;
 const enabled = BUILD !== "dev" && BUILD !== "offline" && typeof location !== "undefined" && /^https?:$/.test(location.protocol);
+/* waktu cek terakhir yang BERHASIL dan menyatakan versi terbaru. Tombol unduh memakainya agar tidak menunggu jaringan dulu:
+   di tablet/iPad, unduhan yang dimulai setelah jeda jaringan sering diabaikan browser (izin ketukan sudah lewat). */
+let freshAt = 0;
+export const freshRecently = (ms = 300000) => !enabled || Date.now() - freshAt < ms;
 export async function isOutdated(timeout = 3000): Promise<boolean> {
   if (!enabled) return false;
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), timeout);
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store", signal: ac.signal }); if (!r.ok) return false;
-    const j = await r.json(); return typeof j?.id === "string" && j.id !== BUILD;
+    const j = await r.json(); const lama = typeof j?.id === "string" && j.id !== BUILD; if (!lama) freshAt = Date.now(); return lama;
   } catch { return false; } finally { clearTimeout(t); }
 }
 /* cek saat dibuka, saat tab aktif lagi, saat kembali online, dan tiap 10 menit; onStale dipanggil sekali begitu tertinggal */

@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { fdt, r6 } from "../lib/util.ts";
 import { build, type AdjFile } from "../domain/adjust.ts";
 import { activePics, cycle, dq, doneList, hasDif, pname, primary, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
-import { copyAdj, dlAdj } from "../store/files.ts";
+import { copyAdj, dlAdj, warmFresh } from "../store/files.ts";
 import { Btn, Card, Empty, FilterBar, FilterSelect, Note, Seg, Table } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
 import { VirtualList } from "../components/VirtualList.tsx";
@@ -46,6 +46,7 @@ export function Diff() {
 }
 export function Results() {
   const [copy, setCopy] = useState("");
+  useEffect(warmFresh, []);
   const sc = scope(), b = build(), per = cycle(S.per);
   /* kelompok "Simpan SO hari ini"; pemilihnya baru tampil setelah ada simpanan */
   const m = sc.batch?.m, batal = m ? (m.ids?.length || 0) - sc.sel.length : 0;
