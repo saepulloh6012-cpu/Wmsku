@@ -77,14 +77,14 @@ export function Monitor({ al }: { al: Alert[] }) {
             <div className="mut">Batas {fdt(per.due)}{T > 0 && <> · <b>{remain(all)}</b></>}</div>
           </div>
           <div>
-            <Stats items={[[T, "Target rak"], [actual, "Actual"], [T - A, "Kurang"]]} />
+            <Stats items={[[T, "Target rak"], [actual, "Aktual"], [T - A, "Kurang"]]} />
             <div className="flex flex-wrap gap-1.5">{(["ns", "ip", "ok", "od"] as const).map((k) => <span key={k} className={`tg ${count(k) ? ST[k][1] : "text-mut!"}`}>{ST[k][0]}: {count(k)}</span>)}</div>
           </div>
         </section>
         <div className="grid items-start gap-x-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
           <div className="min-w-0 lg:col-start-2 lg:row-start-1"><Alerts list={al} /></div>
           <Card flush title="Per PIC" desc="Diurutkan dari yang paling perlu perhatian" cls="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-            <Table cols="minmax(120px,1.2fr) 52px 52px 52px minmax(160px,1.6fr) 104px" head={["PIC", ["Target", "right"], ["Actual", "right"], ["Kurang", "right"], "Progres", "Status"]}>
+            <Table cols="minmax(120px,1.2fr) 52px 52px 52px minmax(160px,1.6fr) 104px" head={["PIC", ["Target", "right"], ["Aktual", "right"], ["Kurang", "right"], "Progres", "Status"]}>
               {[...rows].sort((a, b) => order[a.r.st] - order[b.r.st] || nat(a.p.name, b.p.name)).map(({ p, r, m }) => {
                 const none = r.st === "none";
                 return (
@@ -92,7 +92,7 @@ export function Monitor({ al }: { al: Alert[] }) {
                     <div><b className="clip">{p.name}</b><span className="mut clip">Area {areasOf(p.id).join(", ") || "-"}</span></div>
                     <span className="dk right num">{none ? "–" : r.T}</span><span className="dk right num">{none ? "–" : r.A}</span><span className="dk right num font-semibold">{none ? "–" : r.left}</span>
                     <div className="sub">
-                      {!none && <><div className="mut mo">Target {r.T} · Actual {r.A} · Kurang {r.left}</div><Bar a={r.A} b={r.T} cls="my-1!" /><div className="mut text-xs!"><b>{remain(r)}</b> · {r.diff} rak selisih{r.last ? ` · terakhir ${fdt(r.last)}` : ""}{r.other ? ` · ${r.other} rak dikerjakan PIC lain` : ""}{r.bantu ? ` · ${r.bantu} rak dibantu Admin` : ""}</div>{m && <div className="text-xs text-er">Periode lalu: {m.A}/{m.T} rak</div>}</>}
+                      {!none && <><div className="mut mo">Target {r.T} · Aktual {r.A} · Kurang {r.left}</div><Bar a={r.A} b={r.T} cls="my-1!" /><div className="mut text-xs!"><b>{remain(r)}</b> · {r.diff} rak selisih{r.last ? ` · terakhir ${fdt(r.last)}` : ""}{r.other ? ` · ${r.other} rak dikerjakan PIC lain` : ""}{r.bantu ? ` · ${r.bantu} rak dibantu Admin` : ""}</div>{m && <div className="text-xs text-er">Periode lalu: {m.A}/{m.T} rak</div>}</>}
                     </div>
                     <span className="end"><Pill r={r} /></span>
                   </div>

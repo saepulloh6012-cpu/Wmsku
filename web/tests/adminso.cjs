@@ -45,7 +45,7 @@ const SEED = {
     await semua(); assert.match(await tx('[data-rack="A1-01"]'), /Dibantu Admin/); assert.match(await tx('[data-rack="B1-01"]'), /Dibantu Admin/); ok(`${tag}: rak ditandai Dibantu Admin`);
     await tab("mon"); const mon = await tx("main");
     const baris = (nama) => { const i = mon.indexOf(nama + "\nArea"); return mon.slice(i, i + 260); };
-    assert.match(baris("Andi"), /Actual 1|\n2\n1\n1\n/); assert.match(baris("Budi"), /Actual 1|\n2\n1\n1\n/); assert.match(mon, /1 rak dibantu Admin/); assert.doesNotMatch(mon, /rak dikerjakan PIC lain/);
+    assert.match(baris("Andi"), /Aktual 1|\n2\n1\n1\n/); assert.match(baris("Budi"), /Aktual 1|\n2\n1\n1\n/); assert.match(mon, /1 rak dibantu Admin/); assert.doesNotMatch(mon, /rak dikerjakan PIC lain/);
     const perPic = mon.slice(mon.indexOf("Per PIC"), mon.indexOf("Aktivitas terbaru")).replace(/dibantu Admin/g, ""); assert.doesNotMatch(perPic, /\bAdmin\b/, `${tag}: Admin bukan baris PIC di Monitor`); assert.match(mon.slice(mon.indexOf("Aktivitas terbaru")), /A1-01 · Admin/, `${tag}: jejak audit tetap mencatat Admin`); ok(`${tag}: Monitor menghitung ke Andi dan Budi (1 rak dibantu Admin), bukan ke Admin`);
 
     /* 3. Mulai SO Admin dibatasi area terpilih */

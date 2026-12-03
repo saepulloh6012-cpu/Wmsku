@@ -7,7 +7,7 @@ export const ADJL: Record<AdjKey, string> = { site: "Site", loc: "Location", ket
 export const ROLE: Record<Role, string> = { admin: "Admin", supervisor: "Supervisor", pic: "PIC" };
 export const FREQ: Record<Freq, string> = { harian: "Harian", mingguan: "Mingguan", bulanan: "Bulanan", sekali: "Sekali" };
 export const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
-export const ST: Record<Status, [string, string]> = { ns: ["Not Started",""], ip: ["In Progress","ip"], ok: ["Completed","ok"], od: ["Overdue","od"], none: ["Belum ada rak",""], soon: ["Belum berlaku",""] };
+export const ST: Record<Status, [string, string]> = { ns: ["Belum mulai",""], ip: ["Berjalan","ip"], ok: ["Selesai","ok"], od: ["Terlambat","od"], none: ["Belum ada rak",""], soon: ["Belum berlaku",""] };
 
 export const baseSched = (o: Partial<Sched>): Sched =>
   Object.assign({ id: "s" + rid(), name: "", freq: "mingguan" as Freq, weekStart: 1, weekday: 6, time: "17:00", monthDay: 28, startDate: "", dueDate: "", target: { mode: "persen" as const, val: 100 }, who: [] as string[], warn: 24, active: true, since: 0 }, o);

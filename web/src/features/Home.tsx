@@ -32,7 +32,7 @@ export function Home({ al }: { al: Alert[] }) {
           <SoCard />
           {conf().sched.filter((x) => x.active && !(x.id === s.id && menyatu()) && scopeOf(x).some((q) => q.id === p.id)).sort((a, b) => Number(b.id === s.id) - Number(a.id === s.id)).map((x) => {
             const r = statusOf(x, p.id), days = Math.max(1, Math.ceil((r.due - now) / 864e5)), tip = x.id === s.id && r.left && now < r.due && days > 1 ? ` · saran ${Math.ceil(r.left / days)} rak per hari` : "";
-            return <Card key={x.id} title={x.name} actions={<Pill r={r} />}><Stats items={[[r.T, "Target"], [r.A, "Actual"], [r.left, "Sisa rak"]]} /><Bar a={r.A} b={r.T} /><div className="mut">Batas {fdt(r.due)} · <b>{remain(r)}</b>{tip}</div></Card>;
+            return <Card key={x.id} title={x.name} actions={<Pill r={r} />}><Stats items={[[r.T, "Target"], [r.A, "Aktual"], [r.left, "Sisa rak"]]} /><Bar a={r.A} b={r.T} /><div className="mut">Batas {fdt(r.due)} · <b>{remain(r)}</b>{tip}</div></Card>;
           })}
           <Card flush title="Per area">
             {areas.map((a) => {
