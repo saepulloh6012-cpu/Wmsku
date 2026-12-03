@@ -37,7 +37,7 @@ const SEED = { conf: { people: [P("admin", "Admin", "admin"), P("spv", "Manager"
     await p.addInitScript(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { if (window.__noclip) throw new Error("x"); window.__clip = t; } } }); });
     await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: "Manager" }); await p.click("#lg-go"); await p.waitForTimeout(150);
     await p.click('#nav [data-tab="dash"]:visible, #nav [data-tab="dash"]'); await p.waitForSelector("#kpi-sum");
-    const row = async (k) => (await p.locator(`#kpi-sum [data-row="${k}"] td`).allInnerTexts()).map((x) => x.trim());
+    const row = async (k) => (await p.locator(`#kpi-sum [data-row="${k}"] td`).allInnerTexts()).map((x, i) => (i === 0 ? x.trim().split("\n")[0] : x.trim())).slice(0, 4); /* kolom Area/PIC: ambil kode area; kolom Status diuji di target.cjs */
     const metric = async (area, id) => { const m = p.locator(`#kpi-area [data-area="${area}"] [data-kpi="${id}"]`); return [await m.locator("[data-pct]").innerText(), ...(await m.locator("[data-n]").allInnerTexts()).map(Number)]; };
     const shot = (name) => p.screenshot({ path: resolve(web, `.test-build/report-${sz}-${name}.png`), fullPage: true });
 

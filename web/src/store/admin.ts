@@ -114,6 +114,12 @@ export async function setStrict(on: boolean) {
   if (on && !(R.db && (R.owner || (R.uid && conf().people.some((p) => p.uid === R.uid && p.role === "admin"))))) { await info("Aktifkan setelah aplikasi tersambung dan kamu pemiliknya, atau akunmu sudah tertaut sebagai Admin."); emit(); return; }
   await commit("Akses", (c) => { c.strict = on; return `Wajib akun tertaut ${on ? "diaktifkan" : "dimatikan"}`; }); emit();
 }
+/* target KPI (%): Admin saja; target 1-100, batas waspada 0..target */
+export async function saveKpi(target: number, warn: number): Promise<boolean> {
+  if (me()?.role !== "admin") return false;
+  if (!(target > 0 && target <= 100) || !(warn >= 0 && warn <= target)) { await info("Target harus 1–100 dan batas waspada tidak boleh lebih besar dari target."); return false; }
+  return commit("Target", (c) => { const o = c.kpi || { target: 98, warn: 95 }; if (o.target === target && o.warn === warn && c.kpi) return ""; c.kpi = { target, warn }; return `Target KPI: ${o.target}% → ${target}%, batas waspada ${o.warn}% → ${warn}%`; });
+}
 export function saveAdj(form: Record<AdjKey, string>) {
   const keys = Object.keys(ADJL) as AdjKey[], v = Object.fromEntries(keys.map((k) => [k, form[k].trim()])) as Record<AdjKey, string>;
   return commit("File", (c) => keys.filter((k) => v[k] !== String(c.adj[k])).map((k) => { const t = `${ADJL[k]}: ${c.adj[k]} → ${v[k]}`; c.adj[k] = v[k]; return t; }).join("; "));

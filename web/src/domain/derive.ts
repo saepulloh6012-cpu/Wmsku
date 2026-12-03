@@ -2,6 +2,7 @@
 import type { Alert, Area, Conf, DoneMap, Entry, Eval, Period, Person, Rack, Sched } from "../lib/types.ts";
 import { addDays, atTime, dateVal, dayStart, dur, fdt, fdy, nat, r6, ymd } from "../lib/util.ts";
 import { D, R, S, onDirty } from "../store/state.ts";
+import { KPI_DEFAULT, type KpiT } from "./kpi.ts";
 
 /* Cache turunan. Prinsip: cache TIDAK PERNAH dipakai bila sumber datanya berubah.
    - entries(): kunci = identitas R.log / R.legacy / D.log + panjang D.log (riwayat hanya ditambah atau diganti utuh).
@@ -45,6 +46,8 @@ export function asOf(day: number): { per: Period; done: DoneMap } {
   return { per, done };
 }
 export const conf = (): Conf => D.conf;
+/* target KPI yang berlaku (pengaturan Admin, atau bawaan 98/95) */
+export const kpiT = (): KpiT => D.conf?.kpi || KPI_DEFAULT;
 export const person = (id: string) => conf().people.find((p) => p.id === id);
 export const pname = (id: string) => person(id)?.name || "";
 export const areaObj = (c: string) => conf().areas.find((a) => a.code === c);

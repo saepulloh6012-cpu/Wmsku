@@ -41,6 +41,7 @@ export function normalize(c: any): Conf {
     return baseSched({ id: s.id, freq: s.freq, startDate: dt(s.startDate), dueDate: dt(s.dueDate), name: str(s.name) || "Deadline", time: /^\d\d:\d\d$/.test(s.time) ? s.time : "17:00", weekStart: (+s.weekStart || 0) % 7, weekday: (+s.weekday || 0) % 7, monthDay: Math.min(31, Math.max(1, +s.monthDay || 1)), warn: Math.max(0, +s.warn || 0), since: +s.since || 0, active: s.active !== false, who: Array.isArray(s.who) ? s.who.filter(id) : [], target: { mode: t.mode === "rak" ? "rak" : "persen", val: Math.max(1, +t.val || 100) } });
   });
   if (+c.resetAt > 0) o.resetAt = +c.resetAt;
+  if (c.kpi && +c.kpi.target > 0 && +c.kpi.target <= 100 && +c.kpi.warn >= 0 && +c.kpi.warn <= +c.kpi.target) o.kpi = { target: +c.kpi.target, warn: +c.kpi.warn };
   if (!o.sched.length) o.sched = d.sched;
   if (!o.sched.some((s) => s.id === o.primary)) o.primary = o.sched[0].id;
   return o;

@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import type { AdjKey } from "../../lib/types.ts";
 import { fdt } from "../../lib/util.ts";
 import { ADJL, FREQ, ROLE } from "../../domain/config.ts";
-import { conf, period, pname, primary } from "../../domain/derive.ts";
+import { conf, kpiT, period, pname, primary } from "../../domain/derive.ts";
 import { R } from "../../store/state.ts";
 import { makeLoginLink } from "../../store/cloud.ts";
-import { editDue, linkAccount, loadProfiles, saveAdj, schedDesc, setStrict } from "../../store/admin.ts";
+import { editDue, linkAccount, loadProfiles, saveAdj, saveKpi, schedDesc, setStrict } from "../../store/admin.ts";
 import { Btn, Card, Check, Empty, Note, Options, Table, run } from "../../components/ui.tsx";
 
 export function Deadlines() {
@@ -70,10 +70,24 @@ export function Access() {
     </div>
   );
 }
+export function TargetSettings() {
+  const t = kpiT(), [f, setF] = useState({ target: String(t.target), warn: String(t.warn) });
+  const tg = +f.target, wr = +f.warn, bad = !(tg > 0 && tg <= 100) || !(wr >= 0 && wr <= tg);
+  return (
+    <Card title="Target kesesuaian SO (%)" desc="Dipakai di Dashboard (Ringkasan per area) dan laporan harian. Persentase = rak sesuai ÷ total rak area." cls="max-w-3xl">
+      <div className="grid gap-x-4 sm:grid-cols-2">
+        <div><label htmlFor="kt-target">Target (hijau, Sesuai target)</label><input type="number" id="kt-target" inputMode="decimal" min="1" max="100" step="0.1" value={f.target} onChange={(e) => setF({ ...f, target: e.target.value })} /></div>
+        <div><label htmlFor="kt-warn">Batas waspada (kuning; di bawahnya merah, Perlu tindakan)</label><input type="number" id="kt-warn" inputMode="decimal" min="0" max="100" step="0.1" value={f.warn} onChange={(e) => setF({ ...f, warn: e.target.value })} /></div>
+      </div>
+      {bad && <Note kind="er" id="kt-err">Target harus 1–100 dan batas waspada tidak boleh lebih besar dari target.</Note>}
+      <div className="mt-4 flex justify-end"><Btn cls="w-full sm:w-auto sm:min-w-32" data-act="saveKpi" disabled={bad} onClick={() => saveKpi(tg, wr)}>Simpan</Btn></div>
+    </Card>
+  );
+}
 export function FileSettings() {
   const [f, setF] = useState(() => ({ ...conf().adj }));
   return (
-    <Card title="Isi file adjustment" desc="Rak ditulis tanpa strip sebelum huruf terakhir (A1-03-A menjadi A1-03A)." cls="max-w-3xl">
+    <Card title="Isi file adjustment" desc="Kolom Rak ditulis apa adanya sesuai kode rak (contoh A1-03-A), format WMS." cls="max-w-3xl">
       <div className="grid gap-x-4 sm:grid-cols-2">{(Object.entries(ADJL) as [AdjKey, string][]).map(([k, l]) => <div key={k}><label htmlFor={`j_${k}`}>{l}</label><input type="text" id={`j_${k}`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>)}</div>
       <div className="mt-4 flex justify-end"><Btn cls="w-full sm:w-auto sm:min-w-32" data-act="saveAdj" onClick={() => saveAdj(f)}>Simpan</Btn></div>
     </Card>

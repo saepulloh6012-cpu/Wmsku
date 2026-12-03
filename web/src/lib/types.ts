@@ -18,6 +18,8 @@ export interface Conf {
   primary: string; strict: boolean; adj: Record<AdjKey, string>;
   /* waktu (ms) "Reset SO": hasil SO yang lebih lama dianggap sudah dikosongkan di semua perangkat. Tidak ada = tidak pernah direset. */
   resetAt?: number;
+  /* target KPI persen (Admin di Pengaturan > Target): >= target hijau, >= warn kuning, selain itu merah. Tidak ada = 98 / 95. */
+  kpi?: { target: number; warn: number };
 }
 export interface Item { s: string; n: string; q: number; x?: number; ag?: number | null; sg?: string; bs?: number; bm?: number }
 export interface Rack { area: string; status: string; items: Item[] }

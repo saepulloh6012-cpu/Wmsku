@@ -40,3 +40,6 @@ Di mode lokal (mis. Vercel atau GitHub Pages) data hanya ada di perangkat masing
 
 ## Admin membantu SO
 Hasil SO yang dicatat Admin pada rak di area PIC dihitung ke PIC pemilik area (Target/Actual/Progres), karena KPI berbasis rak. Monitor menampilkan jumlahnya sebagai "rak dibantu Admin"; Admin sendiri bukan baris KPI. Pencatat asli tetap tersimpan di riwayat.
+
+## Target persen diatur Admin
+Target (hijau) dan batas waspada (kuning) tidak lagi tetap 98/95: Admin mengubahnya di **Pengaturan > Target** (`conf.kpi`; bawaan 98/95 bila belum diatur). Berlaku untuk Ringkasan per area, Detail per area, dan catatan laporan harian. Ringkasan per area menampilkan **nama PIC** dan kolom **Status** (terburuk dari Item dan Bin). Perubahan tercatat di riwayat pengaturan. Tes: `npm run test:target`.

@@ -1,8 +1,8 @@
 /* Laporan harian untuk dibagikan ke atasan: angka yang sama dengan Dashboard, disusun sebagai data dan teks. Lihat docs/KPI.md. */
 import type { DoneMap } from "../lib/types.ts";
 import { addDays, dateVal, fdy, nat, ymd } from "../lib/util.ts";
-import { allRacks, asOf, conf, owner, primary } from "./derive.ts";
-import { KPI_TARGET, areaKpi, sumKpi, verdict, type Kpi } from "./kpi.ts";
+import { allRacks, asOf, conf, kpiT, owner, primary } from "./derive.ts";
+import { areaKpi, sumKpi, verdict, type Kpi } from "./kpi.ts";
 import type { Period } from "../lib/types.ts";
 
 export const fmtPct = (p: number | null) => (p == null ? "–" : `${p.toFixed(1).replace(/\.0$/, "")}%`);
@@ -26,7 +26,7 @@ export function buildReport(date: string, now: number, o: { local?: boolean; sta
   const day = dateVal(date), { per, done } = asOf(day), s = primary();
   const rows = areaRows(done).map((a) => ({ ...a, pic: owner(a.code)?.name || "Tanpa PIC" })), all = sumKpi(rows.map((a) => a.k));
   const clock = new Date(now).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }), wait = Math.max(0, all.total - all.done);
-  const notes = [`Persentase = rak sesuai ÷ total rak area. Target ${KPI_TARGET}%.`];
+  const notes = [`Persentase = rak sesuai ÷ total rak area. Target ${kpiT().target}%.`];
   if (wait) notes.push(`Angka sementara: ${wait} rak belum dicek (ikut dihitung sebagai pembagi).`);
   if (o.local) notes.push("Data hanya dari perangkat ini; hasil SO dari HP lain belum ikut.");
   if (o.stale) notes.push("Data bersama belum terbaru (koneksi belum tersambung penuh).");
