@@ -123,7 +123,7 @@ function Gabungan() {
     <div className="it flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-3 compact:px-4">
       <span className="hidden size-9 flex-none place-items-center rounded-lg border border-bd bg-sub text-mut sm:grid"><Icon name="file" className="size-4.5" /></span>
       <div className="min-w-52 flex-1"><b>{t}</b><div className="mut">{d}</div></div>
-      <span className={`tg num ${n ? "" : "text-mut!"}`}>{n} baris</span>
+      <span className={`tg num ${n ? "" : "text-mut!"}`}>{n ? `${n} baris adjust` : "Tanpa adjust"}</span>
       <div className="flex w-full gap-2 sm:w-auto">
         <Btn cls={`${cl} flex-1`} icon="down" disabled={!n || masalah.length > 0} data-dl={k} aria-label={`Unduh ${t}`} onClick={() => dlAdj(k)}>Unduh</Btn>
         <Btn cls="s flex-1" icon="copy" disabled={!n || masalah.length > 0} data-copy={k} onClick={async () => { const tx = await copyAdj(k); if (tx !== null) { setCopy(tx); setTimeout(() => (document.getElementById("cp") as HTMLTextAreaElement | null)?.select(), 0); } }}>Salin</Btn>
@@ -169,7 +169,7 @@ function Gabungan() {
         {gs.map((g) => (
           <Card flush key={g.id || "-"} data-pic-group={g.id || "-"} title={<span className="flex flex-wrap items-center gap-2">{g.name}{g.id && areasOf(g.id).map((a) => <span key={a} className="tg">{a}</span>)}</span>}
             desc={`${g.items.reduce((n, x) => n + x.list.length, 0)} rak sudah disimpan · ${g.fresh.length} rak belum disimpan`}>
-            {g.fresh.length > 0 && baris(`new:${g.id}`, "Belum disimpan", g.fresh, "terbaru " + fdt(Math.max(...g.fresh.map(([, e]) => +new Date(e.t)))))}
+            {g.fresh.length > 0 && baris(`new:${g.id}`, "Belum disimpan", g.fresh, "menunggu PIC menekan Simpan SO hari ini · terbaru " + fdt(Math.max(...g.fresh.map(([, e]) => +new Date(e.t)))))}
             {g.items.map((x) => baris(x.m.id, `Disimpan ${fdl(x.m.t)}`, x.list))}
           </Card>
         ))}
