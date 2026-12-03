@@ -53,7 +53,7 @@ function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
   const masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0), ...beda];
   const sts = !g.pend.length ? ["Sudah di-upload", "ok"] : g.done.length ? ["Sebagian di-upload", "w"] : ["Belum di-upload", "w"];
   const n1 = ln.filter((x) => x.tahap === "1").length, n2 = ln.length - n1;
-  const dl = (k: AdjFile, t: string, n: number) => <Btn cls="flex-1" icon="down" disabled={!n || masalah.length > 0} data-dl={`${g.date}:${k}`} onClick={() => dlTgl(g.date, k, semua)}>Unduh {t} · {n} baris</Btn>;
+  const dl = (k: AdjFile, t: string, n: number) => <Btn cls="flex-1" icon="down" disabled={!n || masalah.length > 0} data-dl={`${g.date}:${k}`} onClick={() => dlTgl(g.date, k, semua)}>{n ? `Unduh ${t} · ${n} baris` : `${t} kosong (dilewati)`}</Btn>;
   return (
     <Card flush data-tgl={g.date} title={<span className="flex flex-wrap items-center gap-2">{tglLabel(g.date)}<span className={`tg ${sts[1]}`}>{sts[0]}</span></span>}
       desc={`${g.all.length} rak selesai SO · ${g.pend.length} belum di-upload${g.done.length ? ` · ${g.done.length} sudah` : ""}`}>
@@ -64,15 +64,15 @@ function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
           {ln.map((x, i) => (
             <div className="tr" key={i}>
               <span className="num truncate"><b>{x.rak}</b></span>
-              <div className="truncate">{x.name} <span className="mut num">{x.sku}</span> <span className="tg">T{x.tahap}</span></div>
+              <div className="dk truncate">{x.name} <span className="mut num">{x.sku}</span> <span className="tg">T{x.tahap}</span></div>
               <span className="dk right num">{x.sys}</span><b className="dk right num">{x.act}</b>
               <span className="dk right num">{x.diff > 0 ? "+" : ""}{x.diff}</span>
               <b className={`end right num ${x.adj > 0 ? "text-wa" : "text-er"}`}>{x.adj > 0 ? "+" : ""}{x.adj}</b>
-              <span className="mb sub mut num">{x.sku} · sistem {x.sys} → aktual <b>{x.act}</b> · adjust <b>{x.adj > 0 ? "+" : ""}{x.adj}</b></span>
+              <span className="mb sub mut">{x.name} · <span className="num">{x.sku}</span> <span className="tg">T{x.tahap}</span><br /><span className="num">sistem {x.sys} → aktual <b>{x.act}</b></span></span>
             </div>
           ))}
         </Table>
-        <div className="it px-3.5 py-2.5 mut" data-cocok={beda.length ? "tidak" : "ya"}>{beda.length ? "✗ Tabel tidak cocok dengan berkas" : `✓ Tabel cocok dengan berkas: Tahap 1 ${n1} baris · Tahap 2 ${n2} baris`}</div>
+        <div className="it px-3.5 py-2.5 mut" data-cocok={beda.length ? "tidak" : "ya"}>{beda.length ? "✗ Tabel tidak cocok dengan berkas" : `✓ Cocok dengan berkas · T1: ${n1} baris · T2: ${n2} baris`}</div>
         <div className="it flex flex-col gap-2 px-3.5 py-3 sm:flex-row">
           {dl("n0", "Tahap 1 (NOL)", b.n0.length)}{dl("st", "Tahap 2 (Stock)", b.st.length)}
         </div></>}
@@ -85,14 +85,14 @@ function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
   );
 }
 function PerTanggal() {
-  const [semua, setSemua] = useState(false), gs = dateGroups(), pend = gs.reduce((n, g) => n + g.pend.length, 0);
+  const [pilih, setSemua] = useState(false), gs = dateGroups(), pend = gs.reduce((n, g) => n + g.pend.length, 0), adaDone = gs.some((g) => g.done.length > 0), semua = pilih && adaDone;
   if (!gs.length) return <><ResultFilters /><div className="cd"><Empty icon="file" title="Belum ada rak yang selesai SO pada siklus ini.">Hasil muncul per tanggal setelah ada rak yang selesai.</Empty></div></>;
   return (
     <>
       <ResultFilters />
-      <Card title={`${gs.length} tanggal · ${pend} rak belum di-upload`} desc="Satu tanggal = satu paket berkas (Tahap 1 lalu Tahap 2). Proses dari tanggal terlama; tandai setelah selesai di-upload ke WMS." />
-      <Note>Tanggal tidak digabung. Kolom <b>Tanggal</b> di berkas = tanggal SO. Periksa tabel (Sistem · Aktual · Adjust), unduh Tahap 1 lalu Tahap 2, upload, lalu <b>Tandai sudah di-upload</b>.</Note>
-      <div className="my-2"><Chip on={semua} onClick={() => setSemua(!semua)}>Termasuk yang sudah di-upload (unduh ulang)</Chip></div>
+      <Card title={`${gs.length} tanggal · ${pend} rak belum di-upload`} desc="Proses dari tanggal terlama ke terbaru." />
+      <Note>Tiap tanggal = satu paket, tidak digabung; kolom <b>Tanggal</b> di berkas = tanggal SO. Urutan: periksa tabel → unduh <b>Tahap 1</b> → <b>Tahap 2</b> → upload ke WMS → <b>Tandai sudah di-upload</b>.</Note>
+      {adaDone && <div className="my-2"><Chip on={semua} onClick={() => setSemua(!semua)}>Termasuk yang sudah di-upload (unduh ulang)</Chip></div>}
       {gs.map((g) => <TglCard key={g.date} g={g} semua={semua} />)}
     </>
   );

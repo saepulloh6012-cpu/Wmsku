@@ -50,7 +50,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   /* 5. unduh ulang bila dicentang; batalkan tanda */
   await p.getByText("(unduh ulang)").click(); f = await get(`[data-dl="${d1}:st"]`); assert.equal(f.name, `adjust_stock_${d1}_ulang.xlsx`); assert.equal(f.rows.length - 1, 2);
   await p.click(`[data-unmark="${d1}"]`); await p.locator('[data-dlg="yes"]').click(); await p.waitForTimeout(500);
-  await p.getByText("(unduh ulang)").click(); assert.equal(await p.locator(`[data-tgl="${d1}"] [data-mark]`).count(), 1, "kembali belum di-upload"); ok("unduh ulang & batalkan tanda");
+  assert.equal(await p.locator(`[data-tgl="${d1}"] [data-mark]`).count(), 1, "kembali belum di-upload"); ok("unduh ulang & batalkan tanda");
   /* 6. tampilan per PIC (berkas per kelompok PIC) tetap ada */
   await p.getByRole("radio", { name: "Per PIC" }).click().catch(() => p.getByText("Per PIC", { exact: true }).click()); await p.waitForSelector("[data-grp]"); await p.locator("[data-grp] > button").first().click(); await p.waitForSelector('[data-dl="st"]'); ok("tampilan Per PIC utuh");
   /* 7. data lama tidak berubah oleh tanda */
