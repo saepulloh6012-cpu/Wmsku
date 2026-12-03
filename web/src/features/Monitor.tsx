@@ -8,10 +8,10 @@ import { VirtualList } from "../components/VirtualList.tsx";
 import { Alerts, Bar, Card, Chip, ChipRow, Empty, FilterBar, FilterSelect, Note, Pill, SearchBox, Seg, Stats, Table } from "../components/ui.tsx";
 
 /* judul baris riwayat: kode rak, atau "Simpan SO" untuk catatan simpan harian */
-export const rackName = (e: Entry) => (e.a === "simpan" ? "Simpan SO" : e.rack);
+export const rackName = (e: Entry) => (e.a === "simpan" ? "Simpan SO" : e.a === "adj" ? "Adjustment" : e.rack);
 /* hasil satu entri riwayat: teks dan warna */
 export const outcome = (e: Entry): [string, string] =>
-  e.a === "simpan" ? [`${e.ids?.length || 0} rak disimpan`, "ip"] : e.a === "batal" ? ["SO dibatalkan", ""] : hasDif(e) ? [`Selisih ${dq(e)} Btg (${e.type === "item" ? "Item" : "Stock"})`, "w"] : ["Sesuai", "ok"];
+  e.a === "adj" ? [`${e.un ? "Tanda upload dibatalkan" : "Sudah di-upload ke WMS"} · ${e.dt || ""} · ${e.ids?.length || 0} rak`, "ip"] : e.a === "simpan" ? [`${e.ids?.length || 0} rak disimpan`, "ip"] : e.a === "batal" ? ["SO dibatalkan", ""] : hasDif(e) ? [`Selisih ${dq(e)} Btg (${e.type === "item" ? "Item" : "Stock"})`, "w"] : ["Sesuai", "ok"];
 export function EntryLine({ e }: { e: Entry; key?: string }) {
   const [text, tone] = outcome(e);
   return (

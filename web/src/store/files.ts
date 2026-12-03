@@ -6,6 +6,8 @@ import { today } from "../lib/util.ts";
 import { adjXlsx, verifyXlsx } from "../lib/xlsxAdj.ts";
 import { freshRecently, isOutdated } from "../lib/version.ts";
 import { D, R, S, emit } from "./state.ts";
+import { addLog } from "./rack.ts";
+import { buildDate, cocok, fileOf, lines, dateGroups, tglLabel } from "../domain/adjDate.ts";
 import { UI, ask, notify } from "./ui.ts";
 
 export const xlsx = (): any => (globalThis as any).XLSX;
@@ -79,9 +81,37 @@ export async function copyAdj(k: AdjFile): Promise<string | null> {
   try { await navigator.clipboard.writeText(tx); notify("ok", "Tersalin", { detail: `${LABEL[k]} · ${a.length} baris`, key: "copy" }); return null; }
   catch { notify("wa", "Salin manual", { detail: "Tekan lama teksnya, lalu pilih Salin.", key: "copy" }); return tx; }
 }
+/* ---- Adjustment per tanggal (Admin) ---- */
+const grup = (date: string) => dateGroups().find((g) => g.date === date);
+/* semua = termasuk yang sudah ditandai di-upload (unduh ulang); bawaan hanya yang belum, agar tidak ter-upload dua kali */
+export async function dlTgl(date: string, k: AdjFile, semua = false) {
+  if (role() !== "admin" || !(await freshOrReload())) return;
+  const g = grup(date); if (!g) return; const list = semua ? g.all : g.pend; if (!list.length) return;
+  const b = buildDate(list, date), a = fileOf(b, k), masalah = [...checkAdj(a, b.bad), ...cocok(list, date)];
+  if (masalah.length) { notify("er", "Berkas adjustment TIDAK dibuat", { detail: `${masalah.length} masalah. ${masalah.slice(0, 3).join("; ")}`, key: "file" }); return; }
+  if (!a.length) return;
+  const buf = adjXlsx(HEAD, a), salah = verifyXlsx(buf, HEAD, a);
+  if (salah.length) { console.error("verifikasi berkas gagal", salah); notify("er", "Berkas adjustment TIDAK dibuat", { detail: `Pemeriksaan isi berkas gagal (${salah[0]}). Muat ulang aplikasi lalu coba lagi.`, key: "file" }); return; }
+  return saveFile(`${NM[k]}_${date}${semua ? "_ulang" : ""}.xlsx`, buf);
+}
+/* Excel pemeriksaan: Sistem (kiri) · Aktual (kanan) · Selisih · Adjustment, satu baris per item yang di-adjust */
+export async function dlVerif(date: string) {
+  const g = grup(date); if (role() !== "admin" || !g) return;
+  const st = new Set(g.done.map(([, e]) => e.id)), rows: unknown[][] = [];
+  for (const [c, e] of g.all) for (const l of lines([[c, e]])) rows.push([date, l.rak, l.sku, l.name, l.sys, l.act, l.diff, l.adj, l.tahap === "1" ? "Tahap 1 (NOL)" : "Tahap 2 (Stock)", st.has(e.id) ? "Sudah di-upload" : "Belum", e.name]);
+  return saveFile(`pemeriksaan_adjustment_${date}.xlsx`, await sheetFile(["Tanggal SO", "Rak", "Kode Item", "Nama Item", "Qty Sistem", "Qty Aktual", "Selisih", "Qty Adjustment", "Berkas", "Status", "PIC"], rows, "Pemeriksaan"));
+}
+/* tandai kelompok tanggal sudah di-upload ke WMS (un = batalkan tanda) */
+export async function markTgl(date: string, un = false) {
+  if (role() !== "admin") return; const g = grup(date); if (!g) return; const list = un ? g.done : g.pend; if (!list.length) return;
+  const q = un ? `Batalkan tanda "sudah di-upload" untuk ${list.length} rak tanggal ${tglLabel(date)}? Berkas tanggal ini bisa diunduh lagi.` : `Tandai ${list.length} rak tanggal ${tglLabel(date)} SUDAH di-upload ke WMS? Setelah ditandai, berkas tanggal ini tidak ikut diunduh lagi.`;
+  if (!(await ask(q, { ok: un ? "Batalkan tanda" : "Ya, sudah di-upload" }))) return;
+  addLog({ a: "adj", rack: "", area: "", rows: [], ids: list.map(([, e]) => e.id), dt: date, ...(un ? { un: 1 as const } : {}) });
+  notify("ok", un ? "Tanda dibatalkan" : "Ditandai sudah di-upload", { detail: `${tglLabel(date)} · ${list.length} rak`, key: "adjtgl" });
+}
 export const histList = () => (R.db ? R.hist : D.hist);
 export async function dlWork() {
-  const rows = entries().map((e) => { const so = e.a === "ok"; return [new Date(e.t).toLocaleString("id-ID"), e.a === "simpan" ? `${e.ids?.length || 0} rak` : e.rack, e.area, pname(e.pic) || e.name, e.a === "batal" ? "Batal" : so ? "Selesai" : "Simpan SO harian", so ? e.type : "", so ? dq(e) : ""]; });
+  const rows = entries().map((e) => { const so = e.a === "ok"; return [new Date(e.t).toLocaleString("id-ID"), e.a === "simpan" || e.a === "adj" ? `${e.ids?.length || 0} rak` : e.rack, e.area, pname(e.pic) || e.name, e.a === "batal" ? "Batal" : so ? "Selesai" : e.a === "adj" ? "Tanda upload WMS" : "Simpan SO harian", so ? e.type : "", so ? dq(e) : ""]; });
   return saveFile(`riwayat_so_${today()}.xlsx`, await sheetFile(["Waktu","Rak","Area","PIC","Aksi","Tipe koreksi","Selisih Btg"], rows, "Pekerjaan"));
 }
 export async function dlHist() { return saveFile(`riwayat_pengaturan_${today()}.xlsx`, await sheetFile(["Waktu","Oleh","Bagian","Perubahan"], histList().map((x) => [new Date(x.t).toLocaleString("id-ID"), x.by, x.sec, x.text]), "Perubahan")); }

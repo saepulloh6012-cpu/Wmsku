@@ -3,7 +3,9 @@ import { fdt, r6 } from "../lib/util.ts";
 import { build, type AdjFile } from "../domain/adjust.ts";
 import { activePics, cycle, dq, doneList, hasDif, pname, primary, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
-import { copyAdj, dlAdj, warmFresh } from "../store/files.ts";
+import { copyAdj, dlAdj, dlTgl, dlVerif, markTgl, warmFresh } from "../store/files.ts";
+import { cocok, dateGroups, lines, tglLabel, buildDate, type DateGroup } from "../domain/adjDate.ts";
+import { Chip } from "../components/ui.tsx";
 import { checkAdj } from "../domain/adjCheck.ts";
 import { Btn, Card, Empty, FilterBar, FilterSelect, Note, Seg, Table } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
@@ -45,7 +47,65 @@ export function Diff() {
     </>
   );
 }
-export function Results() {
+/* ---- Admin: adjustment per tanggal SO, tidak digabung ---- */
+function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
+  const list = semua ? g.all : g.pend, b = buildDate(list, g.date), ln = lines(list), beda = cocok(list, g.date);
+  const masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0), ...beda];
+  const sts = !g.pend.length ? ["Sudah di-upload", "ok"] : g.done.length ? ["Sebagian di-upload", "w"] : ["Belum di-upload", "w"];
+  const n1 = ln.filter((x) => x.tahap === "1").length, n2 = ln.length - n1;
+  const dl = (k: AdjFile, t: string, n: number) => <Btn cls="flex-1" icon="down" disabled={!n || masalah.length > 0} data-dl={`${g.date}:${k}`} onClick={() => dlTgl(g.date, k, semua)}>Unduh {t} · {n} baris</Btn>;
+  return (
+    <Card flush data-tgl={g.date} title={<span className="flex flex-wrap items-center gap-2">{tglLabel(g.date)}<span className={`tg ${sts[1]}`}>{sts[0]}</span></span>}
+      desc={`${g.all.length} rak selesai SO · ${g.pend.length} belum di-upload${g.done.length ? ` · ${g.done.length} sudah` : ""}`}>
+      {masalah.length > 0 && <div className="it"><Note kind="er"><b>Berkas tanggal ini tidak dibuat: {masalah.length} masalah.</b><br />{masalah.slice(0, 3).join("; ")}</Note></div>}
+      {list.length === 0 ? <div className="it mut px-3.5 py-3">Semua rak tanggal ini sudah ditandai di-upload. Centang "termasuk yang sudah di-upload" untuk unduh ulang.</div> : <>
+        <Table label={`Pemeriksaan ${g.date}`} cols="minmax(0,1fr) minmax(0,2fr) 72px 72px 72px 80px" head={["Rak", "Item", ["Sistem", "right"], ["Aktual", "right"], ["Selisih", "right"], ["Adjust", "right"]]}>
+          {ln.length === 0 && <div className="tr"><span className="mut">Semua item sesuai, tidak ada yang perlu di-adjust.</span></div>}
+          {ln.map((x, i) => (
+            <div className="tr" key={i}>
+              <span className="num truncate"><b>{x.rak}</b></span>
+              <div className="truncate">{x.name} <span className="mut num">{x.sku}</span> <span className="tg">T{x.tahap}</span></div>
+              <span className="dk right num">{x.sys}</span><b className="dk right num">{x.act}</b>
+              <span className="dk right num">{x.diff > 0 ? "+" : ""}{x.diff}</span>
+              <b className={`end right num ${x.adj > 0 ? "text-wa" : "text-er"}`}>{x.adj > 0 ? "+" : ""}{x.adj}</b>
+              <span className="mb sub mut num">{x.sku} · sistem {x.sys} → aktual <b>{x.act}</b> · adjust <b>{x.adj > 0 ? "+" : ""}{x.adj}</b></span>
+            </div>
+          ))}
+        </Table>
+        <div className="it px-3.5 py-2.5 mut" data-cocok={beda.length ? "tidak" : "ya"}>{beda.length ? "✗ Tabel tidak cocok dengan berkas" : `✓ Tabel cocok dengan berkas: Tahap 1 ${n1} baris · Tahap 2 ${n2} baris`}</div>
+        <div className="it flex flex-col gap-2 px-3.5 py-3 sm:flex-row">
+          {dl("n0", "Tahap 1 (NOL)", b.n0.length)}{dl("st", "Tahap 2 (Stock)", b.st.length)}
+        </div></>}
+      <div className="it flex flex-col gap-2 px-3.5 py-3 sm:flex-row">
+        <Btn cls="s flex-1" icon="down" data-verif={g.date} onClick={() => dlVerif(g.date)}>Excel pemeriksaan</Btn>
+        {g.pend.length > 0 && <Btn cls="flex-1" icon="check" data-mark={g.date} onClick={() => markTgl(g.date)}>Tandai sudah di-upload</Btn>}
+        {g.done.length > 0 && <Btn cls="s flex-1" data-unmark={g.date} onClick={() => markTgl(g.date, true)}>Batalkan tanda</Btn>}
+      </div>
+    </Card>
+  );
+}
+function PerTanggal() {
+  const [semua, setSemua] = useState(false), gs = dateGroups(), pend = gs.reduce((n, g) => n + g.pend.length, 0);
+  if (!gs.length) return <><ResultFilters /><div className="cd"><Empty icon="file" title="Belum ada rak yang selesai SO pada siklus ini.">Hasil muncul per tanggal setelah ada rak yang selesai.</Empty></div></>;
+  return (
+    <>
+      <ResultFilters />
+      <Card title={`${gs.length} tanggal · ${pend} rak belum di-upload`} desc="Satu tanggal = satu paket berkas (Tahap 1 lalu Tahap 2). Proses dari tanggal terlama; tandai setelah selesai di-upload ke WMS." />
+      <Note>Tanggal tidak digabung. Kolom <b>Tanggal</b> di berkas = tanggal SO. Periksa tabel (Sistem · Aktual · Adjust), unduh Tahap 1 lalu Tahap 2, upload, lalu <b>Tandai sudah di-upload</b>.</Note>
+      <div className="my-2"><Chip on={semua} onClick={() => setSemua(!semua)}>Termasuk yang sudah di-upload (unduh ulang)</Chip></div>
+      {gs.map((g) => <TglCard key={g.date} g={g} semua={semua} />)}
+    </>
+  );
+}
+function Results() { return role() === "admin" ? <AdminResults /> : <Gabungan />; }
+function AdminResults() {
+  return (<>
+    <Seg label="Tampilan hasil" value={S.hv} onChange={(v) => { S.hv = v as "tgl" | "all"; repaint(); }} options={[["tgl", "Per tanggal"], ["all", "Gabungan"]]} />
+    {S.hv === "tgl" ? <PerTanggal /> : <Gabungan />}
+  </>);
+}
+export { Results };
+function Gabungan() {
   const [copy, setCopy] = useState("");
   useEffect(warmFresh, []);
   const sc = scope(), b = build(), per = cycle(S.per), masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0)]; /* kontrak berkas: ada masalah = Unduh/Salin dikunci */

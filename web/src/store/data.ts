@@ -87,7 +87,7 @@ export function restore(f?: File) {
     const have = new Set(entries().map((q) => q.id));
     const sebelum = D.log.length;
     list.filter(validEntry).map(fixEntry).filter((q: Entry) => !have.has(q.id)).forEach((q: Entry) => D.log.push(Object.assign({}, q, { s: 0 })));
-    const tambah = D.log.slice(sebelum).filter((q) => q.a !== "simpan").length;
+    const tambah = D.log.slice(sebelum).filter((q) => q.a !== "simpan" && q.a !== "adj").length;
     const okR = Object.entries<any>(x.racks).filter(([c, r]) => c !== "__proto__" && r && Array.isArray(r.items)), vis = new Set(visibleAreas()), allow = new Set<string>(okR.map(([, r]) => r.area).filter((a) => vis.has(a)));
     Object.keys(D.racks).forEach((c) => { if (allow.has(D.racks[c].area)) delete D.racks[c]; });
     okR.forEach(([c, r]) => { if (allow.has(r.area)) { D.racks[c] = r; D.rackUpd[r.area] = Date.now(); } });
@@ -100,7 +100,7 @@ export function restore(f?: File) {
   rd.readAsText(f);
 }
 /* ---- Backup Excel hasil SO + Reset SO (Admin) ---- */
-const AKSI: Record<string, string> = { ok: "Selesai", batal: "Batal", simpan: "Simpan SO" };
+const AKSI: Record<string, string> = { ok: "Selesai", batal: "Batal", simpan: "Simpan SO", adj: "Tanda upload WMS" };
 /* Excel semua hasil SO yang sedang berlaku: sheet "Hasil SO" (satu baris per item) dan "Ringkasan" (satu baris per kejadian). false = gagal dibuat */
 export async function dlSO(): Promise<boolean> {
   let X: any; try { X = await loadXlsx(); } catch { notify("er", "Backup Excel gagal", { detail: XLSX_MSG, key: "so-xlsx" }); return false; }

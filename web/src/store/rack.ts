@@ -90,7 +90,7 @@ export async function saveDay() {
   notify("ok", "SO hari ini tersimpan", { detail: `${p.fresh.length} rak · unduh file Tahap 1 lalu Tahap 2`, key: "simpan" });
 }
 export function addLog(e: Partial<Entry> & Pick<Entry, "a" | "rack" | "area" | "rows">) {
-  if (e.a !== "simpan") S.batch = ""; /* ada hasil baru: pilihan kelompok di halaman Hasil kembali otomatis */
+  if (e.a !== "simpan" && e.a !== "adj") S.batch = ""; /* ada hasil baru: pilihan kelompok di halaman Hasil kembali otomatis */
   const p = me()!; const full = Object.assign({ id: D.dev + "-" + rid(), t: new Date().toISOString(), pic: p.id, name: p.name, s: 0 }, e) as Entry;
   D.log.push(full); emit(); save(true); flush(); return full;
 }

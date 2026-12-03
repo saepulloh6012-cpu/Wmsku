@@ -42,7 +42,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     };
     const login = async (who) => { await p.selectOption("#lg-user", { label: who }); await p.click("#lg-go"); await wait(); };
     const logout = async () => { if (w >= 640) await p.click("header >> text=Ganti"); else { await p.click('header [data-act="menu"]'); await wait(260); await p.click('#drawer [data-act="switch-user"]'); } await wait(); };
-    const go = async (t) => { const b = p.locator(`#nav [data-tab="${t}"]:visible`); if (await b.count()) await b.first().click(); else { await p.click('header [data-act="menu"]'); await wait(260); await p.click(`#drawer [data-tab="${t}"]`); } await wait(260); };
+    const go = async (t) => { const b = p.locator(`#nav [data-tab="${t}"]:visible`); if (await b.count()) await b.first().click(); else { await p.click('header [data-act="menu"]'); await wait(260); await p.click(`#drawer [data-tab="${t}"]`); } await wait(260); if (t === "adj") { const g = p.getByText("Gabungan", { exact: true }); if (await g.count()) { await g.first().click(); await wait(200); } } };
     const dlgBtn = async (name) => { await p.locator(".dlg").getByRole("button", { name, exact: true }).click(); await wait(); };
     const btn = async (name, scope = "main") => { await p.locator(scope).getByRole("button", { name }).first().click(); await wait(); };
 

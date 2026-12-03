@@ -23,10 +23,12 @@ export interface Item { s: string; n: string; q: number; x?: number; ag?: number
 export interface Rack { area: string; status: string; items: Item[] }
 export interface Row { sku: string; name: string; sys: number; act: number; x: number }
 export interface Entry {
-  id: string; t: string; a: "ok" | "batal" | "simpan"; rack: string; area: string; pic: string; name: string;
+  id: string; t: string; a: "ok" | "batal" | "simpan" | "adj"; rack: string; area: string; pic: string; name: string;
   type?: CorrType; rows: Row[]; s?: number; from?: number; cycle?: number;
   /* a = "simpan" (tombol Simpan SO hari ini): ids = hasil rak yang ikut disimpan; upd = versi data rak per area saat disimpan */
   ids?: string[]; upd?: Record<string, number>;
+  /* a = "adj" (Admin menandai hasil per tanggal sudah di-upload ke WMS): ids = id hasil rak; dt = tanggal SO (YYYY-MM-DD); un = 1 membatalkan tanda */
+  dt?: string; un?: 1;
 }
 export interface Hist { t: string; by: string; sec: string; text: string }
 export interface LocalData {

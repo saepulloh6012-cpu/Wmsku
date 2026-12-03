@@ -13,7 +13,7 @@ async function open(browser, log) {
   await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, seed(log));
   await p.route("**/*", (r) => (r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort()));
   await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: "Boss" }); await p.click("#lg-go"); await p.waitForSelector("#nav");
-  await p.click('#nav [data-tab="res"]:visible, #nav [data-tab="adj"]:visible'); await p.waitForSelector("[data-dl]"); return { ctx, p, errs };
+  await p.click('#nav [data-tab="res"]:visible, #nav [data-tab="adj"]:visible'); await p.getByText("Gabungan", { exact: true }).click(); await p.waitForSelector("[data-dl]"); return { ctx, p, errs };
 }
 (async () => {
   const browser = await chromium.launch(), ok = (m) => console.log("  ✓ " + m);
