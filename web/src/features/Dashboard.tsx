@@ -5,6 +5,7 @@ import { allRacks, areaObj, conf, curDone, hasDif, owner, primary, remain, summa
 import { Alerts, Bar, Card, Pill, Stats, Table } from "../components/ui.tsx";
 import { Week } from "./Home.tsx";
 import { AreaReport } from "./AreaReport.tsx";
+import { MonthlyTrend } from "./MonthlyTrend.tsx";
 
 export function Dashboard({ al }: { al: Alert[] }) {
   const racks = Object.entries(allRacks()), done = curDone(), finished = racks.filter(([c]) => done[c]);
@@ -12,6 +13,7 @@ export function Dashboard({ al }: { al: Alert[] }) {
   return (
     <>
       <AreaReport />
+      <MonthlyTrend />
       <h2>Pekerjaan hari ini</h2>
       <Alerts list={al} />
       <div className="cols">

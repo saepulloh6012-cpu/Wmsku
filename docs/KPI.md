@@ -43,3 +43,11 @@ Hasil SO yang dicatat Admin pada rak di area PIC dihitung ke PIC pemilik area (T
 
 ## Target persen diatur Admin
 Target (hijau) dan batas waspada (kuning) tidak lagi tetap 98/95: Admin mengubahnya di **Pengaturan > Target** (`conf.kpi`; bawaan 98/95 bila belum diatur). Berlaku untuk Ringkasan per area, Detail per area, dan catatan laporan harian. Ringkasan per area menampilkan **nama PIC** dan kolom **Status** (terburuk dari Item dan Bin). Perubahan tercatat di riwayat pengaturan. Tes: `npm run test:target`.
+
+## Tren per bulan dan Pareto (Dashboard)
+Bagian **Tren per bulan** di Dashboard (Admin/Supervisor, hanya baca; kode `domain/trend.ts`, `features/MonthlyTrend.tsx`):
+- **Akurasi per bulan:** grafik garis Kesesuaian Item dan Stock per Bin per bulan (maks. 12 bulan terakhir, mulai dari bulan hasil SO pertama) dengan garis target (dari Pengaturan > Target).
+- **Perbandingan bulan ke bulan:** tabel Bulan · Rak dicek · Item · Bin, dengan selisih poin persentase terhadap bulan sebelumnya (▲ naik / ▼ turun).
+- Tiap rak memakai hasil SO **terakhir di bulan itu** (SO ulang menggantikan, pembatalan berlaku). Rumus persen sama dengan Ringkasan per area: rak sesuai ÷ total rak area saat ini, jadi bulan yang baru sebagian dicek terlihat rendah; kolom "Rak dicek" menjelaskannya.
+- **Pareto penyebab selisih** untuk bulan terpilih: per area (rak tidak sesuai; dasar Stock per Bin atau Kesesuaian Item) dan per item (10 teratas), terurut terbanyak dengan persen kumulatif. Batang merah = kelompok yang menyumbang ±80% selisih.
+- Hasil yang dihapus Reset SO tidak ikut. Tes: `npm run test:trend`.
