@@ -18,27 +18,27 @@ const flat = (rs) => J(rs.map((r) => [r[RAK], String(r[SKU]), r[QTY]]));
 
 /* Contoh 1 – item berbeda: WMS DL 3 = 300, aktual D4 = 400 */
 let b = build([["A1-01-A", { type: "item", rows: [R("DL3", 300, 0), R("D4", 0, 400, 1)] }]]);
-assert.deepEqual(flat(b.n0), [["A1-01A", "DL3", -300]], "Ex1 Tahap 1: DL 3 dikeluarkan (Qty = minus stok WMS)");
-assert.deepEqual(flat(b.st), [["A1-01A", "D4", 400]], "Ex1 Tahap 2: item D4 menjadi 400 (+400 di berkas Stock)");
+assert.deepEqual(flat(b.n0), [["A1-01-A", "DL3", -300]], "Ex1 Tahap 1: DL 3 dikeluarkan (Qty = minus stok WMS)");
+assert.deepEqual(flat(b.st), [["A1-01-A", "D4", 400]], "Ex1 Tahap 2: item D4 menjadi 400 (+400 di berkas Stock)");
 assert.equal(b.n1, undefined, "tidak ada berkas ke-3");
 /* Salah item: file NOL = minus sebesar stok WMS (5000 → -5000, 2000 → -2000); qty yang diinput masuk sebagai aktual */
 b = build([["A1-01-A", { type: "item", rows: [R("5000", 5000, 0), R("2000", 2000, 0), R("AKTUAL", 0, 1750, 1)] }]]);
-assert.deepEqual(flat(b.n0), [["A1-01A", "5000", -5000], ["A1-01A", "2000", -2000]], "NOL = minus stok WMS");
-assert.deepEqual(flat(b.st), [["A1-01A", "AKTUAL", 1750]], "qty input masuk sebagai aktual");
+assert.deepEqual(flat(b.n0), [["A1-01-A", "5000", -5000], ["A1-01-A", "2000", -2000]], "NOL = minus stok WMS");
+assert.deepEqual(flat(b.st), [["A1-01-A", "AKTUAL", 1750]], "qty input masuk sebagai aktual");
 /* Contoh 2 – qty berbeda: 9.000 → 8.000 */
 b = build([["A1-01-A", { type: "stock", rows: [R("9001", 9000, 8000)] }]]);
-assert.equal(b.n0.length, 0, "Ex2 Tahap 1 dilewati"); assert.deepEqual(flat(b.st), [["A1-01A", "9001", -1000]], "Ex2 Tahap 2: pengurangan 1.000");
+assert.equal(b.n0.length, 0, "Ex2 Tahap 1 dilewati"); assert.deepEqual(flat(b.st), [["A1-01-A", "9001", -1000]], "Ex2 Tahap 2: pengurangan 1.000");
 /* Contoh 3 – qty aktual lebih besar: 500 → 600 */
 b = build([["A1-01-A", { type: "stock", rows: [R("9002", 500, 600)] }]]);
-assert.equal(b.n0.length, 0, "Ex3 Tahap 1 dilewati"); assert.deepEqual(flat(b.st), [["A1-01A", "9002", 100]], "Ex3 Tahap 2: penambahan 100");
+assert.equal(b.n0.length, 0, "Ex3 Tahap 1 dilewati"); assert.deepEqual(flat(b.st), [["A1-01-A", "9002", 100]], "Ex3 Tahap 2: penambahan 100");
 /* Item dan qty sudah sesuai: tidak ada adjustment, di rak tipe mana pun */
 for (const type of ["stock", "item"]) { b = build([["A1-01-A", { type, rows: [R("1", 10, 10), R("2", 5, 5)] }]]); assert.equal(b.st.length + b.n0.length, 0, `sesuai (${type}) = tanpa adjustment`); }
 /* Rak Item campuran: item sesuai tidak disentuh; qty beda hanya selisihnya; Tahap 1 hanya item WMS yang salah */
 b = build([["A1-02-B", { type: "item", rows: [R("OK", 10, 10), R("BEDA", 20, 25), R("SALAH", 7, 0), R("NOL0", 0, 0), R("BARU", 0, 12, 1), R("BARU0", 0, 0, 1)] }]]);
-assert.deepEqual(flat(b.n0), [["A1-02B", "SALAH", -7]], "Tahap 1: hanya item WMS yang salah (tanpa OK/BEDA/NOL0)");
-assert.deepEqual(flat(b.st), [["A1-02B", "BEDA", 5], ["A1-02B", "BARU", 12]], "Tahap 2 (satu berkas Stock): selisih BEDA (+5) dan item aktual baru BARU (+12), tanpa OK/NOL0/BARU0");
+assert.deepEqual(flat(b.n0), [["A1-02-B", "SALAH", -7]], "Tahap 1: hanya item WMS yang salah (tanpa OK/BEDA/NOL0)");
+assert.deepEqual(flat(b.st), [["A1-02-B", "BEDA", 5], ["A1-02-B", "BARU", 12]], "Tahap 2 (satu berkas Stock): selisih BEDA (+5) dan item aktual baru BARU (+12), tanpa OK/NOL0/BARU0");
 assert.deepEqual([b.cs, b.ci], [0, 1], "hitungan rak per tipe tidak berubah");
-/* Format kontrak WMS tidak berubah: 8 kolom, urutan HEAD, kode rak A1-02-B → A1-02B */
+/* Format kontrak WMS tidak berubah: 8 kolom, urutan HEAD, kode rak A1-02-B → A1-02-B */
 assert.deepEqual(J(A.HEAD), ["Tanggal", "Site", "Location", "Rak", "Kode Item", "Keterangan", "Qty", "Kode Kategori"]); assert.ok([...b.st, ...b.n0].every((r) => r.length === 8 && typeof r[0] === "number"));
 assert.equal(b.n0[0][KET], C.ketN); assert.equal(b.st[0][KET], C.ketS, "qty beda: Keterangan Stock"); assert.equal(b.st[1][KET], C.ketA, "item aktual baru: Keterangan Aktual"); assert.deepEqual(J(Object.values(A.NM)), ["adjust_item_1_NOL", "adjust_stock"], "tepat 2 berkas");
 

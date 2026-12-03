@@ -26,8 +26,8 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   const n0 = await body("n0"), st = await body("st");
   const tgl = new Date().toLocaleDateString("en-GB"); assert.ok([...n0, ...st].every((r) => r[0] === tgl), "Tanggal pada salinan berformat dd/mm/yyyy");
   const flat = (rs) => rs.map((r) => [r[3], r[4], r[6]].join("|")).sort();
-  assert.deepEqual(flat(n0), ["A1-02B|SALAH|-7"], "isi berkas Tahap 1 (minus stok WMS)");
-  assert.deepEqual(flat(st), ["A1-02B|BARU|12", "A1-02B|BEDA|5", "A1-03A|9001|-1000"], "isi berkas Tahap 2 (Stock − / +)");
+  assert.deepEqual(flat(n0), ["A1-02-B|SALAH|-7"], "isi berkas Tahap 1 (minus stok WMS)");
+  assert.deepEqual(flat(st), ["A1-02-B|BARU|12", "A1-02-B|BEDA|5", "A1-03-A|9001|-1000"], "isi berkas Tahap 2 (Stock − / +)");
   assert.ok(!/(\bOK\b)/.test([...n0, ...st].map((r) => r[4]).join(" ")), "item sesuai (OK) tidak ada di berkas mana pun");
   await p.screenshot({ path: resolve(__dirname, "../.test-build/adjust-ui.png") }); assert.deepEqual(errs, []); await b.close(); console.log("Tes UI adjustment LULUS");
 })().catch((e) => { console.error(e.stack || e.message); process.exit(1); });

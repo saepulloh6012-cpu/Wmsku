@@ -56,7 +56,7 @@ State: objek global dimutasi, lalu `emit()` memicu render (`useSyncExternalStore
 
 - Kunci `localStorage` `so_rak_v3` (migrasi dari `so_rak_v2`), bentuk data `D`, hash PIN.
 - Koleksi remote `so_cfg`, `so_log`, `so_racks`, `so_hist`, `so_akun`, `so_done`.
-- Kolom file adjustment (`HEAD`), kode rak `A1-03-A` → `A1-03A`, nama file.
+- Kolom file adjustment (`HEAD`), kode rak ditulis apa adanya `A1-03-A` (format WMS; dulu `A1-03A` ditolak WMS), nama file.
 - Semua perubahan konfigurasi lewat `commit()`.
 - Aturan bisnis di `DEVELOPMENT_STATUS.md` bagian 4.
 

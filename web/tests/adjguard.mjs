@@ -25,7 +25,7 @@ b = buildFrom([["A1-01-A", { type: "item", rows: [R("7", 0.3, 0.1 + 0.2), R("8",
 
 /* 3. qty bukan angka dilaporkan (bukan ditulis diam-diam sebagai null/NaN) */
 b = buildFrom([["A1-09-A", { type: "stock", rows: [R("2", 5, NaN), R("3", 5, undefined), R("4", 5, 3)] }], ["A1-10-A", { type: "item", rows: [R("5", Infinity, 0)] }]], C, T);
-assert.equal(b.bad.length, 3); assert.match(b.bad[0], /A1-09A · 2: qty sistem\/aktual bukan angka/); assert.deepEqual(fl(b), [[4, -2]]);
+assert.equal(b.bad.length, 3); assert.match(b.bad[0], /A1-09-A · 2: qty sistem\/aktual bukan angka/); assert.deepEqual(fl(b), [[4, -2]]);
 assert.ok(checkAdj(b.st, b.bad).length >= 3, "ada masalah → berkas diblokir"); console.log("  ✓ qty NaN/Infinity/undefined dilaporkan dan memblokir berkas");
 
 /* 4. teks dibersihkan dari tab/baris baru (merusak Salin dan sel) */

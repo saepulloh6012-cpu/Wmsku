@@ -20,8 +20,8 @@ const serToday = () => { const d = new Date(); return Math.floor(Date.UTC(d.getF
   const get = async (k) => { const [d] = await Promise.all([p.waitForEvent("download"), p.locator(`[data-dl="${k}"]`).click()]); const path = await d.path(); const buf = readFileSync(path); return { name: d.suggestedFilename(), buf, wb: X.read(buf, { type: "buffer", cellStyles: true, cellNF: true }) }; };
   const today = new Date(), ymd = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, "0")}${String(today.getDate()).padStart(2, "0")}`;
   for (const [k, file, expect] of [
-    ["n0", "adjust_item_1_NOL", [["A1-02B", "SALAH", "Setting awal stok", -7]]],
-    ["st", "adjust_stock", [["A1-02B", "BEDA", "Adjustment stock SO", 5], ["A1-02B", 77123, "Setting awal stok", 12], ["A1-03A", 9001, "Adjustment stock SO", -1000]]],
+    ["n0", "adjust_item_1_NOL", [["A1-02-B", "SALAH", "Setting awal stok", -7]]],
+    ["st", "adjust_stock", [["A1-02-B", "BEDA", "Adjustment stock SO", 5], ["A1-02-B", 77123, "Setting awal stok", 12], ["A1-03-A", 9001, "Adjustment stock SO", -1000]]],
   ]) {
     const { name, buf, wb } = await get(k);
     assert.match(name, new RegExp(`^${file}_.+_.*\\.xlsx$`), `${k}: nama berkas`); assert.ok(name.includes(file), `${k}: ${name}`);

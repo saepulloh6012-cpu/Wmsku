@@ -66,7 +66,7 @@ const SEMUA = [...Array(36)].map((_, i) => i + 1);
     assert.equal((await lokal()).log.filter((e) => e.a === "simpan").length, 0, "Batal tidak menyimpan");
     await p.click('[data-act="save-day"]'); await wait(); await ya();
     assert.equal(await p.locator("h1").first().innerText(), "Hasil"); assert.match((await opsi()).join("|"), /Disimpan .* · 5 rak\|Semua rak siklus ini · 5 rak/);
-    const f1 = await unduh("st"); assert.deepEqual(rakFile(f1), ["A1-05A"]); assert.equal(f1.rows[0][6], -10); assert.match(f1.name, /^adjust_stock_Wirja_2026-12-01_1000\.xlsx$/); await shot("hasil-1"); await lebar("hasil");
+    const f1 = await unduh("st"); assert.deepEqual(rakFile(f1), ["A1-05-A"]); assert.equal(f1.rows[0][6], -10); assert.match(f1.name, /^adjust_stock_Wirja_2026-12-01_1000\.xlsx$/); await shot("hasil-1"); await lebar("hasil");
     ok(`${tag}: Simpan SO hari ini membuat kelompok 5 rak, file berisi selisihnya saja`);
 
     /* setelah disimpan: sisa rak ditahan sampai import ulang */
@@ -87,12 +87,12 @@ const SEMUA = [...Array(36)].map((_, i) => i + 1);
     await p.clock.setFixedTime(new Date("2026-12-02T09:30:00+07:00"));
     await p.click('[data-act="lanjut-so"]'); await wait(250); assert.equal(await saring("Belum SO"), "31 rak", "besoknya setelah import: hanya yang open"); assert.equal(await p.locator(`#ls [data-rack="${kode(5)}"]`).count(), 0); await buka(kode(6)); await p.fill("#a0", "205"); await p.click('[data-act="saveRack"]'); await wait(250); await tab("home"); await kerjakan(2);
     assert.deepEqual(await angka(), { tugas: 36, hari: 3, selesai: 8, sisa: 28 });
-    await tab("adj"); assert.equal(await p.inputValue("#batch"), "new"); let f = await unduh("st"); assert.deepEqual(rakFile(f), ["A1-06A"], "kelompok belum disimpan tidak memuat hari 1");
+    await tab("adj"); assert.equal(await p.inputValue("#batch"), "new"); let f = await unduh("st"); assert.deepEqual(rakFile(f), ["A1-06-A"], "kelompok belum disimpan tidak memuat hari 1");
     await tab("home"); await p.click('[data-act="save-day"]'); await wait(); await ya();
     assert.match((await opsi()).join("|"), /· 3 rak\|Disimpan .* · 5 rak\|Semua rak siklus ini · 8 rak/);
-    f = await unduh("st"); assert.deepEqual(rakFile(f), ["A1-06A"]); assert.equal(f.rows[0][6], 5, "selisih dihitung dari stok tarikan baru");
-    await p.selectOption("#batch", { index: 1 }); await wait(); assert.deepEqual(rakFile(await unduh("st")), ["A1-05A"], "kelompok lama masih bisa diunduh");
-    await p.selectOption("#batch", "all"); await wait(); assert.deepEqual(rakFile(await unduh("st")), ["A1-05A", "A1-06A"]); assert.match(await p.locator("main").innerText(), /Jangan upload ulang/); await shot("hasil-semua"); await lebar("hasil semua");
+    f = await unduh("st"); assert.deepEqual(rakFile(f), ["A1-06-A"]); assert.equal(f.rows[0][6], 5, "selisih dihitung dari stok tarikan baru");
+    await p.selectOption("#batch", { index: 1 }); await wait(); assert.deepEqual(rakFile(await unduh("st")), ["A1-05-A"], "kelompok lama masih bisa diunduh");
+    await p.selectOption("#batch", "all"); await wait(); assert.deepEqual(rakFile(await unduh("st")), ["A1-05-A", "A1-06-A"]); assert.match(await p.locator("main").innerText(), /Jangan upload ulang/); await shot("hasil-semua"); await lebar("hasil semua");
     ok(`${tag}: tiap simpanan punya file sendiri, tidak tercampur hari sebelumnya`);
 
     /* rak yang sudah disimpan: simpan ulang diminta konfirmasi; dibatalkan = menunggu import lagi */

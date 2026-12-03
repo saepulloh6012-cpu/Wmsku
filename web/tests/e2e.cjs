@@ -142,7 +142,9 @@ async function scenario(browser, isNew, host) {
     const a = await scenario(browser, false, host).catch((e) => { throw new Error(`[asli, ${mode}] ${e.message}`); });
     const b = await scenario(browser, true, host).catch((e) => { throw new Error(`[react, ${mode}] ${e.message}\n${e.stack.split("\n").filter((l) => l.includes("e2e.cjs")).join("\n")}`); });
     const keys = Object.keys(a.snaps); let ok = 0;
-    for (const k of keys) { try { assert.deepStrictEqual(b.snaps[k], a.snaps[k]); ok++; } catch (e) { failed++; console.log(`BEDA [${mode}] ${k}\n asli : ${JSON.stringify(a.snaps[k]).slice(0, 700)}\n react: ${JSON.stringify(b.snaps[k]).slice(0, 700)}`); } }
+    /* berkas adjustment: HTML lama menghapus tanda hubung kode rak, versi baru memakai kode rak apa adanya (format WMS) */
+    const nr = (v) => JSON.parse(JSON.stringify(v), (_, x) => (typeof x === "string" && x.includes("\t") ? x.replace(/\b([A-Z]\d+-\d{2})-([A-Z])\b/g, "$1$2") : Array.isArray(x) && x.length === 8 && /^[A-Z]\d+-\d{2}-[A-Z]$/.test(x[3]) ? x.map((c, i) => (i === 3 ? c.replace(/-([A-Z])$/, "$1") : c)) : x));
+    for (const k of keys) { try { assert.deepStrictEqual(nr(b.snaps[k]), nr(a.snaps[k])); ok++; } catch (e) { failed++; console.log(`BEDA [${mode}] ${k}\n asli : ${JSON.stringify(a.snaps[k]).slice(0, 700)}\n react: ${JSON.stringify(b.snaps[k]).slice(0, 700)}`); } }
     if (a.errors.length || b.errors.length) { failed++; console.log("error halaman", { asli: a.errors, react: b.errors }); }
     console.log(`${mode}: ${ok}/${keys.length} snapshot identik`);
   }

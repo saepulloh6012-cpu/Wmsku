@@ -78,3 +78,6 @@ Berkas ini langsung mengubah stok WMS, jadi dijaga berlapis. Kode: `domain/adjus
 - Sebelum menyimpan, muncul konfirmasi daftar barang WMS yang akan dikeluarkan.
 - Tombol **Semua Sesuai** tidak tampil selama ada barang baru.
 - Barang sistem yang dikeluarkan masuk berkas Tahap 1 dengan Qty minus stoknya. Tes: `node tests/swap-ui.cjs`.
+
+## Kode rak di berkas
+Kolom **Rak** berisi kode rak apa adanya, mis. `B1-01-A` (WMS memakai tanda hubung). Dulu tanda hubung sebelum huruf terakhir dihapus (`B1-01A`), yang membuat WMS menolak baris tanpa pesan ("0 baris").

@@ -6,7 +6,8 @@ import { r6 } from "../lib/util.ts";
 export const HEAD = ["Tanggal","Site","Location","Rak","Kode Item","Keterangan","Qty","Kode Kategori"];
 export const NM = { n0: "adjust_item_1_NOL", st: "adjust_stock" } as const;
 export type AdjFile = keyof typeof NM;
-export const adjRak = (c: string) => c.replace(/-([A-Za-z])$/, "$1");
+/* Kode rak di berkas = kode rak apa adanya (A1-03-A). WMS memakai tanda hubung; dulu dihapus (A1-03A) dan baris ditolak WMS ("0 baris"). */
+export const adjRak = (c: string) => c;
 export type Cell = string | number;
 /* LOGIKA 2 TAHAP (lihat docs/ADJUSTMENT_LOGIC.md). Hanya 2 berkas WMS:
    Tahap 1  : adjust_item_1_NOL = item WMS yang SALAH (ada di sistem, tidak ada fisiknya) dikeluarkan seluruh qty-nya (Qty = −stok sistem).

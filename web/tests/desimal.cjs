@@ -33,8 +33,8 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
 
   await tab("adj");
   const file = async (k) => { const [d] = await Promise.all([p.waitForEvent("download"), p.locator(`[data-dl="${k}"]`).click()]); return baca.rows(readFileSync(await d.path())).slice(1).map((r) => [r[3], r[6]].join("|")).sort(); };
-  assert.deepEqual(await file("n0"), ["A1-04A|-7.5"], "Tahap 1: minus stok desimal");
-  assert.deepEqual(await file("st"), ["A1-02A|1", "A1-03A|-0.2"], "Tahap 2: selisih desimal bersih");
+  assert.deepEqual(await file("n0"), ["A1-04-A|-7.5"], "Tahap 1: minus stok desimal");
+  assert.deepEqual(await file("st"), ["A1-02-A|1", "A1-03-A|-0.2"], "Tahap 2: selisih desimal bersih");
 
   await p.evaluate(() => { const d = JSON.parse(localStorage.getItem("so_rak_v3")); d.who = "p_adm"; localStorage.setItem("so_rak_v3", JSON.stringify(d)); }); await p.setViewportSize({ width: 1280, height: 844 }); await p.reload(); await p.waitForSelector("#nav");
   await tab("sel"); const t = await p.locator("main").innerText(); assert.match(t, /3 rak dengan selisih/); assert.doesNotMatch(t, /\d\.\d{7,}/, "tidak ada angka dengan galat pecahan");

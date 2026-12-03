@@ -35,8 +35,8 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   const get = async (sel) => { const [dl] = await Promise.all([p.waitForEvent("download"), p.click(sel)]); return sheet(dl); };
   /* 2. berkas tanggal pertama hanya berisi tanggal itu; Tanggal di berkas = tanggal SO */
   let f = await get(`[data-dl="${d1}:st"]`); assert.equal(f.name, `adjust_stock_${d1}.xlsx`);
-  assert.deepEqual(f.rows.slice(1).map((r) => [r[0], r[3], String(r[4]), r[6]]), [[ser(d1), "A1-01A", "1001", -2], [ser(d1), "A1-02A", "9999", 6]], "Tahap 2 tgl 1"); ok("Tahap 2 per tanggal: isi & kolom Tanggal benar, tanpa data tanggal lain");
-  f = await get(`[data-dl="${d1}:n0"]`); assert.deepEqual(f.rows.slice(1).map((r) => [r[0], r[3], String(r[4]), r[6]]), [[ser(d1), "A1-02A", "2001", -4]], "Tahap 1 tgl 1"); ok("Tahap 1 per tanggal benar (NOL)");
+  assert.deepEqual(f.rows.slice(1).map((r) => [r[0], r[3], String(r[4]), r[6]]), [[ser(d1), "A1-01-A", "1001", -2], [ser(d1), "A1-02-A", "9999", 6]], "Tahap 2 tgl 1"); ok("Tahap 2 per tanggal: isi & kolom Tanggal benar, tanpa data tanggal lain");
+  f = await get(`[data-dl="${d1}:n0"]`); assert.deepEqual(f.rows.slice(1).map((r) => [r[0], r[3], String(r[4]), r[6]]), [[ser(d1), "A1-02-A", "2001", -4]], "Tahap 1 tgl 1"); ok("Tahap 1 per tanggal benar (NOL)");
   f = await get(`[data-dl="${d0}:st"]`); assert.deepEqual(f.rows.slice(1).map((r) => [r[0], String(r[4]), r[6]]), [[ser(d0), "3001", 2]], "Tahap 2 tgl 2"); ok("tanggal kedua terpisah");
   /* 3. Excel pemeriksaan */
   f = await get(`[data-verif="${d1}"]`); assert.equal(f.name, `pemeriksaan_adjustment_${d1}.xlsx`); assert.equal(f.rows.length - 1, 3, "3 baris adjust tgl 1"); assert.deepEqual(f.rows[0].slice(4, 8), ["Qty Sistem", "Qty Aktual", "Selisih", "Qty Adjustment"]); ok("Excel pemeriksaan per tanggal");

@@ -27,7 +27,7 @@ async function open(browser, log) {
     await p.locator('[data-copy="st"]').click(); await p.waitForTimeout(300); const tx = await p.inputValue("#cp").catch(() => ""); if (tx) assert.equal(tx.trim().split("\n").length, 4); ok("tombol Salin menghasilkan header + 3 baris");
     assert.deepEqual(errs, []); await ctx.close(); }
   { const { ctx, p } = await open(browser, [ent("e2", "A1-03-A", "stock", [row("77", 10, 8), row("88", null, 4)])]);
-    const note = await p.locator("#adj-masalah").innerText(); assert.match(note, /Berkas adjustment tidak dibuat[\s\S]*A1-03A · 88: qty sistem\/aktual bukan angka/); ok("qty rusak: halaman Hasil menyebut rak dan item yang bermasalah");
+    const note = await p.locator("#adj-masalah").innerText(); assert.match(note, /Berkas adjustment tidak dibuat[\s\S]*A1-03-A · 88: qty sistem\/aktual bukan angka/); ok("qty rusak: halaman Hasil menyebut rak dan item yang bermasalah");
     for (const k of ["st", "n0"]) { assert.equal(await p.locator(`[data-dl="${k}"]`).isDisabled(), true); assert.equal(await p.locator(`[data-copy="${k}"]`).isDisabled(), true); } ok("tombol Unduh dan Salin kedua tahap terkunci sampai data diperbaiki"); await ctx.close(); }
   await browser.close(); console.log("Tes gerbang berkas adjustment LULUS");
 })().catch((e) => { console.error(e.stack || e.message); process.exit(1); });
