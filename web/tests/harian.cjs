@@ -109,7 +109,8 @@ const SEMUA = [...Array(36)].map((_, i) => i + 1);
     /* Supervisor: melihat simpanan di riwayat, Hasil default semua dengan peringatan */
     await p.click(tag === "hp" ? 'header [data-act="menu"]' : "header button:has-text('Ganti')"); if (tag === "hp") await p.click('#drawer [data-act="switch-user"]'); await wait(250);
     await login("Supervisor"); await tab("hist"); assert.match(await p.locator("main").innerText(), /Simpan SO[\s\S]*3 rak disimpan/); await shot("riwayat"); await lebar("riwayat");
-    await tab("adj"); assert.equal(await p.inputValue("#batch"), "all"); assert.match((await opsi()).join("|"), /· Wirja/);
+    await tab("adj"); assert.equal(await p.locator("#batch").count(), 0, "Supervisor: pemilih lama diganti kelompok per PIC"); assert.equal(await p.locator("[data-dl]").count(), 0, "belum ada kelompok dipilih: tidak ada berkas");
+    assert.match(await p.locator('[data-pic-group]').first().innerText(), /Wirja[\s\S]*Disimpan .*20\d\d/); await p.locator("[data-grp] > button").first().click(); await wait(); assert.equal(await p.locator("[data-dl]").count(), 2);
     await tab("mon"); await lebar("monitor");
     assert.deepEqual(errs, [], `${tag}: tanpa error konsol`); ok(`${tag}: Supervisor melihat simpanan harian`); await ctx.close();
   }

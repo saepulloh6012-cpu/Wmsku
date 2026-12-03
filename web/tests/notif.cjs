@@ -79,7 +79,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
       await p.click('#dlgc [data-dlg="yes"]'); await p.waitForSelector("#dlgc", { state: "detached" }); return d;
     };
     /* ---- hasil ---- */
-    await go("adj"); await unduh(() => p.locator('[data-dl="n0"]').click(), /adjust_item_1_NOL/);
+    await go("adj"); if (await p.locator("[data-grp]").count()) await p.locator("[data-grp] > button").first().click(); await unduh(() => p.locator('[data-dl="n0"]').click(), /adjust_item_1_NOL/);
     await p.locator('[data-copy="st"]').click(); await expect("Tersalin", "ok", /Tahap 2 · Stock · \d+ baris/); await shot("hasil");
     await p.evaluate(() => (window.__noclip = true)); await p.locator('[data-copy="st"]').click(); await expect("Salin manual", "wa", /Tekan lama/);
     /* hilang sendiri: berhasil ±3 dtk, peringatan bertahan lebih lama */
@@ -108,7 +108,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     /* library Excel gagal dimuat (halaman baru supaya belum ada di memori) */
     await ctx.close(); ({ ctx, p, errs, state } = await open(false)); state.xlsx = false; await p.waitForSelector('[data-act="demo"], #lg-user'); if (await p.locator('[data-act="demo"]').count()) await p.click('[data-act="demo"]'); await p.waitForSelector("#lg-user"); await login("Admin Demo");
     /* berkas adjustment tidak butuh library; berkas riwayat masih butuh */
-    await go("adj"); await unduh(() => p.locator('[data-dl="st"]').click(), /adjust_stock_.*\.xlsx/);
+    await go("adj"); if (!(await p.locator("[data-dl]").count())) await p.locator("[data-grp] > button").first().click(); await unduh(() => p.locator('[data-dl="st"]').click(), /adjust_stock_.*\.xlsx/);
     await logout(); await login("Supervisor Demo"); await go("hist"); await p.getByRole("button", { name: /Unduh riwayat pekerjaan/ }).click(); await expect("Excel belum siap", "er", /koneksi internet/);
     assert.deepEqual(errs, [], tag("tanpa error halaman")); await ctx.close();
 

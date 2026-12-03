@@ -14,7 +14,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
   await p.route("**/*", (r) => r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort());
   await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: "Boss" }); await p.click("#lg-go"); await p.waitForSelector("#nav");
-  await p.click('#nav [data-tab="res"]:visible, #nav [data-tab="adj"]:visible'); await p.getByText("Gabungan", { exact: true }).click(); await p.waitForSelector("[data-dl]");
+  await p.click('#nav [data-tab="res"]:visible, #nav [data-tab="adj"]:visible'); await p.waitForSelector("[data-grp]"); assert.equal(await p.locator("[data-dl]").count(), 0, "Admin: berkas baru muncul setelah memilih kelompok PIC"); await p.locator("[data-grp] > button").first().click(); await p.waitForSelector("[data-dl]");
   const txt = await p.locator("main").innerText();
   assert.match(txt, /3 rak selesai SO/); assert.match(txt, /1 rak koreksi Stock · 2 rak koreksi Item/, "hitungan per tipe rak");
   const card = async (k) => (await p.locator(`[data-dl="${k}"]`).locator("xpath=ancestor::div[contains(concat(' ',@class,' '),' it ')][1]").innerText());

@@ -71,7 +71,7 @@ function gerbang(k: AdjFile) {
 export async function dlAdj(k: AdjFile) { if (!(await freshOrReload())) return; const a = gerbang(k); if (!a || !a.length) return;
   const buf = adjXlsx(HEAD, a), salah = verifyXlsx(buf, HEAD, a); /* baca ulang berkas yang baru dibuat dan cocokkan tiap sel dengan sumbernya */
   if (salah.length) { console.error("verifikasi berkas gagal", salah); notify("er", "Berkas adjustment TIDAK dibuat", { detail: `Pemeriksaan isi berkas gagal (${salah[0]}). Muat ulang aplikasi lalu coba lagi; jika berulang, hubungi pengelola.`, key: "file" }); return; }
-  const who = role() === "pic" ? me()!.name : pname(S.hpic) || "semua"; const b = scope().batch, jam = b ? "_" + new Date(b.m.t).toTimeString().slice(0, 5).replace(":", "") : ""; /* beberapa simpanan sehari: nama berbeda */
+  const sc = scope(), who = sc.who; const b = sc.batch, jam = b ? "_" + new Date(b.m.t).toTimeString().slice(0, 5).replace(":", "") : ""; /* beberapa simpanan sehari: nama berbeda */
   return saveFile(`${NM[k]}_${who.replace(/[^\w]+/g, "")}_${today()}${jam}.xlsx`, buf); }
 const LABEL: Record<AdjFile, string> = { n0: "Tahap 1 · NOL", st: "Tahap 2 · Stock" };
 /* teks tab-separated; mengembalikan null bila sudah tersalin, atau teks untuk disalin manual */

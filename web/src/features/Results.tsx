@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { fdt, r6 } from "../lib/util.ts";
-import { build, type AdjFile } from "../domain/adjust.ts";
-import { activePics, cycle, dq, doneList, hasDif, pname, primary, role, scope } from "../domain/derive.ts";
+import { fdl, fdt, r6 } from "../lib/util.ts";
+import { build, buildFrom, type AdjEntry, type AdjFile } from "../domain/adjust.ts";
+import { activePics, areasOf, conf, cycle, dq, doneList, grupPic, hasDif, pname, primary, ringkas, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
 import { copyAdj, dlAdj, dlTgl, dlVerif, markTgl, warmFresh } from "../store/files.ts";
 import { cocok, dateGroups, lines, tglLabel, buildDate, type DateGroup } from "../domain/adjDate.ts";
@@ -100,7 +100,7 @@ function PerTanggal() {
 function Results() { return role() === "admin" ? <AdminResults /> : <Gabungan />; }
 function AdminResults() {
   return (<>
-    <Seg label="Tampilan hasil" value={S.hv} onChange={(v) => { S.hv = v as "tgl" | "all"; repaint(); }} options={[["tgl", "Per tanggal"], ["all", "Gabungan"]]} />
+    <Seg label="Tampilan hasil" value={S.hv} onChange={(v) => { S.hv = v as "tgl" | "all"; repaint(); }} options={[["all", "Per PIC"], ["tgl", "Per tanggal"]]} />
     {S.hv === "tgl" ? <PerTanggal /> : <Gabungan />}
   </>);
 }
@@ -108,7 +108,7 @@ export { Results };
 function Gabungan() {
   const [copy, setCopy] = useState("");
   useEffect(warmFresh, []);
-  const sc = scope(), b = build(), per = cycle(S.per), masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0)]; /* kontrak berkas: ada masalah = Unduh/Salin dikunci */
+  const sc = scope(), b = build(), per = cycle(S.per), semua = role() !== "pic", masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0)]; /* kontrak berkas: ada masalah = Unduh/Salin dikunci */
   /* kelompok "Simpan SO hari ini"; pemilihnya baru tampil setelah ada simpanan */
   const m = sc.batch?.m, batal = m ? (m.ids?.length || 0) - sc.sel.length : 0;
   const pilih = sc.items.length > 0 && <FilterBar label="Kelompok simpanan">
@@ -118,7 +118,7 @@ function Gabungan() {
       ["all", `Semua rak siklus ini · ${sc.list.length} rak`],
     ]} />
   </FilterBar>;
-  if (!b.cs && !b.ci) return <><ResultFilters /><div className="cd"><Empty icon="file" title="Belum ada rak yang selesai SO pada siklus ini.">File adjustment muncul setelah ada rak yang disimpan.</Empty></div></>;
+  if (semua ? !sc.list.length : !b.cs && !b.ci) return <><ResultFilters /><div className="cd"><Empty icon="file" title="Belum ada rak yang selesai SO pada siklus ini.">File adjustment muncul setelah ada rak yang disimpan.</Empty></div></>;
   const file = (k: AdjFile, t: string, d: string, n: number, cl: string) => (
     <div className="it flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-3 compact:px-4">
       <span className="hidden size-9 flex-none place-items-center rounded-lg border border-bd bg-sub text-mut sm:grid"><Icon name="file" className="size-4.5" /></span>
@@ -130,20 +130,59 @@ function Gabungan() {
       </div>
     </div>
   );
-  return (
+  /* catatan + dua berkas untuk kelompok yang sedang dipilih (dipakai PIC di bawah ringkasan, dan Admin/Supervisor di dalam baris kelompok terpilih) */
+  const panel = (
     <>
-      <ResultFilters />
-      {pilih}
-      <Card title={`${b.cs + b.ci} rak selesai SO`} desc={`${m ? `Disimpan ${fdt(m.t)} oleh ${pname(m.pic) || m.name}` : sc.key === "new" ? "Belum disimpan" : `Sejak ${fdt(per.start)}`} · ${b.cs} rak koreksi Stock · ${b.ci} rak koreksi Item`} />
       {masalah.length > 0 && <Note kind="er" id="adj-masalah"><b>Berkas adjustment tidak dibuat: {masalah.length} masalah pada data.</b><br />{masalah.slice(0, 3).join("; ")}{masalah.length > 3 ? "; …" : ""}<br />Perbaiki data rak yang disebut (SO ulang atau import ulang), lalu buka halaman ini lagi.</Note>}
       {batal > 0 && <Note>{batal} rak dari simpanan ini sudah dibatalkan atau di-SO ulang, jadi tidak ikut file ini.</Note>}
-      {sc.key === "all" && sc.items.length > 0 && <Note>Pilihan ini <b>termasuk rak dari simpanan sebelumnya</b>. Jangan upload ulang yang sudah masuk WMS.</Note>}
+      {sc.key === "all" && sc.items.length > 0 && <Note>Pilihan ini <b>termasuk rak dari simpanan sebelumnya dan semua PIC</b>. Jangan upload ulang yang sudah masuk WMS.</Note>}
       <Card flush title="File adjustment">
         <div className="it bg-sub px-3.5 py-2.5 compact:px-4"><Note cls="mb-0!"><b>Tahap 1</b> dulu sampai selesai: keluarkan item WMS yang salah (NOL). Baru <b>Tahap 2</b>: satu berkas Stock berisi penyesuaian − / + (selisih qty dan item aktual). Tahap 1 kosong = dilewati.</Note></div>
         {file("n0", "Adjustment Tahap 1 · Keluarkan item WMS yang salah (NOL)", "Minus sebesar stok sistem", b.n0.length, "")}
         {file("st", "Adjustment Tahap 2 · Stock (− / +)", "Selisih jumlah dan item aktual baru", b.st.length, "")}
       </Card>
       {copy && <textarea id="cp" readOnly value={copy} aria-label="Isi untuk disalin" />}
+    </>
+  );
+  if (semua) {
+    /* Admin/Supervisor: hasil dikelompokkan per PIC. Satu kelompok terbuka sekali waktu; berkas yang diunduh persis isi kelompok itu. */
+    const gs = grupPic(), C = conf().adj;
+    const baris = (key: string, judul: string, l: [string, any][], ket?: string) => {
+      const on = sc.key === key, r = ringkas(l), st = buildFrom(l.map(([c, d]) => [c, d] as [string, AdjEntry]), C), n = st.n0.length + st.st.length;
+      return (
+        <div className={on ? "bg-sub" : ""} key={key} data-grp={key} data-on={on ? "1" : "0"}>
+          <button type="button" aria-expanded={on} className="it flex w-full items-center gap-3 px-3.5 py-3 text-left compact:px-4" onClick={() => { S.batch = on ? "" : key; setCopy(""); repaint(); }}>
+            <div className="min-w-0 flex-1"><b>{judul}</b>
+              <div className="mut">{r.rak} rak · Stock {r.stock} · Item {r.item} · Selisih {r.selisih} Btg{r.bantu ? ` · ${r.bantu} dibantu Admin` : ""}{ket ? ` · ${ket}` : ""}</div></div>
+            <span className={`tg num ${n ? "" : "text-mut!"}`}>{n} baris</span><span className="tg">{on ? "Tutup" : "Buka"}</span>
+          </button>
+          {on && <div className="it px-3.5 py-3 compact:px-4">{panel}</div>}
+        </div>
+      );
+    };
+    const tot = ringkas(sc.list);
+    return (
+      <>
+        <ResultFilters />
+        <Card title={`${tot.rak} rak selesai SO · ${gs.length} PIC`} desc={`Sejak ${fdt(per.start)} · ${tot.stock} rak koreksi Stock · ${tot.item} rak koreksi Item`} />
+        <div className="mut mb-2">Pilih satu kelompok untuk mengunduh file adjustment-nya. Tiap kelompok hanya berisi hasil satu PIC, jadi tidak tercampur.</div>
+        {gs.map((g) => (
+          <Card flush key={g.id || "-"} data-pic-group={g.id || "-"} title={<span className="flex flex-wrap items-center gap-2">{g.name}{g.id && areasOf(g.id).map((a) => <span key={a} className="tg">{a}</span>)}</span>}
+            desc={`${g.items.reduce((n, x) => n + x.list.length, 0)} rak sudah disimpan · ${g.fresh.length} rak belum disimpan`}>
+            {g.fresh.length > 0 && baris(`new:${g.id}`, "Belum disimpan", g.fresh, "terbaru " + fdt(Math.max(...g.fresh.map(([, e]) => +new Date(e.t)))))}
+            {g.items.map((x) => baris(x.m.id, `Disimpan ${fdl(x.m.t)}`, x.list))}
+          </Card>
+        ))}
+        {sc.items.length > 0 && <Card flush title="Gabungan semua PIC" desc="Hanya bila perlu satu berkas untuk seluruh siklus">{baris("all", "Semua rak siklus ini", sc.list)}</Card>}
+      </>
+    );
+  }
+  return (
+    <>
+      <ResultFilters />
+      {pilih}
+      <Card title={`${b.cs + b.ci} rak selesai SO`} desc={`${m ? `Disimpan ${fdt(m.t)} oleh ${pname(m.pic) || m.name}` : sc.key === "new" ? "Belum disimpan" : `Sejak ${fdt(per.start)}`} · ${b.cs} rak koreksi Stock · ${b.ci} rak koreksi Item`} />
+      {panel}
     </>
   );
 }

@@ -25,7 +25,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   const LIB = readFileSync((process.env.XLSX_DIR || "/tmp/sj/node_modules/xlsx") + "/dist/xlsx.full.min.js", "utf8");
   await p.route("**/*", (r) => { const u = r.request().url(); return u === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : u.includes("xlsx") ? r.fulfill({ contentType: "text/javascript", body: LIB }) : r.abort(); });
   await p.goto("https://app.test/"); await p.waitForSelector("#nav", { timeout: 15000 }).catch(async () => { await p.selectOption("#lg-user", { label: "Boss" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); });
-  await p.click('#nav [data-tab="adj"]:visible'); await p.waitForSelector("[data-tgl]");
+  await p.click('#nav [data-tab="adj"]:visible'); await p.getByRole("radio", { name: "Per tanggal" }).click().catch(() => p.getByText("Per tanggal", { exact: true }).click()); await p.waitForSelector("[data-tgl]");
   const d1 = ymd(1), d0 = ymd(0), main = () => p.locator("main").innerText(), ls = () => p.evaluate(() => JSON.parse(localStorage.getItem("so_rak_v3")));
   const sheet = async (d) => { const w = X.read(readFileSync(await d.path()), { type: "buffer" }), ws = w.Sheets[w.SheetNames[0]]; return { name: d.suggestedFilename(), rows: X.utils.sheet_to_json(ws, { header: 1 }) }; };
   /* 1. dua tanggal terpisah, terlama di atas */
@@ -51,8 +51,8 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   await p.getByText("(unduh ulang)").click(); f = await get(`[data-dl="${d1}:st"]`); assert.equal(f.name, `adjust_stock_${d1}_ulang.xlsx`); assert.equal(f.rows.length - 1, 2);
   await p.click(`[data-unmark="${d1}"]`); await p.locator('[data-dlg="yes"]').click(); await p.waitForTimeout(500);
   await p.getByText("(unduh ulang)").click(); assert.equal(await p.locator(`[data-tgl="${d1}"] [data-mark]`).count(), 1, "kembali belum di-upload"); ok("unduh ulang & batalkan tanda");
-  /* 6. tampilan Gabungan lama tetap ada */
-  await p.getByRole("radio", { name: "Gabungan" }).click().catch(() => p.getByText("Gabungan", { exact: true }).click()); await p.waitForSelector('[data-dl="st"]'); ok("tampilan Gabungan lama utuh");
+  /* 6. tampilan per PIC (berkas per kelompok PIC) tetap ada */
+  await p.getByRole("radio", { name: "Per PIC" }).click().catch(() => p.getByText("Per PIC", { exact: true }).click()); await p.waitForSelector("[data-grp]"); await p.locator("[data-grp] > button").first().click(); await p.waitForSelector('[data-dl="st"]'); ok("tampilan Per PIC utuh");
   /* 7. data lama tidak berubah oleh tanda */
   assert.equal((await ls()).log.filter((e) => e.a === "ok").length, 3, "hasil SO tidak berubah");
   assert.deepEqual(errs, []); await browser.close(); console.log("Tes adjustment per tanggal LULUS");

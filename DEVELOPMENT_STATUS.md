@@ -131,3 +131,8 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Link salah / sandi sudah diganti: form akun tim biasa muncul dengan pesan galat. Akun tim tidak disimpan di aplikasi (hanya di link yang dibuat Admin).
 - Risiko: pemegang link bisa membuka data tim. Bagikan lewat chat pribadi; bila bocor, ganti sandi tim di Supabase. Hanya relevan bila `"sync": true`.
 - Tes: blok "link masuk langsung" di `tests/cloud.cjs` (link benar, sandi salah, hash terhapus).
+
+## Hasil / Adjustment per PIC untuk Admin dan Supervisor (3 Des 2026)
+- **Tampilan:** halaman Hasil dikelompokkan per PIC (urut nama; nama PIC + kode area). Tiap kartu PIC berisi baris **Belum disimpan** (rak selesai yang belum masuk Simpan SO hari ini, menurut PIC pemilik area, sama dengan KPI) dan baris **Disimpan <hari, tanggal lengkap, jam>** per simpanan. Tiap baris menampilkan jumlah rak, Stock/Item, total selisih Btg, dan "N dibantu Admin". Kartu "Gabungan semua PIC" tersedia bila perlu satu berkas penuh (dengan peringatan jangan upload ulang).
+- **Logika presisi:** tidak ada pilihan otomatis "Semua" lagi untuk Admin/Supervisor. Berkas baru muncul setelah satu kelompok dibuka (satu kelompok terbuka sekali waktu; ketuk lagi untuk menutup), dan Unduh/Salin berisi persis rak kelompok itu. Cakupan baru `new:<id PIC>` di `scope()`. Nama berkas memuat nama PIC pemilik kelompok (`adjust_stock_Andi_2026-12-03_0815.xlsx`), bukan lagi "semua". Tampilan PIC tidak berubah.
+- **Tes:** `tests/adminhasil.cjs` (HP, tablet, desktop: pengelompokan, tanggal, isi berkas per kelompok, filter PIC). Tes lama (harian, adjust-ui, adjgate, notif, template, cloud, parity) disesuaikan: Admin membuka kelompok dulu.

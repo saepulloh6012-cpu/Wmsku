@@ -164,15 +164,32 @@ export function batches() {
   const items = saves().map((m) => { const ids = new Set(m.ids); ids.forEach((i) => saved.add(i)); return { m, list: list.filter(([, e]) => ids.has(e.id)) }; }).filter((b) => b.list.length).reverse();
   return { list, items, fresh: list.filter(([, e]) => !saved.has(e.id)) };
 }
-/* Isi halaman dan file Hasil. S.batch: "" = otomatis, "all", "new", atau id simpanan. Otomatis untuk PIC: yang belum disimpan,
-   atau simpanan terakhir, supaya hasil hari sebelumnya tidak ikut di-upload dua kali. Admin/Supervisor: semua. */
+/* Isi halaman dan file Hasil. S.batch: "" = otomatis, "all", "new", "new:<id PIC>" (belum disimpan milik satu PIC), atau id simpanan.
+   PIC: otomatis yang belum disimpan, atau simpanan terakhir, supaya hasil hari sebelumnya tidak ikut di-upload dua kali.
+   Admin/Supervisor: tidak ada pilihan otomatis; kelompok dipilih sendiri per PIC supaya tidak salah mengunduh hasil orang lain. */
+const pemilikId = (c: string, e: Entry) => owner(allRacks()[c]?.area || e.area)?.id || "";
 export function scope() {
-  const b = batches(), auto = role() !== "pic" || !b.items.length ? "all" : b.fresh.length ? "new" : b.items[0].m.id;
-  const ada = (k: string) => k === "all" || (k === "new" && b.fresh.length > 0) || b.items.some((x) => x.m.id === k);
-  const key = b.items.length && S.batch && ada(S.batch) ? S.batch : auto;
-  const batch = b.items.find((x) => x.m.id === key);
-  return { ...b, key, batch, sel: batch ? batch.list : key === "new" ? b.fresh : b.list };
+  const b = batches(), pic = role() === "pic", auto = !pic ? "" : !b.items.length ? "all" : b.fresh.length ? "new" : b.items[0].m.id;
+  const baruDi = (id: string) => b.fresh.filter(([c, e]) => pemilikId(c, e) === id);
+  const ada = (k: string) => k === "all" || (k === "new" && b.fresh.length > 0) || (k.startsWith("new:") && baruDi(k.slice(4)).length > 0) || b.items.some((x) => x.m.id === k);
+  const key = (!pic || b.items.length) && S.batch && ada(S.batch) ? S.batch : auto;
+  const batch = b.items.find((x) => x.m.id === key), baru = key.startsWith("new:") ? key.slice(4) : null;
+  const sel = batch ? batch.list : baru !== null ? baruDi(baru) : key === "new" ? b.fresh : key === "all" ? b.list : [];
+  /* nama PIC untuk nama berkas */
+  const who = pic ? me()!.name : batch ? pname(batch.m.pic) || batch.m.name : baru !== null ? pname(baru) || "TanpaPIC" : pname(S.hpic) || "semua";
+  return { ...b, key, batch, sel, who };
 }
+/* Hasil per PIC (untuk Admin/Supervisor): tiap PIC punya simpanan (terbaru dulu) dan rak yang belum disimpan.
+   Simpanan dikelompokkan menurut siapa yang menekan Simpan SO hari ini; rak belum disimpan menurut PIC pemilik areanya (sama dengan KPI). */
+export function grupPic() {
+  const b = batches(), g = new Map<string, { id: string; name: string; items: typeof b.items; fresh: typeof b.fresh }>();
+  const get = (id: string, nm: string) => { let x = g.get(id); if (!x) g.set(id, (x = { id, name: pname(id) || nm || "Tanpa PIC", items: [], fresh: [] })); return x; };
+  b.items.forEach((x) => get(x.m.pic, x.m.name).items.push(x));
+  b.fresh.forEach(([c, e]) => get(pemilikId(c, e), "").fresh.push([c, e]));
+  return [...g.values()].sort((a, c) => (a.id ? 0 : 1) - (c.id ? 0 : 1) || a.name.localeCompare(c.name, "id"));
+}
+/* ringkasan satu kelompok hasil: jumlah rak, tipe koreksi, total selisih (Btg), dan rak yang dibantu Admin */
+export const ringkas = (l: [string, Entry][]) => ({ rak: l.length, stock: l.filter(([, e]) => e.type === "stock").length, item: l.filter(([, e]) => e.type === "item").length, selisih: l.reduce((n, [, e]) => n + dq(e), 0), bantu: l.filter(([, e]) => bantuan(e)).length });
 /* rak yang sudah masuk simpanan: id hasil -> catatan simpanan */
 export const savedBy = (id: string) => saves().find((m) => m.ids?.includes(id));
 /* Area yang datanya belum di-import ulang sejak SO disimpan atau Reset SO (versi data rak belum naik). Rak belum SO di area ini ditahan. */
