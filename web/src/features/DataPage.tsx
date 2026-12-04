@@ -4,6 +4,7 @@ import { DEMO, S, repaint } from "../store/state.ts";
 import { backup, dlSO, fileIn, paste, resetSO, restore, resync, wipe } from "../store/data.ts";
 import { warmXlsx } from "../store/files.ts";
 import { ImportNote } from "./SoCard.tsx";
+import { BackupSheet } from "./BackupSheet.tsx";
 import { Btn, Card, Note } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
 import { M, importMaster, loadMaster, masterTemplate, searchMaster } from "../store/master.ts";
@@ -112,6 +113,7 @@ export function DataPage() {
           <details className="cd" id="backup-box"><summary className={lipat}>Cadangan &amp; pemeliharaan</summary>{tombolCadangan}{tombolHapus}</details>
         ) : <>
           <Card title="Cadangan" desc="Simpan salinan data di HP ini, atau pulihkan dari file.">{tombolCadangan}</Card>
+          {role() === "admin" && !DEMO && <BackupSheet />}
           {(role() === "admin" || role() === "supervisor") && (
             <Card cls="border-ebd!" title="Backup Excel & reset SO" desc={role() === "admin" ? "Unduh semua hasil SO ke Excel. Reset mengunduh backup dulu, lalu mengosongkan hasil SO di semua perangkat (mulai dari 0). Data rak, pengguna, dan jadwal tetap." : "Unduh semua hasil SO ke Excel. Reset SO hanya bisa dilakukan Admin."}>
               <div className="@container mt-3"><div className="grid gap-2 @md:grid-cols-2">

@@ -1,6 +1,7 @@
 /* Import Informasi Rak, cadangan, pemulihan, hapus data. S.msg memakai **tebal** dan baris baru. */
 import type { AdjKey, Entry, Rack } from "../lib/types.ts";
 import { nat, rid, today } from "../lib/util.ts";
+import { backupSheet, bkReady } from "./gsheet.ts";
 import { ADJL, fixEntry, legacyEntry, normalize, validEntry } from "../domain/config.ts";
 import { areaObj, conf, curDone, entries, me, pname, role, saves, staleAreas, visibleAreas } from "../domain/derive.ts";
 import { qtyNum, txt } from "../domain/parse.ts";
@@ -130,6 +131,7 @@ export async function resetSO() {
   /* pastikan semua kiriman terbaru dari HP lain sudah diterima: masuk ke Excel dan ikut dikosongkan. Gagal (offline) = batal. */
   if (R.db?.catchUp) { try { await R.db.catchUp(); } catch { notify("wa", "Reset dibatalkan", { detail: "Tidak bisa mengambil data terbaru dari server. Periksa koneksi, lalu coba lagi.", key: "reset" }); return; } }
   if (!(await dlSO())) { notify("wa", "Reset dibatalkan", { detail: "Backup Excel gagal dibuat, jadi data tidak dihapus.", key: "reset" }); return; }
+  if (bkReady() && !(await backupSheet(true))) { notify("wa", "Reset dibatalkan", { detail: "Backup ke Google Sheet gagal, jadi data tidak dihapus. Periksa Data > Backup ke Google Sheet.", key: "reset" }); return; }
   try { await backup(); } catch { /* Excel sudah ada */ }
   const log = R.log, legacy = R.legacy;
   if (!(await commit("Reset", (c) => { c.resetAt = Date.now(); return `Reset SO: ${n} hasil SO dikosongkan (sudah dibackup ke Excel)`; }))) return;

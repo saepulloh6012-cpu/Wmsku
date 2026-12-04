@@ -80,3 +80,22 @@ create policy "anggota mengubah" on public.so_docs for update to authenticated u
 
 -- GANTI dengan email akun tim yang dibuat di Authentication -> Users
 insert into public.so_members (email) values ('ganti-dengan-email-tim@contoh.com') on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Kapasitas database (untuk kartu "Kapasitas database" di Data > Backup ke Google Sheet).
+-- Hanya anggota (so_members) yang boleh memanggil. Paket gratis Supabase: 500 MB.
+-- ---------------------------------------------------------------------------
+create or replace function public.so_usage() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.so_is_member() then raise exception 'bukan anggota' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'db_bytes', pg_database_size(current_database()),
+    'docs_bytes', pg_total_relation_size('public.so_docs'),
+    'docs_rows', (select count(*) from public.so_docs),
+    'by_coll', coalesce((select jsonb_object_agg(coll, n) from (select coll, count(*) n from public.so_docs group by coll) t), '{}'::jsonb),
+    'coll_bytes', coalesce((select jsonb_object_agg(coll, b) from (select coll, sum(pg_column_size(data))::bigint b from public.so_docs group by coll) t), '{}'::jsonb)
+  );
+end $$;
+revoke all on function public.so_usage() from public, anon;
+grant execute on function public.so_usage() to authenticated;
