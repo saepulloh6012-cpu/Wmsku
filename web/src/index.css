@@ -113,15 +113,16 @@
   .al.ok{@apply border-okbd bg-okbg text-tx2} .al.ok>svg{@apply text-ok}
 
   /* ---- notifikasi ---- */
-  .note{@apply flex items-start gap-3 rounded-xl border border-bd bg-cd px-3 py-2.5 text-sm text-tx shadow-(--sh3);animation:note .18s ease-out}
-  .note-i{@apply grid size-8 flex-none place-items-center rounded-lg bg-pbg text-pri}
-  .note.ok .note-i{@apply bg-okbg text-ok} .note.wa .note-i{@apply bg-wbg text-wa} .note.er .note-i{@apply bg-ebg text-er}
+  .note{@apply flex flex-col gap-0.5 rounded-3xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .22s cubic-bezier(.2,.8,.2,1)}
+  .note-h{@apply mb-0.5 flex items-center gap-1.5 text-xs font-medium text-mut}
+  .note-i{@apply grid size-5 flex-none place-items-center rounded-full bg-pri text-white}
+  .note.ok .note-i{@apply bg-ok} .note.wa .note-i{@apply bg-wa} .note.er .note-i{@apply bg-er}
   .note.wa{@apply border-wbd} .note.er{@apply border-ebd}
-  .note b{@apply block leading-snug}
+  .note-x{@apply pointer-events-auto -my-3 -mr-3 ml-auto grid size-11 flex-none cursor-pointer place-items-center rounded-full text-mut hover:bg-sub hover:text-tx}
+  .note-t{@apply block text-[15px] leading-snug font-semibold}
   .note-d{@apply line-clamp-3 text-[13px] leading-snug whitespace-pre-line text-mut}
-  .note-a{@apply pointer-events-auto mt-1 min-h-7!}
-  .note-x{@apply pointer-events-auto -mr-1 grid size-8 flex-none cursor-pointer place-items-center rounded-md text-mut hover:bg-sub hover:text-tx}
-  /* HP: paling banyak 2 kartu sekaligus, dan 1 saat panel/dialog terbuka supaya isinya tetap terbaca; sisanya menyusul */
+  .note-ac{@apply mt-1.5 flex gap-4}
+  .note-a{@apply pointer-events-auto inline-flex min-h-11 cursor-pointer items-center bg-transparent px-0 text-[13px] font-semibold tracking-wide text-pri uppercase hover:underline}
   @media (max-width:639.98px){#toasts>.note:nth-child(n+3){display:none} html.lock #toasts>.note:nth-child(n+2){display:none}}
 
   /* ---- tabel responsif: baris bertumpuk di ruang sempit, kolom sejajar bila wadahnya >= 640px ---- */
