@@ -141,3 +141,7 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 ## Audit UI/UX kesiapan produksi (3 Des 2026)
 - Dicek: 3 peran (Admin, Supervisor, PIC) × semua halaman × HP 390 px dan tablet 820 px: tanpa geser horizontal, tanpa kontras di bawah WCAG AA, semua kolom isian berlabel, area sentuh ≥44 px (`tap-audit --strict`: 870 elemen, 0 pelanggaran), beban 5.000 rak (DOM 16 baris, daftar 84 ms), offline, dan halaman error (`tests/perf.cjs` lulus).
 - Perbaikan: kartu Hasil per PIC memakai "N baris adjust" / "Tanpa adjust" (sebelumnya "N baris" ambigu) dan baris "Belum disimpan" menjelaskan bahwa rak menunggu PIC menekan Simpan SO hari ini.
+
+## Tombol bergaya SaaS enterprise (4 Des 2026)
+- `.btn` (semua tombol aksi): gradasi halus + sorot tipis di tepi atas, bayangan berwarna aksen saat hover (`--glow`), efek tekan (mengecil 2,5%), cincin fokus lembut (bukan garis kasar), keadaan sibuk (kursor progress) dan nonaktif lebih jelas, transisi 120-200 ms. Varian baru `.btn.g` (ghost). Ukuran tidak berubah (tap-audit 892 elemen, 0 pelanggaran).
+- Chip, segmented control, dan menu bawah/samping: transisi warna/bayangan halus, umpan balik saat ditekan, ikon menu aktif sedikit membesar. `touch-action: manipulation` menghilangkan jeda ketuk dua kali di layar sentuh. `prefers-reduced-motion` tetap dihormati.

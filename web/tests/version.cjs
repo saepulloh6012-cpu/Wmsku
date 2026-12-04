@@ -15,7 +15,7 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_a", active: true,
     if (ver === "gagal") await ctx.route("**/version.json*", (r) => r.abort());
     if (ver === "404") await ctx.route("**/version.json*", (r) => r.fulfill({ status: 404, body: "" }));
     await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
-    await p.goto(U); await p.selectOption("#lg-user", { label: "Boss" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); await p.click('#nav [data-tab="adj"]:visible'); await p.waitForSelector("[data-dl]"); await p.waitForTimeout(3200); return { ctx, p, errs }; };
+    await p.goto(U); await p.selectOption("#lg-user", { label: "Boss" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); await p.click('#nav [data-tab="adj"]:visible'); await p.waitForSelector("[data-grp]"); await p.locator("[data-grp] > button").first().click(); await p.waitForSelector("[data-dl]"); await p.waitForTimeout(3200); return { ctx, p, errs }; };
   const tryDl = async (p, k) => { const dl = p.waitForEvent("download", { timeout: 1800 }).then(() => true, () => false); await p.locator(`[data-dl="${k}"]`).click(); return dl; };
   /* versi sama: normal */
   { const { ctx, p, errs } = await open("sama"); assert.equal(await p.locator("#stalebar").count(), 0, "tanpa pita bila versi sama"); assert.equal(await tryDl(p, "n0"), true, "unduh berjalan"); ok(`versi sama (${ID}): tanpa pita, unduh berjalan`); assert.deepEqual(errs, []); await ctx.close(); }
