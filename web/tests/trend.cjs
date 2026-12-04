@@ -18,7 +18,7 @@ const log = [
 const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true, moves: [] }, { code: "B1", master: 0, pic: "p_b", active: true, moves: [] }], people: [person("p_a", "Andi", "pic"), person("p_b", "Budi", "pic"), person("p_adm", "Boss", "admin")], racks: {}, sched: [] }, racks, rackUpd: {}, names: {}, who: "p_adm", hist: [], log };
 (async () => {
   const browser = await chromium.launch(), ok = (m) => console.log("  ✓ " + m);
-  for (const [vw, w, h] of [["desktop", 1280, 900], ["hp", 390, 844]]) {
+  for (const [vw, w, h] of [["desktop", 1280, 900], ["wide", 1600, 1000], ["hp", 390, 844]]) {
     const p = await (await browser.newContext({ viewport: { width: w, height: h }, timezoneId: "Asia/Jakarta" })).newPage(); p.setDefaultTimeout(8000);
     const errs = []; p.on("pageerror", (x) => errs.push(x.message));
     await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
@@ -41,6 +41,14 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
     await p.getByText("Kesesuaian Item", { exact: true }).last().click(); await p.waitForTimeout(200);
     a = await par("pareto-area"); assert.equal(a.length, 1); assert.match(a[0], /Area B1.*2 rak/); ok(`${vw}: dasar Pareto Item`);
     await p.selectOption("#pareto-month", key(1)); await p.waitForTimeout(200); a = await par("pareto-area"); assert.match(a[0], /Area B1.*1 rak/); ok(`${vw}: Pareto mengikuti bulan terpilih`);
+    /* tata letak: layar lebar (>=1440px) = grid berdampingan dan wadah melebar; di bawahnya tetap bertumpuk */
+    const box = async (sel) => p.locator(sel).first().boundingBox(), kA = await box("#kpi-all"), kS = await box("#kpi-sum"), pA = await box("#pareto-area"), pI = await box("#pareto-item"), dy = await box("#kpi-daily"), tr = await box("#trend-card"), dt = await box("#kpi-area");
+    if (vw === "wide") {
+      assert.ok(Math.abs(kA.y - kS.y) < 6 && kS.x > kA.x + kA.width - 2, "wide: Semua area dan Ringkasan per area berdampingan");
+      assert.ok(Math.abs(pA.y - pI.y) < 6 && Math.abs(pA.y - dy.y) < 6 && pI.x > pA.x && dy.x > pI.x, "wide: Pareto area, Pareto item, Perkembangan 7 hari satu baris");
+      assert.ok(tr.x > dt.x + 400, "wide: tren di kolom kanan di samping Detail per area");
+      assert.ok(kS.x + kS.width > 1450, "wide: wadah melebar melewati 1200px");
+    } else { assert.ok(kS.y >= kA.y + kA.height - 2, `${vw}: bertumpuk`); }
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${vw}: tanpa scroll horizontal`);
     await p.locator('[data-trend="sec"]').screenshot({ path: `/tmp/qa/trend-${vw}.png` });
     assert.deepEqual(errs, []); await p.close();

@@ -5,7 +5,6 @@ import { allRacks, areaObj, conf, curDone, hasDif, owner, primary, remain, summa
 import { Alerts, Bar, Card, Pill, Stats, Table } from "../components/ui.tsx";
 import { Week } from "./Home.tsx";
 import { AreaReport } from "./AreaReport.tsx";
-import { MonthlyTrend } from "./MonthlyTrend.tsx";
 
 export function Dashboard({ al }: { al: Alert[] }) {
   const racks = Object.entries(allRacks()), done = curDone(), finished = racks.filter(([c]) => done[c]);
@@ -13,15 +12,14 @@ export function Dashboard({ al }: { al: Alert[] }) {
   return (
     <>
       <AreaReport />
-      <MonthlyTrend />
-      <h2>Pekerjaan hari ini</h2>
-      <Alerts list={al} />
-      <div className="cols">
-        <Card id="kpi" title="Rak pada siklus ini" desc={`Siklus utama: ${primary().name}`}><Stats items={[[racks.length, "Rak di data"], [finished.length, "Sudah SO"], [finished.filter(([c]) => hasDif(done[c].e)).length, "Rak selisih"]]} /><Bar a={finished.length} b={racks.length} cls="mb-0!" /></Card>
-        <Card title="Pengguna & area" desc={`${areas.length} area aktif · ${free.length ? `tanpa PIC: ${free.map((a) => a.code).join(", ")}` : "semua punya PIC"}`}><Stats items={[...(["pic", "supervisor", "admin"] as const).map((r): [number, string] => [active.filter((p) => p.role === r).length, ROLE[r] + " aktif"])]} /></Card>
+      <div className="dg">
+      <div className="gc12"><h2>Pekerjaan hari ini</h2><Alerts list={al} /></div>
+      <div className="cols dgc">
+        <Card id="kpi" cls="gc4 go1" title="Rak pada siklus ini" desc={`Siklus utama: ${primary().name}`}><Stats items={[[racks.length, "Rak di data"], [finished.length, "Sudah SO"], [finished.filter(([c]) => hasDif(done[c].e)).length, "Rak selisih"]]} /><Bar a={finished.length} b={racks.length} cls="mb-0!" /></Card>
+        <Card cls="gc4 go2" title="Pengguna & area" desc={`${areas.length} area aktif · ${free.length ? `tanpa PIC: ${free.map((a) => a.code).join(", ")}` : "semua punya PIC"}`}><Stats items={[...(["pic", "supervisor", "admin"] as const).map((r): [number, string] => [active.filter((p) => p.role === r).length, ROLE[r] + " aktif"])]} /></Card>
       </div>
-      <div className="split">
-        <Card flush title="Deadline aktif">
+      <div className="split dgc">
+        <Card flush cls="gc7 go4" title="Deadline aktif">
           <Table cols="minmax(130px,1.5fr) 64px minmax(110px,1fr) minmax(150px,1.5fr) 104px" head={["Deadline", ["Progres", "right"], "Rak target", "Batas", "Status"]}>
             {conf().sched.filter((s) => s.active).map((s) => { const x = summary(s); return (
               <div className="tr" key={s.id}>
@@ -34,9 +32,9 @@ export function Dashboard({ al }: { al: Alert[] }) {
             ); })}
           </Table>
         </Card>
-        <Week />
+        <div className="gc4 go3"><Week /></div>
       </div>
-      <Card flush title="Progress per area (rak di data)">
+      <Card flush cls="gc5 go5" title="Progress per area (rak di data)">
         <Table cols="minmax(0,1.4fr) minmax(0,2fr) 130px" head={["Area & PIC", "Progres", ["Rak", "right"]]}>
           {areas.map((a) => { const x = racks.filter(([, r]) => r.area === a.code), n = x.filter(([c]) => done[c]).length, m = areaObj(a.code)!.master; return (
             <div className="tr" key={a.code}>
@@ -47,6 +45,7 @@ export function Dashboard({ al }: { al: Alert[] }) {
           ); })}
         </Table>
       </Card>
+      </div>
     </>
   );
 }

@@ -78,7 +78,7 @@ export function App() {
     <>
       {p && <Nav role={p.role} badge={al.length} />}
       {/* HP: ruang untuk bilah tab bawah (dan tombol mengambang). Tablet/desktop: konten bergeser selebar sidebar (rail atau penuh) */}
-      <div className={p ? `${fab ? "pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]" : "pb-[calc(3.6rem+env(safe-area-inset-bottom,0px))]"} transition-[padding] duration-200 md:pb-6 md:pl-19 ${S.nav ? "lg:pl-58" : "lg:pl-19"}` : ""}>
+      <div data-dash={S.tab === "dash" && p?.role !== "pic" ? "" : undefined} className={p ? `${fab ? "pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]" : "pb-[calc(3.6rem+env(safe-area-inset-bottom,0px))]"} transition-[padding] duration-200 md:pb-6 md:pl-19 ${S.nav ? "lg:pl-58" : "lg:pl-19"}` : ""}>
         <Header />
         <main className="w">
           {p ? <>

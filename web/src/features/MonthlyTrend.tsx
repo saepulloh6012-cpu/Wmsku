@@ -54,12 +54,13 @@ function Pareto({ title, desc, rows, id, unit, more }: { title: string; desc: st
   );
 }
 
-export function MonthlyTrend() {
-  const all = months(12), [pick, setPick] = useState(""), [basis, setBasis] = useState<"item" | "bin">("bin");
-  if (!all.length) return <section aria-label="Tren per bulan"><h2>Tren per bulan</h2><div className="cd"><Empty icon="dash" title="Belum ada hasil SO.">Tren dan Pareto muncul setelah ada rak yang selesai SO.</Empty></div></section>;
-  const sel = all.find((m) => m.key === pick) || all[all.length - 1];
+/* Kedua blok dipasang oleh AreaReport pada grid Dashboard (HP/tablet: bertumpuk; layar lebar: kolom berdampingan) */
+const EMPTY = <div className="cd"><Empty icon="dash" title="Belum ada hasil SO.">Tren dan Pareto muncul setelah ada rak yang selesai SO.</Empty></div>;
+
+export function TrendBlock() {
+  const all = months(12);
+  if (!all.length) return <section aria-label="Tren per bulan" data-trend="sec"><h2>Tren per bulan</h2>{EMPTY}</section>;
   const pts: Pt[] = all.map((m) => ({ label: m.label, item: pOf(m.k.itemOk, m), bin: pOf(m.k.binOk, m) }));
-  const pa = paretoArea(sel.rows, basis, (c) => owner(c)?.name || "Tanpa PIC"), pi = paretoItem(sel.done, 10);
   const rev = [...all].reverse(), prevOf = (m: MonthRow) => all[all.indexOf(m) - 1];
   return (
     <section aria-label="Tren per bulan" data-trend="sec">
@@ -79,16 +80,28 @@ export function MonthlyTrend() {
             </tr>); })}</tbody>
         </table>
       </Card>
-      <h2>Pareto penyebab selisih</h2>
-      <FilterBar label="Pilihan Pareto">
-        <FilterSelect id="pareto-month" label="Bulan Pareto" value={sel.key} onChange={setPick} list={rev.map((m): [string, string] => [m.key, m.label])} />
-        <Seg label="Dasar Pareto" value={basis} onChange={(v) => setBasis(v as "item" | "bin")} options={[["bin", "Stock per Bin"], ["item", "Kesesuaian Item"]]} />
-      </FilterBar>
-      <div className="mut mb-2">Fokuskan perbaikan pada batang merah: sekitar 80% selisih berasal dari sedikit area/item di urutan teratas.</div>
-      <div className="cols">
-        <Pareto id="pareto-area" title="Per area" desc={basis === "bin" ? "Rak tidak sesuai (item atau qty beda)" : "Rak dengan item tidak sesuai"} rows={pa} unit="rak" />
-        <Pareto id="pareto-item" title="Per item (10 teratas)" desc="Jumlah rak tempat item ini selisih" rows={pi.rows} unit="rak" more={pi.totalItems > pi.rows.length ? `${pi.totalItems - pi.rows.length} item lain tidak ditampilkan.` : ""} />
-      </div>
     </section>
+  );
+}
+
+/* anak langsung grid Dashboard: bilah pilihan (penuh), lalu dua kartu Pareto (masing-masing 1/3 lebar di layar lebar) */
+export function ParetoBlock() {
+  const all = months(12), [pick, setPick] = useState(""), [basis, setBasis] = useState<"item" | "bin">("bin");
+  if (!all.length) return null;
+  const sel = all.find((m) => m.key === pick) || all[all.length - 1], rev = [...all].reverse();
+  const pa = paretoArea(sel.rows, basis, (c) => owner(c)?.name || "Tanpa PIC"), pi = paretoItem(sel.done, 10);
+  return (
+    <>
+      <div className="gc12">
+        <h2>Pareto penyebab selisih</h2>
+        <FilterBar label="Pilihan Pareto">
+          <FilterSelect id="pareto-month" label="Bulan Pareto" value={sel.key} onChange={setPick} list={rev.map((m): [string, string] => [m.key, m.label])} />
+          <Seg label="Dasar Pareto" value={basis} onChange={(v) => setBasis(v as "item" | "bin")} options={[["bin", "Stock per Bin"], ["item", "Kesesuaian Item"]]} />
+        </FilterBar>
+        <div className="mut mb-2">Fokuskan perbaikan pada batang merah: sekitar 80% selisih berasal dari sedikit area/item di urutan teratas.</div>
+      </div>
+      <div className="gc4"><Pareto id="pareto-area" title="Per area" desc={basis === "bin" ? "Rak tidak sesuai (item atau qty beda)" : "Rak dengan item tidak sesuai"} rows={pa} unit="rak" /></div>
+      <div className="gc4"><Pareto id="pareto-item" title="Per item (10 teratas)" desc="Jumlah rak tempat item ini selisih" rows={pi.rows} unit="rak" more={pi.totalItems > pi.rows.length ? `${pi.totalItems - pi.rows.length} item lain tidak ditampilkan.` : ""} /></div>
+    </>
   );
 }

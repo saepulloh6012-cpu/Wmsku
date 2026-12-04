@@ -47,6 +47,15 @@
   /* wadah halaman. :not(.tg) karena .tg.w adalah penanda warna "waspada", bukan wadah */
   .w:not(.tg){@apply mx-auto w-full max-w-[1200px] py-4 compact:py-5;padding-inline:max(14px,env(safe-area-inset-left,0px))}
   @media (min-width:768px){.w:not(.tg){padding-inline:24px}}
+  .cw{max-width:1200px}
+  /* Dashboard layar lebar (>=1440px): wadah melebar dan kartu tersusun dalam grid 12 kolom; di bawah itu tetap satu kolom/dua kolom seperti biasa */
+  @media (min-width:1440px){
+    [data-dash] .cw,[data-dash] .w:not(.tg){max-width:1760px}
+    .dg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1rem;align-items:start} .dg>*{min-width:0}
+    .dg .dgc{display:contents}
+    .gc12{grid-column:span 12}.gc7{grid-column:span 7}.gc5{grid-column:span 5}.gc4{grid-column:span 4}.dg{row-gap:.25rem}
+    .go1{order:1}.go2{order:2}.go3{order:3}.go4{order:4}.go5{order:5}
+  }
   .split{@apply grid items-start gap-x-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]} .split>*{@apply min-w-0}
   .cols{@apply grid items-start gap-x-4 lg:grid-cols-2} .cols>*{@apply min-w-0}
   .mt{@apply mt-2.5} .r{@apply flex items-center gap-2 [&>*]:min-w-0 [&>*]:flex-1} .r>.f0{@apply flex-none}

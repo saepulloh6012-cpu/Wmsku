@@ -33,7 +33,7 @@ export function Header() {
     <header id="ab" className="sticky top-[env(safe-area-inset-top,0px)] z-5 border-b border-bd bg-cd">
       {UI.stale && (
         <div id="stalebar" role="status" className="border-b border-bd bg-pbg text-[13px] font-semibold text-pri">
-          <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-2 px-3.5 py-1 md:px-6">
+          <div className="mx-auto flex w-full cw items-center justify-between gap-2 px-3.5 py-1 md:px-6">
             <span>Versi baru aplikasi tersedia.</span>
             <Btn cls="sm min-h-11! flex-none compact:min-h-8!" data-act="reload" onClick={() => location.reload()}>Muat ulang</Btn>
           </div>
@@ -41,7 +41,7 @@ export function Header() {
       )}
       {DEMO && (
         <div id="demobar" className="border-b border-wbd bg-wbg text-xs font-semibold text-wa">
-          <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-2 px-3.5 py-1 md:px-6">
+          <div className="mx-auto flex w-full cw items-center justify-between gap-2 px-3.5 py-1 md:px-6">
             <span>MODE DEMO · data contoh</span>
             <span className="flex gap-1">
               <button type="button" data-act="reset-demo" className="min-h-8 cursor-pointer rounded-md px-2.5 font-semibold hover:bg-wbd/50 compact:min-h-6" onClick={() => run(resetDemo)}>Reset</button>
@@ -51,7 +51,7 @@ export function Header() {
         </div>
       )}
       {!login && (
-        <div className="mx-auto flex min-h-13 w-full max-w-[1200px] items-center justify-between gap-3 px-3.5 py-1.5 md:min-h-14 md:px-6">
+        <div className="mx-auto flex min-h-13 w-full cw items-center justify-between gap-3 px-3.5 py-1.5 md:min-h-14 md:px-6">
           <div className="flex min-w-0 items-center gap-1.5">
             {p && (
               <button type="button" data-act="menu" aria-label="Buka menu" onClick={() => setNav(true)} className="-ml-2.5 grid size-11 flex-none cursor-pointer place-items-center rounded-lg text-tx2 hover:bg-bg md:hidden">

@@ -7,6 +7,7 @@ import { itemOk, sumKpi, verdict, type Kpi, type Tone } from "../domain/kpi.ts";
 import { areaRows, buildReport, fmtPct as fmt, periodRange } from "../domain/report.ts";
 import { copyReport } from "../store/report.ts";
 import { DEMO, R } from "../store/state.ts";
+import { ParetoBlock, TrendBlock } from "./MonthlyTrend.tsx";
 import { Btn, Card, FilterBar, FilterSelect, Note, Seg } from "../components/ui.tsx";
 
 const TEXT: Record<Tone, string> = { ok: "text-ok", wa: "text-wa", er: "text-er", none: "text-tx" };
@@ -100,7 +101,8 @@ export function AreaReport() {
   const lastDay = addDays(dayStart(per.start), -1), prev = !all.done && s.freq !== "sekali" ? asOf(lastDay.getTime()) : null;
   const set = (v: string) => setPick(v === now ? "" : v);
   return (
-    <section aria-label="Hasil per area">
+    <section aria-label="Hasil per area" className="dg">
+      <div className="gc12">
       {!R.db && !DEMO && <Note id="kpi-local">Angka di sini hanya dari data <b>di perangkat ini</b>. Hasil SO dari HP lain belum ikut.</Note>}
       <FilterBar label="Tanggal laporan">
         <Seg label="Tanggal cepat" value={date} onChange={set} options={[[now, "Hari ini"], [yesterday, "Kemarin"]]} />
@@ -109,11 +111,15 @@ export function AreaReport() {
       <div className="mb-3"><b>Posisi {longDay(day)}</b><div className="mut">Periode {s.name}: {periodRange(per)}. Persentase = rak sesuai ÷ total rak area.</div></div>
       {prev && Object.keys(prev.done).length > 0 && <Note kind="in">Belum ada rak dicek pada periode ini.<br /><Btn cls="s sm mt-2 min-h-11! compact:min-h-8!" data-act="kpi-prev" onClick={() => set(ymd(lastDay))}>Lihat hasil akhir periode lalu</Btn></Note>}
 
+      </div>
+      <div className="gc5">
       <Card id="kpi-all" title="Semua area" actions={<span className="mut num">{all.done}/{all.total} rak SO</span>}>
         <div className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2"><Metric id="item" label="Kesesuaian Item" ok={all.itemOk} k={all} /><Metric id="bin" label="Stock per Bin" ok={all.binOk} k={all} /></div>
         <Share date={date} empty={!all.total} />
       </Card>
 
+      </div>
+      <div className="gc7">
       <Card flush id="kpi-sum" title="Ringkasan per area" desc={<><b>Item</b> = kesesuaian item. <b>Bin</b> = item dan qty sama persis. Target <b>{kpiT().target}%</b>, di bawah {kpiT().warn}% perlu tindakan. Target diatur Admin di Pengaturan &gt; Target.</>}>
         <table className="kt">
           <thead><tr><th>Area / PIC</th><th>Rak dicek</th><th>Item</th><th>Bin</th><th>Status</th></tr></thead>
@@ -122,7 +128,9 @@ export function AreaReport() {
         </table>
       </Card>
 
-      <h2>Detail per area</h2>
+      </div>
+      <div className="gc7">
+      <h2 className="dg-h">Detail per area</h2>
       <section className="cd flush tbl area-tbl" style={{ "--cols": "minmax(0,1.1fr) 104px minmax(0,1.5fr) minmax(0,1.5fr)" } as any} aria-label="KPI per area">
         <div className="th" aria-hidden="true"><span>Area & PIC</span><span>Rak dicek</span><span>Kesesuaian Item</span><span>Stock per Bin</span></div>
         <div id="kpi-area">{rows.map((a) => {
@@ -140,7 +148,10 @@ export function AreaReport() {
           );
         })}</div>
       </section>
-      <Daily day={day} />
+      </div>
+      <div className="gc5"><TrendBlock /></div>
+      <ParetoBlock />
+      <div className="gc4"><Daily day={day} /></div>
     </section>
   );
 }

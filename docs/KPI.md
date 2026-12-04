@@ -51,3 +51,6 @@ Bagian **Tren per bulan** di Dashboard (Admin/Supervisor, hanya baca; kode `doma
 - Tiap rak memakai hasil SO **terakhir di bulan itu** (SO ulang menggantikan, pembatalan berlaku). Rumus persen sama dengan Ringkasan per area: rak sesuai ÷ total rak area saat ini, jadi bulan yang baru sebagian dicek terlihat rendah; kolom "Rak dicek" menjelaskannya.
 - **Pareto penyebab selisih** untuk bulan terpilih: per area (rak tidak sesuai; dasar Stock per Bin atau Kesesuaian Item) dan per item (10 teratas), terurut terbanyak dengan persen kumulatif. Batang merah = kelompok yang menyumbang ±80% selisih.
 - Hasil yang dihapus Reset SO tidak ikut. Tes: `npm run test:trend`.
+
+## Tata letak Dashboard layar lebar
+Pada layar ≥1440 px Dashboard (Admin/Supervisor) memakai grid 12 kolom dan wadah halaman melebar sampai 1760 px: baris 1 Semua area | Ringkasan per area; baris 2 Detail per area | Tren per bulan (grafik + tabel); baris 3 Pareto per area | Pareto per item | Perkembangan 7 hari; baris 4 Rak pada siklus | Pengguna & area | 7 hari terakhir; baris 5 Deadline aktif | Progress per area. Di bawah 1440 px tampilan tetap bertumpuk seperti sebelumnya (HP, tablet, laptop kecil). CSS: `.dg`, `.dgc`, `.gc*` di `index.css`. Tes: `npm run test:trend` (menguji posisi kartu pada 1280/1600/390 px).
