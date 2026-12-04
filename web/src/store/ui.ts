@@ -19,6 +19,8 @@ export const clearNotes = () => remove(() => true);
 export const dismissKey = (...keys: string[]) => remove((n) => keys.includes(n.key));
 let seq = 0;
 export function notify(kind: NKind, title: string, o: NOpts = {}) {
+  /* getar singkat di perangkat sentuh: berhasil = ringan, gagal = dua denyut (peringatan deadline sudah getar sendiri) */
+  if ((kind === "ok" || kind === "er") && o.key !== "deadline") try { if ((navigator as any).userActivation?.hasBeenActive !== false) navigator.vibrate?.(kind === "ok" ? 12 : [40, 60, 40]); } catch { /* tidak didukung */ }
   const n: Notif = { ...o, kind, title, id: ++seq, key: o.key || `${kind}|${title}|${o.detail || ""}` };
   UI.notes.filter((x) => x.key === n.key).forEach(stop);
   const list = [n, ...UI.notes.filter((x) => x.key !== n.key)];

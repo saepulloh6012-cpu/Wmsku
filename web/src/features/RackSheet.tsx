@@ -53,7 +53,7 @@ export function RackSheet({ sh }: { sh: Extract<Sheet, { kind: "rack" }> }) {
                   </div>
                   <div className="qty w-full sm:ml-auto sm:w-auto">
                     <Btn cls="s icon" onClick={() => step(n, -1)} aria-label="Kurangi"><Icon name="minus" /></Btn>
-                    <input type="number" inputMode={Number.isInteger(q) ? "numeric" : "decimal"} step={Number.isInteger(q) ? 1 : "any"} min="0" enterKeyHint="next" id={`a${n}`} value={val[n] ?? ""} placeholder={String(q)} aria-label={`Jumlah ${i.n}`} onKeyDown={nextQty(n)} onChange={(e) => setVal(n, e.target.value)} />
+                    <input type="number" inputMode={Number.isInteger(q) ? "numeric" : "decimal"} step={Number.isInteger(q) ? 1 : "any"} min="0" enterKeyHint="next" onFocus={(e) => e.currentTarget.select()} id={`a${n}`} value={val[n] ?? ""} placeholder={String(q)} aria-label={`Jumlah ${i.n}`} onKeyDown={nextQty(n)} onChange={(e) => setVal(n, e.target.value)} />
                     <Btn cls="s icon" onClick={() => step(n, 1)} aria-label="Tambah"><Icon name="plus" /></Btn>
                     <Btn cls={`icon ml-1 ${eq ? "o" : "s text-ok!"}`} onClick={() => same(n)} aria-label="Samakan dengan sistem" title="Samakan dengan sistem"><Icon name="check" className="size-4.5 stroke-[2.25]!" /></Btn>
                   </div>

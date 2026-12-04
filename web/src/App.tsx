@@ -55,6 +55,15 @@ export function App() {
   const fab = !!p && S.tab === "rak" && (p.role === "admin" ? !!S.area && siapDi(S.area).length > 0 : progress().siap > 0); /* Admin: Mulai SO hanya setelah memilih area */
   const tab = p ? S.tab : "";
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
+  /* pintasan desktop: "/" langsung ke kolom cari (seperti aplikasi SaaS); tidak aktif saat mengetik atau ada dialog */
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t?.isContentEditable || [...document.querySelectorAll("#dlgc, #shc, #drawer")].some((d) => d.getClientRects().length > 0)) return;
+      const q = [...document.querySelectorAll<HTMLInputElement>(".fi input")].find((i) => i.offsetParent !== null); if (q) { e.preventDefault(); q.focus(); q.select(); }
+    };
+    document.addEventListener("keydown", f); return () => document.removeEventListener("keydown", f);
+  }, []);
   useEffect(() => { warmPages(); }, [!p]); /* sejak layar login, agar halaman pertama setelah masuk langsung tampil */
   /* pengguna hilang (nonaktif/keluar): jangan sisakan panel terbuka */
   useEffect(() => { if (!p && S.sheet) { S.sheet = null; S.auto = false; repaint(); } }, [!p]);
@@ -80,7 +89,7 @@ export function App() {
       {/* HP: ruang untuk bilah tab bawah (dan tombol mengambang). Tablet/desktop: konten bergeser selebar sidebar (rail atau penuh) */}
       <div data-dash={S.tab === "dash" && p?.role !== "pic" ? "" : undefined} className={p ? `${fab ? "pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]" : "pb-[calc(3.6rem+env(safe-area-inset-bottom,0px))]"} transition-[padding] duration-200 md:pb-6 md:pl-19 ${S.nav ? "lg:pl-58" : "lg:pl-19"}` : ""}>
         <Header />
-        <main className="w">
+        <main className="w page-in" key={S.tab}>
           {p ? <>
             {R.sync.on && R.sync.state === "login" ? <CloudLogin /> : ["mon", "dash", "sel", "adj"].includes(S.tab) && p.role !== "pic" ? <LiveStatus /> : null}
             <ErrorBoundary key={S.tab}><Suspense fallback={<Loading />}>{page()}</Suspense></ErrorBoundary>

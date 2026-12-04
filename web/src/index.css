@@ -237,6 +237,8 @@
 @keyframes fade{from{opacity:0}}
 @keyframes note{from{transform:translateY(-8px);opacity:0}}
 @keyframes appear{from{opacity:0;width:0;margin-right:-8px}}
+@keyframes pgin{from{opacity:0;transform:translateY(6px)}}
+.page-in{animation:pgin .2s cubic-bezier(.2,.8,.2,1)}
 @keyframes spin{to{transform:rotate(1turn)}}
 @keyframes up{from{transform:translateY(24px);opacity:.6}}
 @keyframes left{from{transform:translateX(32px);opacity:.6}}

@@ -149,3 +149,10 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 ## Logo perusahaan (4 Des 2026)
 - Logo kubus B-D-C (biru #1d62fd) menggantikan logo buatan: komponen `Logo` (login, menu samping, drawer; PNG 128 px tertanam sebagai data URI sehingga build biasa dan offline sama), favicon, `apple-touch-icon`, `icon-192/512`, dan `icon-maskable-512` (tanda di zona aman 66%). Noise JPEG pada gambar sumber dibersihkan; `theme-color` dan manifest memakai biru logo.
 - Warna aksi UI (`--pri`) tidak diubah. Bila logo resmi tersedia dalam SVG/PNG transparan, ganti `LOGO` di `src/components/icons.tsx` dan berkas di `web/public/` untuk hasil terbaik.
+
+## Poles UX tahap 2 (4 Des 2026)
+- Transisi halaman: tiap pindah tab, wadah halaman masuk dengan fade + geser 6 px (200 ms; dimatikan oleh "kurangi gerakan").
+- Pintasan desktop: tekan `/` untuk langsung ke kolom cari (tidak aktif saat mengetik atau ada dialog/sheet).
+- Kolom jumlah di panel isi rak memilih seluruh isi saat difokus, jadi mengetik langsung mengganti angka lama.
+- Getar singkat di perangkat sentuh: berhasil = ringan (12 ms), gagal = dua denyut. Peringatan deadline tetap getar sendiri.
+- Tes: `tests/polish.cjs` (masuk `test:ui`).
