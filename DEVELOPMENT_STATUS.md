@@ -145,3 +145,7 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 ## Tombol bergaya SaaS enterprise (4 Des 2026)
 - `.btn` (semua tombol aksi): gradasi halus + sorot tipis di tepi atas, bayangan berwarna aksen saat hover (`--glow`), efek tekan (mengecil 2,5%), cincin fokus lembut (bukan garis kasar), keadaan sibuk (kursor progress) dan nonaktif lebih jelas, transisi 120-200 ms. Varian baru `.btn.g` (ghost). Ukuran tidak berubah (tap-audit 892 elemen, 0 pelanggaran).
 - Chip, segmented control, dan menu bawah/samping: transisi warna/bayangan halus, umpan balik saat ditekan, ikon menu aktif sedikit membesar. `touch-action: manipulation` menghilangkan jeda ketuk dua kali di layar sentuh. `prefers-reduced-motion` tetap dihormati.
+
+## Logo perusahaan (4 Des 2026)
+- Logo kubus B-D-C (biru #1d62fd) menggantikan logo buatan: komponen `Logo` (login, menu samping, drawer; PNG 128 px tertanam sebagai data URI sehingga build biasa dan offline sama), favicon, `apple-touch-icon`, `icon-192/512`, dan `icon-maskable-512` (tanda di zona aman 66%). Noise JPEG pada gambar sumber dibersihkan; `theme-color` dan manifest memakai biru logo.
+- Warna aksi UI (`--pri`) tidak diubah. Bila logo resmi tersedia dalam SVG/PNG transparan, ganti `LOGO` di `src/components/icons.tsx` dan berkas di `web/public/` untuk hasil terbaik.
