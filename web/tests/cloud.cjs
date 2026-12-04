@@ -25,6 +25,7 @@ function fakeRest(method, url, token, body) {
   const c = claims(token); if (!c || c.exp * 1000 < Date.now()) return [401, {}];
   const member = MEMBERS.has(c.email), q = url.searchParams;
   if (url.pathname.endsWith("/so_members")) return [200, member ? [{ email: c.email }] : []];
+  if (url.pathname.endsWith("/rpc/so_usage")) return member ? [200, { db_bytes: 12e6, docs_bytes: 1e6, docs_rows: docs.size, by_coll: {}, coll_bytes: {} }] : [403, {}];
   if (method === "POST") { if (!member) return [403, {}]; return [201, JSON.parse(body).map(({ path, data }) => { stamp = Math.max(Date.now(), stamp + 1); const updated_at = new Date(stamp).toISOString().replace("Z", "+00:00"); docs.set(path, { path, data, updated_at }); return { updated_at }; })]; }
   if (!member) return [200, []];
   let l = [...docs.values()].sort((a, b) => a.updated_at.localeCompare(b.updated_at) || a.path.localeCompare(b.path));
