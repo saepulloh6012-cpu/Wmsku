@@ -204,6 +204,11 @@ export function staleAreas(): Set<string> {
   if (ra) for (const r of Object.values(D.racks)) if ((D.rackUpd[r.area] || 0) <= ra) out.add(r.area);
   return out;
 }
+/* hasil rak yang dicatat Admin sendiri dan belum disimpan (untuk tombol Simpan SO Admin) */
+export function freshAdmin() {
+  const id = me()?.id, saved = new Set(saves().flatMap((m) => m.ids || []));
+  return Object.values(curDone()).map((g) => g.e).filter((e) => e.pic === id && !saved.has(e.id));
+}
 /* ringkasan pekerjaan PIC pada siklus berjalan */
 export function progress() {
   const rs = mine(), done = curDone(), stale = staleAreas(), day = ymd(Date.now());

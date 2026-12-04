@@ -1,12 +1,12 @@
-import { bantuan, curDone, me, mine, owner, pname, saves, staleAreas, visibleAreas } from "../domain/derive.ts";
+import { bantuan, curDone, freshAdmin, me, mine, owner, pname, saves, staleAreas, visibleAreas } from "../domain/derive.ts";
 import { r6 } from "../lib/util.ts";
 import type { Item } from "../lib/types.ts";
 import { useDebouncedInput } from "../lib/hooks.ts";
 import { VirtualList } from "../components/VirtualList.tsx";
 import { S, repaint } from "../store/state.ts";
-import { openRack } from "../store/rack.ts";
+import { openRack, saveDay } from "../store/rack.ts";
 import { SoCard } from "./SoCard.tsx";
-import { Chip, ChipRow, Empty, FilterBar, SearchBox, Seg, Table, run } from "../components/ui.tsx";
+import { Btn, Chip, ChipRow, Empty, FilterBar, SearchBox, Seg, Table, run } from "../components/ui.tsx";
 
 export const signalClass = (s: string) => (/merah/i.test(s) ? "od" : /kuning/i.test(s) ? "w" : "ok");
 /* teks pencarian per rak (huruf kecil) dibuat sekali per daftar item; ikut hilang otomatis saat data rak diganti */
@@ -14,11 +14,16 @@ const IDX = new WeakMap<Item[], string>();
 const hay = (c: string, items: Item[]) => { let s = IDX.get(items); if (s === undefined) { s = items.map((i) => i.s + " " + i.n).join("\n").toLowerCase(); IDX.set(items, s); } return c.toLowerCase() + "\n" + s; };
 /* Admin: membantu SO rak mana pun. Hasil dihitung ke PIC pemilik area (KPI per rak/area), bukan ke Admin. */
 function BantuCard({ rs }: { rs: [string, { area: string }][] }) {
-  const done = curDone(), n = rs.filter(([c]) => done[c]).length, o = S.area ? owner(S.area) : null;
+  const done = curDone(), n = rs.filter(([c]) => done[c]).length, o = S.area ? owner(S.area) : null, f = freshAdmin().length;
   return (
     <section className="cd" id="bantu-card" aria-label="Mode bantu Admin">
-      <div className="cd-t" data-so="bantu">Mode bantu Admin · {n} dari {rs.length} rak selesai{S.area ? ` (area ${S.area})` : ""}</div>
-      <div className="mut">Kamu bisa SO rak di semua area. Hasil dan KPI tetap masuk ke PIC pemilik area{o ? ` (area ${S.area}: ${o.name})` : ""}, dan ikut file adjustment saat PIC menekan Simpan SO hari ini.{!S.area && " Pilih satu area untuk memakai tombol Mulai SO."}</div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="min-w-52 flex-1">
+          <div className="cd-t" data-so="bantu">Mode bantu Admin · {n} dari {rs.length} rak selesai{S.area ? ` (area ${S.area})` : ""}</div>
+          <div className="mut">Kamu bisa SO rak di semua area. KPI tetap atas nama PIC pemilik area{o ? ` (area ${S.area}: ${o.name})` : ""}. Tekan Simpan SO hari ini untuk membuat file adjustment atas namamu.{!S.area && " Pilih satu area untuk memakai tombol Mulai SO."}{f > 0 && ` ${f} rak belum disimpan.`}</div>
+        </div>
+        <Btn cls="s w-full sm:w-auto" icon="down" disabled={!f} data-act="save-day" onClick={saveDay}>Simpan SO hari ini{f ? ` (${f})` : ""}</Btn>
+      </div>
     </section>
   );
 }

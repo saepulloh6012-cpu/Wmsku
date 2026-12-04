@@ -1,7 +1,7 @@
 /* Login dan alur hitung rak */
 import type { Entry, Item } from "../lib/types.ts";
 import { clone, fdt, hashPin, r6, rid, nat } from "../lib/util.ts";
-import { allRacks, canWork, curDone, cycle, dq, hasDif, me, mine, owner, person, pname, progress, savedBy, staleAreas } from "../domain/derive.ts";
+import { allRacks, canWork, curDone, cycle, dq, freshAdmin, hasDif, me, mine, owner, person, pname, progress, savedBy, staleAreas } from "../domain/derive.ts";
 import { ROLE } from "../domain/config.ts";
 import { NET } from "../lib/net.ts";
 import { D, R, S, emit, repaint, save, type Sheet } from "./state.ts";
@@ -79,6 +79,7 @@ export async function mintaImport(areas: string[]) {
 }
 /* Simpan SO hari ini: hasil yang belum disimpan jadi satu kelompok file adjustment, lalu sisa rak menunggu import baru */
 export async function saveDay() {
+  if (me()?.role === "admin") return saveAdmin();
   const awal = progress(); if (!awal.fresh.length) { notify("in", "Belum ada hasil baru", { detail: "Selesaikan minimal satu rak dulu.", key: "simpan" }); return; }
   const tanya = `Simpan SO hari ini?\n${awal.fresh.length} rak jadi satu kelompok file adjustment${awal.lama ? ` (termasuk ${awal.lama} rak dari hari sebelumnya)` : ""}.${awal.sisa ? `\nSisa ${awal.sisa} rak baru bisa dikerjakan setelah import data WMS terbaru.` : ""}`;
   if (!(await ask(tanya, { ok: "Simpan" }))) return;
@@ -122,7 +123,7 @@ export async function finishRack(auto: boolean) {
 }
 export function nextRack() {
   const adm = me()?.role === "admin", done = curDone(), stale = staleAreas(), p = mine(adm ? S.area : undefined).filter(([c]) => !done[c]), siap = p.filter(([, r]) => !stale.has(r.area));
-  if (!p.length) { closeSheet(); notify("ok", "Semua rak selesai", { detail: adm ? "Hasil ikut Simpan SO hari ini milik PIC area." : "Ketuk Simpan SO hari ini, lalu unduh filenya.", key: "rack-all" }); return; }
+  if (!p.length) { closeSheet(); notify("ok", "Semua rak selesai", { detail: adm ? "Tekan Simpan SO hari ini untuk membuat file adjustment atas namamu." : "Ketuk Simpan SO hari ini, lalu unduh filenya.", key: "rack-all" }); return; }
   if (!siap.length) { closeSheet(); void mintaImport([...new Set(p.map(([, r]) => r.area))].sort(nat)); return; }
   openRack(siap[0][0]);
 }
@@ -158,4 +159,16 @@ export async function undoRack() {
   if (!(await ask("Batalkan hasil SO rak ini?" + orang + "\nPembatalan tetap tercatat di riwayat.", { ok: "Batalkan SO", danger: true }))) return;
   if (!canWork(sh.c)) return closeSheet(); addLog({ a: "batal", rack: sh.c, area: allRacks()[sh.c].area, rows: [], from: cycle().start }); closeSheet();
   notify("in", `SO rak ${sh.c} dibatalkan`, { detail: "Pembatalan tercatat di riwayat.", key: "rack" });
+}
+
+/* Admin menyimpan SO rak yang ia kerjakan sendiri: jadi satu kelompok file adjustment atas nama Admin (terpisah dari PIC) */
+async function saveAdmin() {
+  const fresh = freshAdmin(); if (!fresh.length) { notify("in", "Belum ada hasil baru", { detail: "Selesaikan minimal satu rak dulu.", key: "simpan" }); return; }
+  if (!(await ask(`Simpan SO atas nama ${me()!.name}?\n${fresh.length} rak jadi satu kelompok file adjustment atas nama ${me()!.name}.\nData WMS area terkait harus di-import ulang setelahnya.`, { ok: "Simpan" }))) return;
+  const now = freshAdmin(); if (!now.length) return;
+  const upd: Record<string, number> = {};
+  now.forEach((e) => { const a = allRacks()[e.rack]?.area || e.area; if (a) upd[a] = D.rackUpd[a] || 1; });
+  const m = addLog({ a: "simpan", rack: "", area: "", rows: [], ids: now.map((e) => e.id), upd });
+  S.hpic = ""; S.per = 0; S.batch = m.id; S.sheet = null; S.auto = false; S.tab = "adj"; repaint();
+  notify("ok", "SO tersimpan atas nama " + me()!.name, { detail: `${now.length} rak · unduh file Tahap 1 lalu Tahap 2`, key: "simpan" });
 }

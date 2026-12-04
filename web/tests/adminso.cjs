@@ -32,7 +32,7 @@ const SEED = {
     /* 1. Admin: tab Rak ada, kartu mode bantu (bukan kartu Simpan SO PIC), baris memuat PIC pemilik area, semua area terlihat */
     await login("Admin"); await tab("rak");
     assert.equal(await p.locator("#bantu-card").count(), 1, `${tag}: kartu mode bantu Admin`); assert.equal(await p.locator("#so-card").count(), 0, `${tag}: tanpa kartu progres PIC`);
-    assert.equal(await p.locator('[data-act="save-day"]').count(), 0, `${tag}: Admin tidak punya Simpan SO hari ini`);
+    assert.equal(await p.locator('[data-act="save-day"]').count(), 1, `${tag}: Admin punya tombol Simpan SO hari ini`); assert.equal(await p.locator('[data-act="save-day"]').isDisabled(), true, `${tag}: tombol nonaktif bila belum ada hasil`);
     assert.equal(await p.locator("[data-rack]").count(), 4, `${tag}: Admin melihat rak semua area`);
     assert.match(await tx('[data-rack="A1-01"]'), /Andi/); assert.match(await tx('[data-rack="B1-01"]'), /Budi/); assert.equal(await p.locator("#fab").count(), 0, `${tag}: Mulai SO baru muncul setelah memilih area`);
     ok(`${tag}: Admin melihat semua rak + PIC pemilik area`);
@@ -51,7 +51,7 @@ const SEED = {
     /* 3. Mulai SO Admin dibatasi area terpilih */
     await tab("rak"); await p.locator(".chip", { hasText: /^B1/ }).first().click(); await wait();
     assert.equal(await p.locator("#fab").count(), 1, `${tag}: Mulai SO muncul setelah memilih area`); await p.click("#fab"); await p.waitForSelector("#shc"); await wait();
-    assert.match(await tx("#shc"), /B1-02/, `${tag}: Mulai SO membuka rak B1 berikutnya, bukan area lain`); await p.click('[data-act="allok"]'); await wait(300); assert.match(await tx("#toasts"), /Semua rak selesai/); assert.doesNotMatch(await tx("#toasts"), /Ketuk Simpan SO hari ini/, `${tag}: Admin tidak disuruh menekan tombol yang tidak ia punya`); ok(`${tag}: Mulai SO Admin hanya di area terpilih`);
+    assert.match(await tx("#shc"), /B1-02/, `${tag}: Mulai SO membuka rak B1 berikutnya, bukan area lain`); await p.click('[data-act="allok"]'); await wait(300); assert.match(await tx("#toasts"), /Semua rak selesai/); assert.doesNotMatch(await tx("#toasts"), /Ketuk Simpan SO hari ini/, `${tag}: pesan Admin tidak memakai kalimat PIC`); ok(`${tag}: Mulai SO Admin hanya di area terpilih`);
 
     /* 4. PIC Andi: hanya areanya, rak yang dibantu Admin sudah terhitung, ikut Simpan SO hari ini */
     await logout(); await login("Andi"); await tab("rak"); await semua();

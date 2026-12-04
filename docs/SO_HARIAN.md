@@ -38,3 +38,6 @@ Versi aplikasi lama mengabaikan catatan ini. "Data baru" dikenali dari versi dat
 
 ## Tes
 `npm run test:harian` (36 rak, dua hari, di ukuran HP dan desktop; butuh `build:offline` + Playwright). Ikut dalam `npm run test:ui`.
+
+## Admin: Simpan SO hari ini
+Admin yang SO rak (mode bantu) punya tombol **Simpan SO hari ini** di tab Rak. Hasil yang ia kerjakan sendiri dan belum tersimpan menjadi satu kelompok file adjustment **atas nama Admin** (terpisah dari PIC; nama berkas `adjust_*_Admin_…`). KPI dan progres tetap atas nama PIC pemilik area. Setelah disimpan, area terkait menunggu import data WMS baru (sama seperti PIC). Selama belum disimpan, rak buatan Admin tetap tampil di kelompok "belum disimpan" milik PIC area; begitu Admin menyimpan, kelompoknya pindah ke Admin. Rak yang sudah masuk simpanan tidak ikut file PIC; bila PIC menyimpan lebih dulu, rak itu ikut file PIC dan tidak muncul lagi di Admin (tidak pernah terunggah dua kali). Tes: `tests/adminsave.cjs`.
