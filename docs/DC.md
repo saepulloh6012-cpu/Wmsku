@@ -1,0 +1,23 @@
+# Menu DC (Daily Check)
+
+Menu khusus untuk tim: **pilih item apa saja, hitung di semua lokasinya, bandingkan dengan stok WMS (QAD)**. Hasil yang selisih bisa jadi dasar adjustment.
+Kode: `web/src/domain/dc.ts` (logika murni), `web/src/store/dc.ts` (draf, simpan, berkas), `web/src/features/Dc.tsx` (layar). Tes: `npm run test:dc`.
+
+## Alur
+1. **Syarat:** data WMS sudah di-import (menu Data). Tanpa itu, Mulai DC ditolak dengan penjelasan. Stok sistem diambil dari data rak hasil import.
+2. **Mulai DC:** pilih item dari daftar (master + data WMS) atau ketik kodenya. Lokasi WMS yang menyimpan item itu langsung terisi sebagai baris hitung.
+3. **Hitung:** isi jumlah di tiap lokasi. Tombol **Kosong** = tidak ada barang di lokasi itu. **Lokasi lain** = barang ditemukan di tempat yang tidak tercatat di WMS. Fisik, QAD, dan Selisih tampil langsung, sama seperti lembar kertas (Fisik = jumlah semua lokasi, QAD = total stok WMS).
+4. **Simpan:** konfirmasi menampilkan Fisik, QAD, selisih. Lokasi WMS yang belum diisi dianggap **kosong (0)** dan disebut jelas; lokasi di luar data WMS ditanyakan lebih dulu. Draf bertahan walau pindah halaman atau muat ulang.
+5. **Admin:** kartu *Adjustment DC* membuat berkas Excel (atau Salin) dari semua DC yang punya selisih dan belum di-upload, lalu **Tandai sudah di-upload** agar tidak terunduh dua kali. DC bisa dibatalkan (tercatat, tidak dihapus diam-diam).
+
+## Aturan adjustment
+- Per **lokasi**: Qty = fisik − stok WMS di lokasi itu (− / +), satu berkas Stock dengan template 8 kolom yang sama dengan SO rak (Keterangan = `ketS`). Lokasi tanpa selisih tidak ditulis.
+- Selisih total bisa 0 tetapi lokasinya berbeda (contoh: −2 di G-09 dan +2 di G-11): tetap ada 2 baris, karena stok WMS dicatat per lokasi.
+- Pengaman sama dengan berkas SO: cek versi aplikasi, pemeriksaan kontrak (Qty angka dan bukan 0, kolom tidak kosong), dan verifikasi bundar sebelum berkas diberikan.
+- **WMS berubah:** bila data WMS diimpor ulang setelah DC dibuat, DC ditandai "WMS berubah" dan Admin diminta konfirmasi sebelum berkas dibuat (stok sistem acuannya bisa sudah berubah).
+
+## Peran
+- **PIC / Admin:** boleh melakukan DC; PIC hanya melihat DC miliknya. **Supervisor:** hanya melihat semua hasil DC. **Admin:** adjustment, tanda upload, membatalkan DC apa pun.
+
+## Data
+Terpisah dari SO rak: **tidak masuk KPI, Monitor, Hasil, maupun Reset SO**. Disimpan lokal (`D.dc`) dan, bila data bersama aktif, dikirim sebagai dokumen `so_dc/{id}` (tabel `so_docs` yang sama; tanpa perubahan skema). Salinan dengan `m` (waktu ubah) terbaru menang.
