@@ -47,7 +47,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     const btn = async (name, scope = "main") => { await p.locator(scope).getByRole("button", { name }).first().click(); await wait(); };
 
     await p.click('[data-act="demo"]'); await p.waitForSelector("#lg-user");
-    await login("Andi"); await expect("Masuk sebagai Andi", "ok", /PIC/); await shot("masuk");
+    await login("Andi"); await wait(300); assert.doesNotMatch(await p.locator("#toasts").innerText(), /Masuk sebagai/, tag("login berhasil tanpa notifikasi")); await shot("masuk");
     /* ---- hitung rak ---- */
     await go("rak"); const row = p.locator("#ls button.rk").first(), code = await row.getAttribute("data-rack"); await row.click(); await wait(300);
     const kode = async () => { await p.getByRole("button", { name: /Barang lain/ }).click(); await wait(250); await dlgBtn("Ketik manual"); await p.locator(".dlg input").fill("99999"); await dlgBtn("Tambah"); };
@@ -95,7 +95,7 @@ const lipatan = async (p) => { for (const s of ["#paste-box", "#backup-box"]) if
     const dl = await unduh(() => p.click('[data-act="backup"]'), /cadangan_so_rak/);
     await p.setInputFiles("#rs", { name: "b.json", mimeType: "application/json", buffer: readFileSync(await dl.path()) }); await wait(250); await p.locator(".dlg").getByRole("button", { name: "Ya" }).click(); await expect("Cadangan dipulihkan", "ok", /\d+ rak · 0 hasil SO/);
     await p.click('[data-act="wipe"]'); await wait(); await dlgBtn("Hapus"); await expect("Data di HP ini dihapus", "ok");
-    await logout(); await expect("Kamu sudah keluar", "in"); assert.equal(await p.locator("#toasts .note").count(), 1, tag("notifikasi pengguna lama dibersihkan"));
+    await logout(); await wait(300); assert.equal(await p.locator("#toasts .note").count(), 0, tag("logout tanpa notifikasi dan notifikasi pengguna lama dibersihkan"));
     await p.click('[data-act="reset-demo"]'); await wait(); await dlgBtn("Reset"); await expect("Demo direset", "ok");
     /* ---- admin ---- */
     await login("Admin Demo"); await go("set"); await btn("+ Tambah pengguna"); await btn("Simpan", "#shc"); await expect("Belum bisa disimpan", "er", /Nama wajib diisi/);
