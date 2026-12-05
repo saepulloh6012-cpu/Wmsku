@@ -73,7 +73,7 @@ function Unsaved() {
           <span className={`tg ${wa ? "w" : "ip"}`}>{wa ? "Perlu diingatkan" : "Baru"}</span>
         </div>
       ))}
-      <div className="px-3.5 py-2.5 compact:px-4"><button type="button" className="btn s sm" data-act="to-adj" onClick={buka}>Buka halaman Hasil</button></div>
+      <div className="px-3.5 py-2.5 compact:px-4"><button type="button" className="btn s sm" data-act="to-adj" onClick={buka}>Buka halaman Adjustment</button></div>
     </Card>
   );
 }

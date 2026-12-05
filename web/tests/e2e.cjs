@@ -101,7 +101,7 @@ async function scenario(browser, isNew, host) {
   await btn(/Semua Sesuai|Rak kosong/, "#shc"); await p.keyboard.press("Escape"); await wait();
   if (isNew) await p.locator('[aria-label="Status SO"]').getByRole("button", { name: "Semua" }).click(); else await btn(/^Semua$/, "main >> .chips >> nth=1"); await btn(/A1-01-A/, "main"); assert.equal(await p.inputValue("#a0"), "1201"); await btn("Batalkan SO rak ini", "#shc"); await yes(); await data("so");
   await btn(/A1-01-A/, "main"); await btn("Kurangi", "#shc"); await btn("Simpan hasil rak ini", "#shc");
-  await nav("Beranda"); await view("home-after"); await nav("Hasil"); await view("results");
+  await nav("Beranda"); await view("home-after"); await nav("Adjustment"); await view("results");
   for (const k of ["Tahap 1", "Tahap 2"]) await file(new RegExp(k), k);
   for (const k of ["n0", "st"]) { await p.locator(isNew ? `[data-copy="${k}"]` : `[data-a="copy"][data-v="${k}"]`).click(); await wait(); snaps["clip:" + k] = await p.evaluate(() => window.__clip); }
   /* supervisor */

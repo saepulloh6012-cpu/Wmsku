@@ -17,9 +17,9 @@ import { RackSheet } from "../features/RackSheet.tsx";
 import { AreaSheet, DueSheet, PicSheet, RackCfgSheet } from "../features/settings/Sheets.tsx";
 
 export const TABS: Record<Role, [IconName, string][]> = {
-  pic: [["home","Beranda"],["rak","Rak"],["adj","Hasil"],["data","Data"]],
-  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["hist","Riwayat"]],
-  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["rak","Rak"],["data","Data"],["set","Pengaturan"]],
+  pic: [["home","Beranda"],["rak","Rak"],["adj","Adjustment"],["data","Data"]],
+  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["hist","Riwayat"]],
+  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["rak","Rak"],["data","Data"],["set","Pengaturan"]],
 };
 export function Header() {
   const who = identity(), p = who.p, pend = D.log.filter((e) => !e.s).length;
@@ -53,7 +53,7 @@ export function Header() {
         </div>
       )}
       {!login && (
-        <div className="mx-auto flex min-h-13 w-full cw items-center justify-between gap-3 px-3.5 py-1.5 md:min-h-14 md:px-6">
+        <div className="hdrow mx-auto flex min-h-13 w-full cw items-center justify-between gap-3 px-3.5 py-1.5 md:min-h-14 md:px-6">
           <div className="flex min-w-0 items-center gap-1.5">
             {p && (
               <button type="button" data-act="menu" aria-label="Buka menu" onClick={() => setNav(true)} className="-ml-2.5 grid size-11 flex-none cursor-pointer place-items-center rounded-lg text-tx2 hover:bg-bg md:hidden">

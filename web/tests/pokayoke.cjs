@@ -58,7 +58,7 @@ const SEED = {
     /* 7. Admin melihat siapa yang belum menyimpan di Monitor */
     await login("Admin"); await tab("mon"); await p.waitForSelector("#unsaved-card"); const u = await tx("#unsaved-card");
     assert.match(u, /Budi/); assert.match(u, /1 rak/); assert.match(u, /Perlu diingatkan/); assert.doesNotMatch(u, /Andi/, `${tag}: Andi sudah menyimpan`); ok(`${tag}: Monitor menampilkan PIC yang belum Simpan SO`);
-    await p.click('#unsaved-card [data-act="to-adj"]'); await wait(300); assert.match(await tx("#ab h1"), /Hasil/); ok(`${tag}: tautan ke halaman Hasil`);
+    await p.click('#unsaved-card [data-act="to-adj"]'); await wait(300); assert.match(await tx("#ab h1"), /Adjustment/); ok(`${tag}: tautan ke halaman Adjustment`);
     assert.deepEqual(errs, [], `${tag}: tanpa galat JS`); await ctx.close();
   }
   await browser.close(); console.log(`Tes poka-yoke Simpan SO LULUS (${n} pemeriksaan)`);

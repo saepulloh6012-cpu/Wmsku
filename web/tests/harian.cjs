@@ -65,7 +65,7 @@ const SEMUA = [...Array(36)].map((_, i) => i + 1);
     await tab("home"); await p.click('[data-act="save-day"]'); await wait(); assert.match(await dlg(), /5 rak jadi satu kelompok[\s\S]*Sisa 31 rak/); await batal();
     assert.equal((await lokal()).log.filter((e) => e.a === "simpan").length, 0, "Batal tidak menyimpan");
     await p.click('[data-act="save-day"]'); await wait(); await ya();
-    assert.equal(await p.locator("h1").first().innerText(), "Hasil"); assert.match((await opsi()).join("|"), /Disimpan .* · 5 rak\|Semua rak siklus ini · 5 rak/);
+    assert.equal(await p.locator("h1").first().innerText(), "Adjustment"); assert.match((await opsi()).join("|"), /Disimpan .* · 5 rak\|Semua rak siklus ini · 5 rak/);
     const f1 = await unduh("st"); assert.deepEqual(rakFile(f1), ["A1-05-A"]); assert.equal(f1.rows[0][6], -10); assert.match(f1.name, /^adjust_stock_Wirja_2026-12-01_1000\.xlsx$/); await shot("hasil-1"); await lebar("hasil");
     ok(`${tag}: Simpan SO hari ini membuat kelompok 5 rak, file berisi selisihnya saja`);
 

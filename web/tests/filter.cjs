@@ -16,7 +16,7 @@ const WHO = { admin: "Admin Demo", pic: "Andi" };
     const p = await ctx.newPage(), errs = [], tag = `${sz}-${role}`, phone = w < 768; p.setDefaultTimeout(6000);
     p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|fetching the script/.test(m.text())) errs.push(m.text()); });
     await p.route("**/*", (r) => (r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort()));
-    await p.goto("https://app.test/"); await p.click('[data-act="demo"]'); await p.selectOption("#lg-user", { label: WHO[role] }); await p.click("#lg-go"); await p.waitForTimeout(200);
+    await p.clock.setFixedTime(new Date("2026-12-02T10:00:00+07:00")); await p.goto("https://app.test/"); await p.click('[data-act="demo"]'); await p.selectOption("#lg-user", { label: WHO[role] }); await p.click("#lg-go"); await p.waitForTimeout(200);
     const wait = (ms = 120) => p.waitForTimeout(ms);
     const go = async (tab) => {
       const bar = p.locator(`#nav [data-tab="${tab}"]:visible`);

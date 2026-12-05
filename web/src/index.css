@@ -257,8 +257,12 @@
 
 /* ---- Tema enterprise: sidebar navy, header putih tajam, aksen biru kuat ---- */
 @layer components {
-  #ab{box-shadow:0 1px 0 var(--bd),0 4px 12px -8px rgb(10 18 34/.25)}
+  #ab{background:linear-gradient(180deg,#112552,#0b1a38);border-color:#0b1a38;box-shadow:inset 0 -1px 0 rgb(255 255 255/.07),0 8px 20px -12px rgb(5 12 30/.7)}
   #ab h1{letter-spacing:-.015em}
+  #ab .hdrow{color:#fff} #ab .hdrow h1{color:#fff} #ab .hdrow .text-mut{color:#9fb0d3!important}
+  #ab .hdrow button:not(.btn){color:#d5def3!important} #ab .hdrow button:not(.btn):hover{background:rgb(255 255 255/.12)!important;color:#fff!important}
+  #ab .hdrow .btn.s{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.20);color:#fff;box-shadow:none} #ab .hdrow .btn.s:hover{background:rgb(255 255 255/.16);border-color:rgb(255 255 255/.32)}
+  #ab .av{box-shadow:0 0 0 2px rgb(255 255 255/.22),0 1px 2px rgb(0 0 0/.4)}
   .cd-t{letter-spacing:-.005em}
   .av{background:linear-gradient(180deg,#2f6dff,#1558e6);color:#fff;box-shadow:0 1px 2px rgb(10 18 34/.3),inset 0 1px 0 rgb(255 255 255/.25)}
   .tg.ok{@apply border-[#7fdcab]} .tg.ip{border-color:#8db6ff} .tg.od{border-color:#f7a8a0} .tg.w{border-color:#f5c557}
