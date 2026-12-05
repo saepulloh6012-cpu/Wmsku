@@ -1,5 +1,5 @@
 /* State global (padanan D / R / S di aplikasi asli). Mutasi lalu panggil emit() agar React render ulang. */
-import type { Conf, CorrType, Entry, Hist, Item, LocalData } from "../lib/types.ts";
+import type { Conf, CorrType, DcCheck, Entry, Hist, Item, LocalData } from "../lib/types.ts";
 import { defaultConf, legacyEntry, normalize } from "../domain/config.ts";
 import { rid, ymd } from "../lib/util.ts";
 
@@ -24,7 +24,7 @@ export const D: LocalData = { dev: rid(), installed: Date.now(), racks: {}, rack
 export const R = {
   db: null as any, user: null as any, dl: null as any, connected: false, ready: false, cfgSeen: false, uid: "", owner: false, editor: false,
   log: {} as Record<string, Entry[]>, legacy: [] as Entry[], hist: [] as Hist[], akun: {} as Record<string, { who: string; t: string }>,
-  profiles: {} as Record<string, string>, cfgRemote: false, blocked: false,
+  profiles: {} as Record<string, string>, cfgRemote: false, blocked: false, dc: [] as DcCheck[],
   /* database bersama (store/cloud.ts). on=false: tidak diaktifkan, aplikasi berjalan seperti biasa */
   sync: { on: false, state: "" as "" | "wait" | "ok" | "offline" | "error" | "login", err: "", last: 0 },
 };

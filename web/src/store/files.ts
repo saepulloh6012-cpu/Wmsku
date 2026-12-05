@@ -54,7 +54,7 @@ export async function saveFile(filename: string, data: any) {
   try { await R.dl.save({ filename, data }); notify("ok", "File siap", { detail: filename, key: "file" }); } catch (e: any) { if (e && e.code !== "declined") gagalSimpan(filename); }
 }
 /* Berkas adjustment hanya boleh dibuat dari versi aplikasi terbaru: logikanya bisa berubah (mis. Qty file NOL). Gagal cek (offline) = lanjut. */
-async function freshOrReload(): Promise<boolean> {
+export async function freshOrReload(): Promise<boolean> {
   if (freshRecently()) return true; /* sudah dicek beberapa menit lalu: jangan menunda unduhan dengan menunggu jaringan */
   if (!(await isOutdated())) return true;
   UI.stale = true; emit();

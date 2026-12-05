@@ -2,6 +2,7 @@
 import type { Conf, Entry } from "../lib/types.ts";
 import { clone, today, ymd } from "../lib/util.ts";
 import { defaultConf, fixEntry, legacyEntry, normalize, validEntry } from "../domain/config.ts";
+import { validDc } from "../domain/dc.ts";
 import { alerts, belumSimpan, me } from "../domain/derive.ts";
 import { D, R, S, emit, save } from "./state.ts";
 import { ask, notify } from "./ui.ts";
@@ -42,6 +43,8 @@ export async function flush(): Promise<void> {
       }
       R.blocked = false; save();
     }
+    /* DC: satu dokumen per DC (ditimpa bila diubah: `m` terbaru menang di penerima) */
+    for (const x of (D.dc || []).filter((c) => !c.s)) { const o = Object.assign({}, x); delete o.s; await R.db.doc(`so_dc/${x.id}`).set(o); x.s = 1; save(); }
     fTry = 0;
   } catch (e: any) { if (e && e.code === "invalid_argument") { tolak(); R.blocked = true; } else failed = true; }
   flushing = false; emit();
@@ -143,6 +146,7 @@ function listen(db: any) {
     emit(); notifyCheck();
   }, fail);
   db.collection("so_log").orderBy("d", "desc").limit(1000).onSnapshot((s: any) => { const o: Record<string, Entry[]> = {}; s.docs.forEach((d: any) => (o[d.id] = (d.data().entries || []).filter(validEntry).map(fixEntry))); R.log = o; emit(); if (R.ready) notifyCheck(); }, fail);
+  db.collection("so_dc").onSnapshot((s: any) => { R.dc = s.docs.map((d: any) => d.data()).filter(validDc); emit(); }, () => {});
   db.collection("so_done").onSnapshot((s: any) => { R.legacy = s.docs.map((d: any) => fixEntry(legacyEntry(d.id, d.data()))).filter(validEntry); emit(); }, () => {});
   db.collection("so_racks").onSnapshot(onRacks, () => {});
   db.collection("so_hist").orderBy("t", "desc").limit(500).onSnapshot((s: any) => { R.hist = s.docs.map((d: any) => d.data()); emit(); }, () => {});

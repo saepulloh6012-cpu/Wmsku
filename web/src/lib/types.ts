@@ -32,10 +32,15 @@ export interface Entry {
   /* a = "adj" (Admin menandai hasil per tanggal sudah di-upload ke WMS): ids = id hasil rak; dt = tanggal SO (YYYY-MM-DD); un = 1 membatalkan tanda */
   dt?: string; un?: 1;
 }
+/* DC (Daily Check): satu item dihitung di semua lokasinya, dibandingkan dengan stok WMS (QAD) hasil import. Data sendiri, terpisah dari SO rak (tidak masuk KPI).
+   lines: per lokasi, sys = stok WMS di lokasi itu saat DC (acuan adjustment), act = hasil hitung. w = versi data WMS saat DC. m = waktu ubah terakhir (menang yang terbaru).
+   up = waktu ditandai sudah di-upload ke WMS; del = dibatalkan; s = sudah terkirim ke data bersama. */
+export interface DcLine { rack: string; sys: number; act: number }
+export interface DcCheck { id: string; t: string; pic: string; name: string; sku: string; item: string; lines: DcLine[]; w: number; m: number; up?: number; del?: 1; s?: number }
 export interface Hist { t: string; by: string; sec: string; text: string }
 export interface LocalData {
   dev: string; installed: number; racks: Record<string, Rack>; rackUpd: Record<string, number>;
-  names: Record<string, string>; log: Entry[]; conf: Conf; hist: Hist[]; who: string;
+  names: Record<string, string>; log: Entry[]; conf: Conf; hist: Hist[]; who: string; dc?: DcCheck[];
 }
 export interface Period { start: number; end: number; due: number; begins: number }
 export type DoneMap = Record<string, { e: Entry; first: number }>;

@@ -17,9 +17,9 @@ import { RackSheet } from "../features/RackSheet.tsx";
 import { AreaSheet, DueSheet, PicSheet, RackCfgSheet } from "../features/settings/Sheets.tsx";
 
 export const TABS: Record<Role, [IconName, string][]> = {
-  pic: [["home","Beranda"],["rak","Rak"],["adj","Hasil"],["data","Data"]],
-  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["hist","Riwayat"]],
-  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["rak","Rak"],["data","Data"],["set","Pengaturan"]],
+  pic: [["home","Beranda"],["rak","Rak"],["dc","DC"],["adj","Hasil"],["data","Data"]],
+  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["dc","DC"],["hist","Riwayat"]],
+  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Hasil"],["rak","Rak"],["dc","DC"],["data","Data"],["set","Pengaturan"]],
 };
 export function Header() {
   const who = identity(), p = who.p, pend = D.log.filter((e) => !e.s).length;
@@ -79,7 +79,7 @@ export function Header() {
     </header>
   );
 }
-const MAXBAR = 4; /* bilah bawah di HP maksimal 4 tab utama (sisa ruang untuk tab baru); semua menu ada di drawer lewat tombol ☰ di bilah atas */
+const MAXBAR = 4; /* bilah bawah di HP maksimal 4 tab utama (peran dengan 5 menu, mis. PIC, menampilkan semuanya); semua menu ada di drawer lewat tombol ☰ di bilah atas */
 function RailBtn({ label, icon, onClick, expanded }: { label: string; icon: IconName; onClick: () => void; expanded: boolean }) {
   return (
     <button type="button" aria-label={label} aria-expanded={expanded} aria-controls="nav-items" data-act="nav-toggle" onClick={onClick} className="grid size-11 flex-none cursor-pointer place-items-center rounded-lg text-mut transition-colors hover:bg-bg hover:text-tx compact:size-9">
@@ -113,7 +113,7 @@ export function Nav({ role, badge }: { role: Role; badge: number }) {
         </div>
         <div id="nav-items" className={`flex w-full flex-1 flex-row items-stretch md:flex-col md:gap-0.5 md:overflow-y-auto ${open ? "md:p-2" : "md:px-1 md:py-2"}`}>
           {tabs.map(([k, l], i) => {
-            const on = S.tab === k, b = badgeOf(k), hide = i >= MAXBAR;
+            const on = S.tab === k, b = badgeOf(k), hide = i >= (tabs.length <= 5 ? 5 : MAXBAR);
             return (
               <div key={k} className="contents">
                 {startsGroup(role, k) && <hr aria-hidden="true" className="mx-2 my-1.5 hidden border-bd md:block" />}
