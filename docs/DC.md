@@ -29,3 +29,7 @@ Terpisah dari SO rak: **tidak masuk KPI, Monitor, Hasil, maupun Reset SO**. Disi
 - Tab **Rekap bulanan**: navigasi bulan (bulan lalu dst.), jumlah item Sesuai / Lokasi beda / Selisih, total Lebih / Kurang / Bersih, tabel per PIC (Admin/Supervisor), rincian item (selisih terbesar di atas), dan **Unduh rekap Excel** (`rekap_DC_YYYY-MM.xlsx`). PIC hanya melihat rekap miliknya.
 - Rekap memakai hasil terbaru tiap item pada bulan itu. Logika: `web/src/domain/dc.ts` (`recap`, `liveIn`, `stateOf`); tes: `web/tests/dc.mjs` bagian 9, `web/tests/dc.cjs`.
 - Di lapangan: tombol Simpan menempel di bawah dengan ringkasan Fisik/QAD/Selisih; Enter pindah ke lokasi berikutnya.
+
+## Akses menu DC
+
+Menu DC hanya tampil untuk **Admin** (selalu) dan pengguna yang diberi akses. Admin mengaturnya di Pengaturan > Pengguna > ubah pengguna > "Boleh memakai menu DC (Daily Check)". Default: tidak ada akses (Person.dc). Perubahan tercatat di riwayat pengaturan. Mode demo memberi akses ke semua peran.

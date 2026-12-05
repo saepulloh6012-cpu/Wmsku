@@ -2,7 +2,8 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { VirtualList } from "./VirtualList.tsx";
 import type { Role } from "../lib/types.ts";
 import { ROLE } from "../domain/config.ts";
-import { identity } from "../domain/derive.ts";
+import { identity, me } from "../domain/derive.ts";
+import { dcOn } from "../domain/dc.ts";
 import { D, DEMO, R, S, isWide, repaint, setNav } from "../store/state.ts";
 import { ini } from "../lib/util.ts";
 import { exitDemo, resetDemo } from "../store/demo.ts";
@@ -21,6 +22,8 @@ export const TABS: Record<Role, [IconName, string][]> = {
   supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["dc","DC"],["hist","Riwayat"]],
   admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["rak","Rak"],["dc","DC"],["data","Data"],["set","Pengaturan"]],
 };
+/* menu DC hanya tampil untuk pengguna yang diberi akses (Admin selalu) */
+export const tabsOf = (role: Role) => TABS[role].filter((t) => t[0] !== "dc" || dcOn(me()));
 export function Header() {
   const who = identity(), p = who.p, pend = D.log.filter((e) => !e.s).length;
   const local = !R.db && (R.connected || !(window as any).claude);
@@ -30,7 +33,7 @@ export function Header() {
   /* layar login punya hero sendiri; bilah atas hanya muncul setelah masuk atau saat menunggu/ditolak */
   const login = !p && !who.wait && !who.block;
   if (login && !DEMO) return null;
-  const title = p ? TABS[p.role].find((t) => t[0] === S.tab)?.[1] || "" : "SO Rak WMS";
+  const title = p ? tabsOf(p.role).find((t) => t[0] === S.tab)?.[1] || "" : "SO Rak WMS";
   return (
     <header id="ab" className="sticky top-[env(safe-area-inset-top,0px)] z-5 border-b border-bd bg-cd">
       {UI.stale && (
@@ -93,7 +96,7 @@ const startsGroup = (role: Role, k: string) => role === "admin" && k === "data";
 const Count = ({ n, cls }: { n: number; cls: string }) => <em className={`min-w-4.5 rounded-full bg-er px-1 text-center text-[11px] leading-4.5 font-semibold not-italic tabular-nums text-onp ${cls}`}>{n}</em>;
 /* HP: bilah tab di bawah (maks. 4 tab utama) + drawer menu penuh dari bilah atas (☰). Tablet/desktop: sidebar kiri (rail ikon+label, bisa dilebarkan). Satu elemen <nav>, tampilan dibedakan CSS. */
 export function Nav({ role, badge }: { role: Role; badge: number }) {
-  const open = S.nav, tabs = TABS[role];
+  const open = S.nav, tabs = tabsOf(role);
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key === "Escape" && !UI.dlg && !S.sheet && S.nav && !isWide()) setNav(false); };
     document.addEventListener("keydown", f); return () => document.removeEventListener("keydown", f);
@@ -148,7 +151,7 @@ function Drawer({ role, badgeOf }: { role: Role; badgeOf: (k: string) => number 
           <button type="button" data-act="menu-close" aria-label="Tutup menu" onClick={() => setNav(false)} className="grid size-11 cursor-pointer place-items-center rounded-lg text-mut hover:bg-bg hover:text-tx"><Icon name="x" className="size-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-2">
-          {TABS[role].map(([k, l]) => {
+          {tabsOf(role).map(([k, l]) => {
             const on = S.tab === k, b = badgeOf(k);
             return (
               <div key={k}>

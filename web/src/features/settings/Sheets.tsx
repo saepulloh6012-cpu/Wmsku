@@ -12,7 +12,7 @@ const pics = (): [string, string][] => [["", "Tanpa PIC"], ...activePics().map((
 
 export function PicSheet({ id, preset }: { id: string; preset?: string }) {
   const p = person(id) || { id: "", name: "", role: (preset || "pic") as Role, active: true, pin: "" };
-  const [f, setF] = useState(() => ({ name: p.name, role: p.role as Role, pin: "", clear: false, areas: conf().areas.filter((a) => a.active && id && a.pic === id).map((a) => a.code) }));
+  const [f, setF] = useState(() => ({ name: p.name, role: p.role as Role, pin: "", clear: false, dc: !!(p as { dc?: boolean }).dc, areas: conf().areas.filter((a) => a.active && id && a.pic === id).map((a) => a.code) }));
   return (
     <>
       <SheetHead title={id ? "Ubah pengguna" : "Tambah pengguna"} />
@@ -20,6 +20,7 @@ export function PicSheet({ id, preset }: { id: string; preset?: string }) {
       <label htmlFor="fn">Nama</label><input type="text" id="fn" maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <label htmlFor="fr">Role</label><select id="fr" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}><Options list={Object.entries(ROLE)} /></select>
       {f.role === "pic" && <div id="fa"><label>Area kerja (khusus role PIC)</label><div className="cks">{conf().areas.filter((a) => a.active).map((a) => <Check key={a.code} checked={f.areas.includes(a.code)} onChange={(v) => setF({ ...f, areas: toggle(f.areas, a.code, v) })}>{a.code}{a.pic && a.pic !== id && <><br /><span className="mut">{pname(a.pic)}</span></>}</Check>)}</div><div className="mut">Mencentang area milik PIC lain akan memindahkannya ke pengguna ini.</div></div>}
+      {f.role !== "admin" && <Check checked={!!f.dc} onChange={(v) => setF({ ...f, dc: v })}>Boleh memakai menu DC (Daily Check)</Check>}
       <label htmlFor="fp">PIN (4–8 angka, opsional)</label><input type="password" id="fp" inputMode="numeric" maxLength={8} autoComplete="new-password" placeholder={p.pin ? "Kosongkan jika tidak diubah" : "Tanpa PIN"} value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value })} />
       {p.pin && <Check checked={f.clear} onChange={(v) => setF({ ...f, clear: v })}>Hapus PIN</Check>}
       </div>

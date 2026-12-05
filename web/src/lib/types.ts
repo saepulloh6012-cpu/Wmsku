@@ -3,7 +3,7 @@ export type Freq = "harian" | "mingguan" | "bulanan" | "sekali";
 export type CorrType = "stock" | "item";
 export type Status = "ns" | "ip" | "ok" | "od" | "none" | "soon";
 
-export interface Person { id: string; name: string; role: Role; active: boolean; pin: string; uid: string }
+export interface Person { id: string; name: string; role: Role; active: boolean; pin: string; uid: string; dc?: boolean }
 export interface Move { t: number; from: string; to: string }
 export interface Area { code: string; master: number; pic: string; active: boolean; moves: Move[] }
 export interface RackCfg { area: string; off: boolean; add: boolean }

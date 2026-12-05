@@ -16,7 +16,7 @@ const AREAS: [string, number, string][] = [["A1", 6, "demo-andi"], ["A2", 6, "de
 const rng = (seed: number) => { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; };
 
 function demoConf(): Conf {
-  const c = defaultConf(), p = (id: string, name: string, role: Person["role"]): Person => ({ id, name, role, active: true, pin: "", uid: "" });
+  const c = defaultConf(), p = (id: string, name: string, role: Person["role"]): Person => ({ id, name, role, active: true, pin: "", uid: "", ...(role !== "admin" ? { dc: true } : {}) });
   c.people = [p("demo-admin", "Admin Demo", "admin"), p("demo-spv", "Supervisor Demo", "supervisor"), p("demo-andi", "Andi", "pic"), p("demo-budi", "Budi", "pic"), p("demo-citra", "Citra", "pic")];
   c.areas = AREAS.map(([code, master, pic]) => ({ code, master, pic, active: true, moves: [] }));
   return c;
