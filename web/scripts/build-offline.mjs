@@ -26,6 +26,7 @@ const js = await esbuild.build({
 const fontB64 = readFileSync(join(root, "src/assets/inter-latin.woff2")).toString("base64");
 const minCss = (await esbuild.transform(css.replace(/url\(["']?\.\/assets\/inter-latin\.woff2["']?\)/g, () => `url(data:font/woff2;base64,${fontB64})`), { loader: "css", minify: true })).code;
 const html = readFileSync(join(root, "index.html"), "utf8")
+  .replace(/\s*<link rel="preload"[^>]*inter-latin\.woff2[^>]*>/, "")
   .replace("</head>", () => `  <style>${minCss.replace(/<\/style/gi, "<\\/style")}</style>\n  </head>`)
   .replace(/<script type="module" src="\/src\/main\.tsx"><\/script>/, () => `<script>${js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")}</script>`);
 mkdirSync(join(root, "dist-offline"), { recursive: true });
