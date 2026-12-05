@@ -19,9 +19,9 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   const ls = () => p.evaluate(() => JSON.parse(localStorage.getItem("so_rak_v3")));
   const dash = async () => { await p.click('#nav [data-tab="dash"]:visible'); await p.waitForSelector("#kpi-sum"); };
   const row = (c) => p.locator(`#kpi-sum [data-row="${c}"]`).innerText();
-  /* 1. bawaan 98/95: A1 item 50% merah, A2 100% hijau; nama PIC tampil */
+  /* 1. bawaan 98%: nama PIC tampil, tanpa status warna */
   await dash(); let a1 = await row("A1"), a2 = await row("A2");
-  assert.match(a1, /Andi/); assert.match(a2, /Budi/); assert.match(a1, /Perlu tindakan/); assert.match(a2, /Sesuai target/); assert.match(await p.locator("#kpi-sum").innerText(), /Target 98%/); ok("ringkasan per area: nama PIC, status Perlu tindakan / Sesuai target (bawaan 98%)");
+  assert.match(a1, /Andi/); assert.match(a2, /Budi/); assert.doesNotMatch(a1 + a2, /Perlu tindakan|Sesuai target|Waspada/); assert.equal(await p.locator("#kpi-sum [data-status]").count(), 0); assert.match(await p.locator("#kpi-sum").innerText(), /Target 98%/); ok("ringkasan per area: nama PIC, tanpa status hijau/kuning/merah (bawaan 98%)");
   /* 2. Admin mengubah target */
   await p.click('#nav [data-tab="set"]:visible'); await p.locator('[aria-label="Menu pengaturan"], main').getByRole("button", { name: "Target", exact: true }).first().click();
   assert.equal(await p.inputValue("#kt-target"), "98"); assert.equal(await p.inputValue("#kt-warn"), "95");
@@ -29,7 +29,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   await p.fill("#kt-target", "50"); await p.fill("#kt-warn", "30"); await p.click('[data-act="saveKpi"]'); await p.waitForTimeout(500);
   const d = await ls(); assert.deepEqual(d.conf.kpi, { target: 50, warn: 30 }); assert.ok(d.hist.some((h) => h.sec === "Target" && /50%/.test(h.text)), "tercatat di riwayat pengaturan"); ok("Admin mengatur target persen; tersimpan + tercatat riwayat; validasi");
   /* 3. status mengikuti target baru, juga setelah muat ulang */
-  await dash(); a1 = await row("A1"); assert.match(a1, /Sesuai target/); assert.match(await p.locator("#kpi-sum").innerText(), /Target 50%/);
-  await p.reload(); await p.waitForSelector("#nav"); await dash(); assert.match(await row("A1"), /Sesuai target/); ok("status mengikuti target baru (A1 50% ≥ 50%) dan bertahan setelah muat ulang");
+  await dash(); a1 = await row("A1"); assert.doesNotMatch(a1, /Sesuai target|Waspada|Perlu tindakan/); assert.match(await p.locator("#kpi-sum").innerText(), /Target 50%/);
+  await p.reload(); await p.waitForSelector("#nav"); await dash(); assert.match(await p.locator("#kpi-sum").innerText(), /Target 50%/); ok("target baru tampil dan bertahan setelah muat ulang; tetap tanpa status warna");
   assert.deepEqual(errs, []); await browser.close(); console.log("Tes target per area LULUS");
 })().catch((e) => { console.error(e); process.exit(1); });

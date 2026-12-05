@@ -3,43 +3,36 @@ import { useState } from "react";
 import type { DoneMap, Entry, Row } from "../lib/types.ts";
 import { addDays, dayStart, fdt, today, ymd, dateVal } from "../lib/util.ts";
 import { asOf, conf, kpiT, owner, pname, primary } from "../domain/derive.ts";
-import { itemOk, sumKpi, verdict, type Kpi, type Tone } from "../domain/kpi.ts";
+import { itemOk, sumKpi, verdict, type Kpi } from "../domain/kpi.ts";
 import { areaRows, buildReport, fmtPct as fmt, periodRange } from "../domain/report.ts";
 import { copyReport } from "../store/report.ts";
 import { DEMO, R } from "../store/state.ts";
 import { ParetoBlock, TrendBlock } from "./MonthlyTrend.tsx";
 import { Btn, Card, FilterBar, FilterSelect, Note, Seg } from "../components/ui.tsx";
 
-const TEXT: Record<Tone, string> = { ok: "text-tx", wa: "text-tx", er: "text-tx", none: "text-tx" };
-const DOT: Record<Tone, string> = { ok: "sd ok", wa: "sd wa", er: "sd er", none: "" };
-const LABEL: Record<Tone, string> = { ok: "Sesuai target", wa: "Waspada", er: "Perlu tindakan", none: "" };
 const longDay = (t: number) => new Date(t).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
 
-const Pc = ({ ok, k }: { ok: number; k: Kpi }) => { const v = verdict(ok, k.done, k.total, kpiT()); return <b className={`tabular-nums ${TEXT[v.tone]}`}>{fmt(v.p)}</b>; };
+const Pc = ({ ok, k }: { ok: number; k: Kpi }) => { const v = verdict(ok, k.done, k.total, kpiT()); return <b className="tabular-nums">{fmt(v.p)}</b>; };
 
 /* satu indikator: persentase, bar tiga warna (sesuai / tidak sesuai / belum dicek), lalu jumlah rak masing-masing.
    inRow: dipakai sebagai kolom tabel, jadi label disembunyikan bila sudah ada judul kolom. */
 function Metric({ id, label, ok, k, inRow }: { id: string; label: string; ok: number; k: Kpi; inRow?: boolean }) {
   const v = verdict(ok, k.done, k.total, kpiT()), bad = k.done - ok, w = (n: number) => `${k.total ? (n / k.total) * 100 : 0}%`;
-  const note = !k.total ? "Belum ada data rak" : !k.done ? "Belum ada rak dicek" : [LABEL[v.tone], v.wait ? `Sementara, ${v.wait} rak belum dicek` : ""].filter(Boolean).join(" · ");
+  const note = !k.total ? "Belum ada data rak" : !k.done ? "Belum ada rak dicek" : v.wait ? `Sementara, ${v.wait} rak belum dicek` : "";
   return (
     <div className={inRow ? "sub py-1" : ""} data-kpi={id}>
-      <div className="flex items-baseline justify-between gap-2"><span className={`text-[13px] font-medium text-tx2 ${inRow ? "mo" : ""}`}>{label}</span><b className={`${inRow ? "text-base" : "text-2xl"} leading-tight tabular-nums ${TEXT[v.tone]}`} data-pct>{fmt(v.p)}</b></div>
-      <div className="bar my-1! flex" aria-hidden="true"><i className="rounded-none!" style={{ width: w(ok) }} /><i className="rounded-none!" style={{ width: w(bad), background: "var(--er)" }} /></div>
+      <div className="flex items-baseline justify-between gap-2"><span className={`text-[13px] font-medium text-tx2 ${inRow ? "mo" : ""}`}>{label}</span><b className={`${inRow ? "text-base" : "text-2xl"} leading-tight tabular-nums`} data-pct>{fmt(v.p)}</b></div>
+      <div className="bar my-1! flex" aria-hidden="true"><i className="rounded-none!" style={{ width: w(ok) }} /><i className="rounded-none!" style={{ width: w(bad), background: "var(--idle-d)" }} /></div>
       <div className="flex flex-wrap gap-x-3 text-xs">
-        <span className="sd ok">Sesuai <b data-n="ok">{ok}</b></span>
-        <span className="sd er">Tidak sesuai <b data-n="bad">{bad}</b></span>
+        <span>Sesuai <b data-n="ok">{ok}</b></span>
+        <span>Tidak sesuai <b data-n="bad">{bad}</b></span>
         <span className="text-mut">Belum dicek <b data-n="wait">{v.wait}</b></span>
       </div>
-      <div className={`text-xs font-medium ${v.tone === "none" ? "text-mut" : `text-tx2 ${DOT[v.tone]}`}`}>{note}</div>
+      {note && <div className="text-xs text-mut">{note}</div>}
     </div>
   );
 }
 
-/* status satu area terhadap target: yang terburuk dari Item dan Bin */
-const RANK: Record<Tone, number> = { er: 3, wa: 2, ok: 1, none: 0 };
-const areaTone = (k: Kpi): Tone => { const a = verdict(k.itemOk, k.done, k.total, kpiT()).tone, b = verdict(k.binOk, k.done, k.total, kpiT()).tone; return RANK[a] >= RANK[b] ? a : b; };
-const Status = ({ k }: { k: Kpi }) => { const t = areaTone(k); return <span className={`text-xs font-medium ${t === "none" ? "text-mut" : `text-tx2 ${DOT[t]}`}`} data-status={t}>{t === "none" ? (k.total ? "Belum dicek" : "–") : LABEL[t]}</span>; };
 const why = (r: Row) => (r.x ? "Barang di luar sistem" : !itemOk(r) ? (+r.act > 0 ? "Ada fisik, sistem 0" : "Tidak ada di rak") : "Qty beda");
 function RackIssue({ c, e }: { c: string; e: Entry; key?: string }) {
   return (
@@ -121,11 +114,11 @@ export function AreaReport() {
 
       </div>
       <div className="gc7">
-      <Card flush id="kpi-sum" title="Ringkasan per area" desc={<><b>Item</b> = kesesuaian item. <b>Bin</b> = item dan qty sama persis. Target <b>{kpiT().target}%</b>, di bawah {kpiT().warn}% perlu tindakan. Target diatur Admin di Pengaturan &gt; Target.</>}>
+      <Card flush id="kpi-sum" title="Ringkasan per area" desc={<><b>Item</b> = kesesuaian item. <b>Bin</b> = item dan qty sama persis. Target <b>{kpiT().target}%</b>, diatur Admin di Pengaturan &gt; Target.</>}>
         <table className="kt">
-          <thead><tr><th>Area / PIC</th><th>Rak dicek</th><th>Item</th><th>Bin</th><th>Status</th></tr></thead>
-          <tbody>{rows.map((a) => <tr key={a.code} data-row={a.code}><td><b>{a.code}</b><div className="mut text-xs! break-words">{owner(a.code)?.name || "Tanpa PIC"}</div></td><td>{a.k.done}/{a.k.total}</td><td><Pc ok={a.k.itemOk} k={a.k} /></td><td><Pc ok={a.k.binOk} k={a.k} /></td><td><Status k={a.k} /></td></tr>)}</tbody>
-          <tfoot><tr data-row="all"><td><b>Semua</b></td><td>{all.done}/{all.total}</td><td><Pc ok={all.itemOk} k={all} /></td><td><Pc ok={all.binOk} k={all} /></td><td><Status k={all} /></td></tr></tfoot>
+          <thead><tr><th>Area / PIC</th><th>Rak dicek</th><th>Item</th><th>Bin</th></tr></thead>
+          <tbody>{rows.map((a) => <tr key={a.code} data-row={a.code}><td><b>{a.code}</b><div className="mut text-xs! break-words">{owner(a.code)?.name || "Tanpa PIC"}</div></td><td>{a.k.done}/{a.k.total}</td><td><Pc ok={a.k.itemOk} k={a.k} /></td><td><Pc ok={a.k.binOk} k={a.k} /></td></tr>)}</tbody>
+          <tfoot><tr data-row="all"><td><b>Semua</b></td><td>{all.done}/{all.total}</td><td><Pc ok={all.itemOk} k={all} /></td><td><Pc ok={all.binOk} k={all} /></td></tr></tfoot>
         </table>
       </Card>
 
