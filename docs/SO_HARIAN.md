@@ -48,3 +48,4 @@ Admin yang SO rak (mode bantu) punya tombol **Simpan SO hari ini** di tab Rak. H
 - Saat masuk dengan hasil hari sebelumnya yang belum disimpan, muncul notifikasi kuning.
 - Tombol Simpan di kartu SO menjadi tombol utama (biru) saat semua rak selesai dan masih ada yang belum disimpan.
 - Berlaku untuk PIC (semua rak di areanya) dan Admin (rak yang ia kerjakan). Tes: `tests/pokayoke.cjs`.
+- Admin/Supervisor: kartu **Belum disimpan** di Monitor (Ringkasan) menampilkan PIC yang punya rak selesai tetapi belum Simpan SO, jumlah rak, sejak kapan, dan label "Perlu diingatkan" bila dari hari sebelumnya atau >= 3 jam.

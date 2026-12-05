@@ -55,6 +55,10 @@ const SEED = {
     /* 6. keluar tanpa simpan (disengaja) */
     await p.locator('button:has-text("Ganti")').filter({ visible: true }).first().click().catch(async () => { await p.click('[data-act="menu"]'); await p.click('[data-act="switch-user"]'); }); await wait(200);
     await p.click('#dlgc [data-dlg="no"]'); await wait(150); await ya(); await wait(300); assert.equal(await p.locator("#lg-user").count(), 1, `${tag}: kembali ke layar masuk`); ok(`${tag}: keluar tanpa simpan harus disengaja`);
+    /* 7. Admin melihat siapa yang belum menyimpan di Monitor */
+    await login("Admin"); await tab("mon"); await p.waitForSelector("#unsaved-card"); const u = await tx("#unsaved-card");
+    assert.match(u, /Budi/); assert.match(u, /1 rak/); assert.match(u, /Perlu diingatkan/); assert.doesNotMatch(u, /Andi/, `${tag}: Andi sudah menyimpan`); ok(`${tag}: Monitor menampilkan PIC yang belum Simpan SO`);
+    await p.click('#unsaved-card [data-act="to-adj"]'); await wait(300); assert.match(await tx("#ab h1"), /Hasil/); ok(`${tag}: tautan ke halaman Hasil`);
     assert.deepEqual(errs, [], `${tag}: tanpa galat JS`); await ctx.close();
   }
   await browser.close(); console.log(`Tes poka-yoke Simpan SO LULUS (${n} pemeriksaan)`);

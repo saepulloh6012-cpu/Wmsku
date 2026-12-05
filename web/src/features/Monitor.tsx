@@ -2,7 +2,7 @@ import { useDeferredValue, useState } from "react";
 import type { Alert, Entry } from "../lib/types.ts";
 import { fdt, nat } from "../lib/util.ts";
 import { ST } from "../domain/config.ts";
-import { activePics, allRacks, areasOf, conf, dq, entries, hasDif, owner, pname, primary, remain, summary } from "../domain/derive.ts";
+import { activePics, allRacks, areasOf, conf, dq, entries, grupPic, hasDif, owner, pname, primary, remain, summary } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
 import { VirtualList } from "../components/VirtualList.tsx";
 import { Alerts, Bar, Card, Chip, ChipRow, Empty, FilterBar, FilterSelect, Note, Pill, SearchBox, Seg, Stats, Table } from "../components/ui.tsx";
@@ -57,6 +57,26 @@ function Tasks({ scheduleId }: { scheduleId: string }) {
   );
 }
 
+/* Pengawasan poka-yoke: PIC/Admin yang punya rak selesai tetapi belum menekan Simpan SO, dengan umur hasil tertua */
+function Unsaved() {
+  const day = new Date().toDateString(), rows = grupPic().filter((g) => g.fresh.length).map((g) => {
+    const t = Math.min(...g.fresh.map(([, e]) => Date.parse(e.t) || Date.now())), lama = g.fresh.some(([, e]) => new Date(e.t).toDateString() !== day);
+    return { g, t, wa: lama || Date.now() - t >= 3 * 36e5 };
+  }).sort((a, b) => +b.wa - +a.wa || a.t - b.t);
+  if (!rows.length) return null;
+  const buka = () => { S.tab = "adj"; S.hv = "all"; S.msg = ""; repaint(); };
+  return (
+    <Card flush title="Belum disimpan" desc="Rak selesai yang belum masuk file adjustment karena Simpan SO belum ditekan" id="unsaved-card">
+      {rows.map(({ g, t, wa }) => (
+        <div key={g.id || "x"} data-unsaved={g.id} className="flex items-center gap-3 border-b border-bd px-3.5 py-2.5 last:border-b-0 compact:px-4">
+          <div className="min-w-0 flex-1"><b className="clip">{g.name}</b><span className="mut clip">{g.fresh.length} rak · sejak {fdt(t)}</span></div>
+          <span className={`tg ${wa ? "w" : "ip"}`}>{wa ? "Perlu diingatkan" : "Baru"}</span>
+        </div>
+      ))}
+      <div className="px-3.5 py-2.5 compact:px-4"><button type="button" className="btn s sm" data-act="to-adj" onClick={buka}>Buka halaman Hasil</button></div>
+    </Card>
+  );
+}
 export function Monitor({ al }: { al: Alert[] }) {
   const [view, setView] = useState("sum");
   const act = conf().sched.filter((s) => s.active); if (!act.length) return <div className="cd"><Empty title="Belum ada deadline aktif." /></div>;
@@ -81,6 +101,7 @@ export function Monitor({ al }: { al: Alert[] }) {
             <div className="flex flex-wrap gap-1.5">{(["ns", "ip", "ok", "od"] as const).map((k) => <span key={k} className={`tg ${count(k) ? ST[k][1] : "text-mut!"}`}>{ST[k][0]}: {count(k)}</span>)}</div>
           </div>
         </section>
+        <Unsaved />
         <div className="grid items-start gap-x-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
           <div className="min-w-0 lg:col-start-2 lg:row-start-1"><Alerts list={al} /></div>
           <Card flush title="Per PIC" desc="Diurutkan dari yang paling perlu perhatian" cls="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
