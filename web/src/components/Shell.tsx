@@ -32,7 +32,7 @@ export function Header() {
   if (login && !DEMO) return null;
   const title = p ? TABS[p.role].find((t) => t[0] === S.tab)?.[1] || "" : "SO Rak WMS";
   return (
-    <header id="ab" className="sticky top-[env(safe-area-inset-top,0px)] z-5 border-b border-bd bg-cd">
+    <header id="ab" className="sticky top-[env(safe-area-inset-top,0px)] z-5 border-b border-bd bg-cd/90 backdrop-blur-md">
       {UI.stale && (
         <div id="stalebar" role="status" className="border-b border-bd bg-pbg text-[13px] font-semibold text-pri">
           <div className="mx-auto flex w-full cw items-center justify-between gap-2 px-3.5 py-1 md:px-6">
@@ -255,7 +255,7 @@ const NICON: Record<Exclude<NKind, "load">, IconName> = { ok: "check", er: "aler
 export function Toasts() {
   const busy = !!(S.sheet || UI.dlg);
   return (
-    <div id="toasts" role="region" aria-label="Notifikasi" aria-live="polite" className="pointer-events-none fixed top-[calc(10px+env(safe-area-inset-top,0px))] sm:top-[calc(108px+env(safe-area-inset-top,0px))] left-1/2 z-99 flex w-[min(25rem,calc(100%-20px))] -translate-x-1/2 flex-col gap-2">
+    <div id="toasts" role="region" aria-label="Notifikasi" aria-live="polite" className="pointer-events-none fixed top-[calc(10px+env(safe-area-inset-top,0px))] sm:top-[calc(108px+env(safe-area-inset-top,0px))] left-1/2 z-99 flex w-[min(25rem,calc(100%-20px))] -translate-x-1/2 flex-col gap-2 lg:right-6 lg:left-auto lg:translate-x-0">
       {UI.notes.map((n) => (
         <div key={n.id} className={`note ${n.kind}`} data-kind={n.kind} role={n.kind === "er" ? "alert" : undefined}>
           <div className="note-h"><span className="note-i" aria-hidden="true">{n.kind === "load" ? <i className="spin" /> : <Icon name={NICON[n.kind]} className="size-3 stroke-[2.5]!" />}</span><span>SO Rak</span><span aria-hidden="true">·</span><span>sekarang</span>{(n.kind === "er" || n.kind === "wa") && <button type="button" className="note-x" aria-label="Tutup notifikasi" onClick={() => dismiss(n.id)}><Icon name="x" /></button>}</div>

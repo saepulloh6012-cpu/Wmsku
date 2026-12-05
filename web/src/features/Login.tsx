@@ -26,8 +26,19 @@ export function Login() {
   };
   const sub = sel ? `${ROLE[sel.role]}${sel.role === "pic" ? ` · Area ${areasOf(sel.id).join(", ") || "belum ditugaskan"}` : ""}` : "";
   return (
-    <div className="mx-auto w-full max-w-[380px] pt-6 sm:max-w-[460px] sm:pt-[14vh]">
-      <div className="mb-5 flex items-center gap-3">
+    <div className="mx-auto grid w-full lg:min-h-[calc(100dvh-8rem)] lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_460px] lg:items-center lg:gap-14">
+    <aside className="brand-panel relative hidden min-h-[560px] flex-col justify-between overflow-hidden rounded-2xl p-10 text-white lg:flex" aria-hidden="true">
+      <div className="relative flex items-center gap-2.5"><Logo className="size-8" /><span className="text-[15px] font-semibold tracking-tight">SO Rak WMS</span></div>
+      <div className="relative">
+        <p className="m-0 max-w-[22ch] text-[34px] leading-[1.12] font-semibold" style={{ letterSpacing: "-.03em" }}>Stock opname rak yang rapi, dari hitung sampai adjustment.</p>
+        <ul className="mt-8 mb-0 grid list-none gap-3.5 p-0 text-[14px] text-[#b4bfd3]">
+          {["Hitung per rak, tetap jalan saat sinyal gudang putus", "Adjustment 2 tahap siap diunggah ke WMS", "KPI per PIC dan area, terpantau langsung"].map((t) => <li key={t} className="m-0 flex items-start gap-2.5"><Icon name="check" className="mt-0.5 size-4 flex-none text-[#7fa4ff]" /><span>{t}</span></li>)}
+        </ul>
+      </div>
+      <div className="relative text-xs text-[#8593ab]">Gudang · Stock Opname · Adjustment</div>
+    </aside>
+    <div className="mx-auto w-full max-w-[380px] pt-6 sm:max-w-[460px] sm:pt-[14vh] lg:pt-0">
+      <div className="mb-5 flex items-center gap-3 lg:hidden">
         <Logo className="size-11" />
         <div><h1 className="text-xl!">SO Rak WMS</h1><div className="mut">Stock opname per rak</div></div>
       </div>
@@ -65,6 +76,7 @@ export function Login() {
       </div>
       <div className="mut text-center">{DEMO ? "Data demo tersimpan di perangkat ini, terpisah dari data asli." : R.db && R.sync.state !== "login" ? "Tersambung ke penyimpanan bersama." : R.sync.on ? "Belum tersambung · data tersimpan di perangkat ini." : "Mode lokal · data tersimpan di perangkat ini."}</div>
       {!DEMO && R.sync.on && R.sync.state !== "login" && <div className="mut text-center"><span className="break-all">{cloudEmail()}</span><button type="button" data-act="cloud-out" className="ml-1 min-h-11 cursor-pointer px-2 font-semibold text-pri compact:min-h-6" onClick={signOutCloud}>Putuskan</button></div>}
+    </div>
     </div>
   );
 }

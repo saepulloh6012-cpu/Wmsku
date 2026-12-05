@@ -10,7 +10,8 @@ import { DEMO, R } from "../store/state.ts";
 import { ParetoBlock, TrendBlock } from "./MonthlyTrend.tsx";
 import { Btn, Card, FilterBar, FilterSelect, Note, Seg } from "../components/ui.tsx";
 
-const TEXT: Record<Tone, string> = { ok: "text-ok", wa: "text-wa", er: "text-er", none: "text-tx" };
+const TEXT: Record<Tone, string> = { ok: "text-tx", wa: "text-tx", er: "text-tx", none: "text-tx" };
+const DOT: Record<Tone, string> = { ok: "sd ok", wa: "sd wa", er: "sd er", none: "" };
 const LABEL: Record<Tone, string> = { ok: "Sesuai target", wa: "Waspada", er: "Perlu tindakan", none: "" };
 const longDay = (t: number) => new Date(t).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
 
@@ -26,11 +27,11 @@ function Metric({ id, label, ok, k, inRow }: { id: string; label: string; ok: nu
       <div className="flex items-baseline justify-between gap-2"><span className={`text-[13px] font-medium text-tx2 ${inRow ? "mo" : ""}`}>{label}</span><b className={`${inRow ? "text-base" : "text-2xl"} leading-tight tabular-nums ${TEXT[v.tone]}`} data-pct>{fmt(v.p)}</b></div>
       <div className="bar my-1! flex" aria-hidden="true"><i className="rounded-none!" style={{ width: w(ok) }} /><i className="rounded-none!" style={{ width: w(bad), background: "var(--er)" }} /></div>
       <div className="flex flex-wrap gap-x-3 text-xs">
-        <span className="text-ok">Sesuai <b data-n="ok">{ok}</b></span>
-        <span className="text-er">Tidak sesuai <b data-n="bad">{bad}</b></span>
+        <span className="sd ok">Sesuai <b data-n="ok">{ok}</b></span>
+        <span className="sd er">Tidak sesuai <b data-n="bad">{bad}</b></span>
         <span className="text-mut">Belum dicek <b data-n="wait">{v.wait}</b></span>
       </div>
-      <div className={`text-xs font-medium ${v.tone === "none" ? "text-mut" : TEXT[v.tone]}`}>{note}</div>
+      <div className={`text-xs font-medium ${v.tone === "none" ? "text-mut" : `text-tx2 ${DOT[v.tone]}`}`}>{note}</div>
     </div>
   );
 }
@@ -38,7 +39,7 @@ function Metric({ id, label, ok, k, inRow }: { id: string; label: string; ok: nu
 /* status satu area terhadap target: yang terburuk dari Item dan Bin */
 const RANK: Record<Tone, number> = { er: 3, wa: 2, ok: 1, none: 0 };
 const areaTone = (k: Kpi): Tone => { const a = verdict(k.itemOk, k.done, k.total, kpiT()).tone, b = verdict(k.binOk, k.done, k.total, kpiT()).tone; return RANK[a] >= RANK[b] ? a : b; };
-const Status = ({ k }: { k: Kpi }) => { const t = areaTone(k); return <span className={`text-xs font-semibold ${t === "none" ? "text-mut" : TEXT[t]}`} data-status={t}>{t === "none" ? (k.total ? "Belum dicek" : "–") : LABEL[t]}</span>; };
+const Status = ({ k }: { k: Kpi }) => { const t = areaTone(k); return <span className={`text-xs font-medium ${t === "none" ? "text-mut" : `text-tx2 ${DOT[t]}`}`} data-status={t}>{t === "none" ? (k.total ? "Belum dicek" : "–") : LABEL[t]}</span>; };
 const why = (r: Row) => (r.x ? "Barang di luar sistem" : !itemOk(r) ? (+r.act > 0 ? "Ada fisik, sistem 0" : "Tidak ada di rak") : "Qty beda");
 function RackIssue({ c, e }: { c: string; e: Entry; key?: string }) {
   return (
