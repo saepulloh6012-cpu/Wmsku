@@ -21,3 +21,11 @@ Kode: `web/src/domain/dc.ts` (logika murni), `web/src/store/dc.ts` (draf, simpan
 
 ## Data
 Terpisah dari SO rak: **tidak masuk KPI, Monitor, Hasil, maupun Reset SO**. Disimpan lokal (`D.dc`) dan, bila data bersama aktif, dikirim sebagai dokumen `so_dc/{id}` (tabel `so_docs` yang sama; tanpa perubahan skema). Salinan dengan `m` (waktu ubah) terbaru menang.
+
+## Siklus bulanan dan rekap
+
+- Siklus DC = satu bulan kalender. Tiap item cukup di-DC sekali per siklus. Layar DC menampilkan "Siklus <bulan> · N hari lagi · M item sudah di-DC".
+- DC ulang pada item yang sama di bulan yang sama meminta konfirmasi, lalu MENGGANTIKAN hasil lama. Yang lama tetap tersimpan, bertanda "Digantikan DC ulang" (`sup`), dan tidak masuk rekap maupun antrean adjustment.
+- Tab **Rekap bulanan**: navigasi bulan (bulan lalu dst.), jumlah item Sesuai / Lokasi beda / Selisih, total Lebih / Kurang / Bersih, tabel per PIC (Admin/Supervisor), rincian item (selisih terbesar di atas), dan **Unduh rekap Excel** (`rekap_DC_YYYY-MM.xlsx`). PIC hanya melihat rekap miliknya.
+- Rekap memakai hasil terbaru tiap item pada bulan itu. Logika: `web/src/domain/dc.ts` (`recap`, `liveIn`, `stateOf`); tes: `web/tests/dc.mjs` bagian 9, `web/tests/dc.cjs`.
+- Di lapangan: tombol Simpan menempel di bawah dengan ringkasan Fisik/QAD/Selisih; Enter pindah ke lokasi berikutnya.

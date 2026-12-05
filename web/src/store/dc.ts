@@ -2,7 +2,7 @@
 import type { DcCheck } from "../lib/types.ts";
 import { HEAD } from "../domain/adjust.ts";
 import { checkAdj } from "../domain/adjCheck.ts";
-import { calc, dcBuild, mergeDc, needsAdj, summary, wmsOf, rackKey } from "../domain/dc.ts";
+import { calc, dcBuild, lastOf, mergeDc, monthKey, monthLabel, needsAdj, recap, stateOf, summary, wmsOf, rackKey } from "../domain/dc.ts";
 import { allRacks, conf, me, role } from "../domain/derive.ts";
 import { adjXlsx, verifyXlsx } from "../lib/xlsxAdj.ts";
 import { rid, today } from "../lib/util.ts";
@@ -10,7 +10,7 @@ import { D, DEMO, R, S, emit, repaint, save } from "./state.ts";
 import { ask, info, notify } from "./ui.ts";
 import { knownItems } from "./rack.ts";
 import { flush } from "./sync.ts";
-import { freshOrReload, saveFile } from "./files.ts";
+import { freshOrReload, saveFile, sheetFile } from "./files.ts";
 
 /* ---- draf (bertahan saat pindah halaman / muat ulang) ---- */
 export interface DcDraft { sku: string; item: string; rows: { rack: string; val: string; wms: boolean }[] }
@@ -37,6 +37,8 @@ export async function startDc() {
   let sku = typeof r === "string" ? r : "";
   if (!sku) { sku = ((await ask("Ketik Kode Item yang akan di-DC", { input: "text", ok: "Mulai" })) || "").trim(); if (!sku) return; }
   const item = list.find(([c]) => c === sku)?.[1] || D.names[sku] || "(item di luar data)";
+  const prev = lastOf(dcAll(), sku, monthKey(Date.now()));
+  if (prev && !(await ask(`${item} sudah di-DC bulan ini oleh ${prev.name} (${summary(prev).diff ? "selisih " + summary(prev).diff : "sesuai"}).\nDC ulang akan MENGGANTIKAN hasil sebelumnya di rekap bulan ini.`, { ok: "DC ulang", danger: true }))) return;
   const wms = wmsOf(D.racks, sku), racks = Object.keys(wms);
   DR.d = { sku, item, rows: racks.map((rack) => ({ rack, val: "", wms: true })) }; keep(); S.msg = ""; repaint();
   if (!racks.length) notify("wa", "Item tidak ada di data WMS", { detail: "Stok sistem 0. Tambahkan lokasi tempat barang ditemukan.", key: "dc" });
@@ -64,7 +66,9 @@ export async function saveDc() {
   if (!(await ask(pesan, { ok: "Simpan DC" }))) return;
   if (DR.d !== d) return;
   const x: DcCheck = { id: D.dev + "-" + rid(), t: new Date().toISOString(), pic: p.id, name: p.name, sku: d.sku, item: d.item, lines: c.lines.map((l) => ({ rack: l.rack, sys: l.sys, act: l.act })), w: wmsVersion(), m: Date.now(), s: 0 };
+  const lama = dcAll().filter((y) => y.sku === x.sku && !y.del && !y.sup && !y.up && monthKey(y.t) === monthKey(x.t)).map((y) => y.id);
   (D.dc ||= []).push(x); DR.d = null; keep(); emit(); save(true); flush();
+  lama.forEach((id) => ubah(id, (n) => { n.sup = x.id; })); /* DC ulang bulan ini menggantikan yang lama (yang sudah di-upload tetap berlaku) */
   notify("ok", c.diff || c.beda ? "DC tersimpan, ada selisih" : "DC tersimpan, sesuai", { detail: `${d.item} · Fisik ${c.act} · QAD ${c.sys}`, key: "dc" });
 }
 /* ubah satu DC yang sudah ada (tanda upload / pembatalan) lalu kirim */
@@ -108,3 +112,12 @@ export async function copyDc(list: DcCheck[]): Promise<string | null> {
   catch { notify("wa", "Salin manual", { detail: "Tekan lama teksnya, lalu pilih Salin.", key: "copy" }); return tx; }
 }
 export { summary, rackKey };
+
+/* ---- rekap bulanan ---- */
+export const dcRecap = (key: string, pic?: string) => recap(dcAll().filter((c) => !pic || c.pic === pic), key);
+export async function dlRecap(key: string, pic?: string) {
+  const r = dcRecap(key, pic); if (!r.n) return;
+  const st = { ok: "Sesuai", lokasi: "Lokasi beda", selisih: "Selisih" };
+  const rows = r.items.map((c) => { const m = summary(c); return [c.sku, c.item, m.sys, m.act, m.diff, st[stateOf(c)], c.name, new Date(c.t).toLocaleDateString("id-ID"), c.lines.filter((l) => l.act !== l.sys).map((l) => `${l.rack} ${l.sys}→${l.act}`).join("; ")]; });
+  return saveFile(`rekap_DC_${key}.xlsx`, await sheetFile(["Kode Item", "Nama Item", "QAD", "Fisik", "Selisih", "Status", "PIC", "Tanggal", "Lokasi beda"], rows, monthLabel(key).slice(0, 31)));
+}
