@@ -17,7 +17,7 @@ export function SoCard({ ringkas }: { ringkas?: boolean }) {
   const p = progress(); if (!p.total) return null;
   const s = primary(), r = statusOf(s, me()!.id), now = Date.now(), days = Math.ceil((r.due - now) / 864e5), gabung = !ringkas && menyatu(p.total);
   const saran = p.sisa && now < r.due && days > 1 ? `Saran ${Math.ceil(p.sisa / days)} rak per hari` : "";
-  const simpan = <Btn cls={`s ${ringkas ? "w-full sm:w-auto" : "lg w-full"}`} icon="down" disabled={!p.fresh.length} data-act="save-day" onClick={saveDay}>Simpan SO hari ini{p.fresh.length ? ` (${p.fresh.length})` : ""}</Btn>;
+  const simpan = <Btn cls={`${p.fresh.length && !p.siap ? "" : "s"} ${ringkas ? "w-full sm:w-auto" : "lg w-full"}`} icon="down" disabled={!p.fresh.length} data-act="save-day" onClick={saveDay}>Simpan SO hari ini{p.fresh.length ? ` (${p.fresh.length})` : ""}</Btn>;
   const catatan = p.fresh.length ? `${p.fresh.length} rak selesai belum disimpan${p.lama ? `, ${p.lama} dari hari sebelumnya` : ""}.` : p.selesai ? "Semua hasil sudah disimpan. File ada di tab Hasil." : "";
   if (ringkas) return (
     <section className="cd" id="so-card" aria-label="Progres SO">

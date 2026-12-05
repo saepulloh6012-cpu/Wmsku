@@ -1,7 +1,7 @@
 /* Login dan alur hitung rak */
 import type { Entry, Item } from "../lib/types.ts";
 import { clone, fdt, hashPin, r6, rid, nat } from "../lib/util.ts";
-import { allRacks, canWork, curDone, cycle, dq, freshAdmin, hasDif, me, mine, owner, person, pname, progress, savedBy, staleAreas } from "../domain/derive.ts";
+import { allRacks, canWork, curDone, cycle, dq, belumSimpan, freshAdmin, hasDif, me, mine, owner, person, pname, progress, savedBy, staleAreas } from "../domain/derive.ts";
 import { ROLE } from "../domain/config.ts";
 import { NET } from "../lib/net.ts";
 import { D, R, S, emit, repaint, save, type Sheet } from "./state.ts";
@@ -25,7 +25,16 @@ export async function loginWith(id: string, pin: string): Promise<string> {
   if (p.pin && !R.owner) { if (!pin.trim()) return "Masukkan PIN."; if ((await hashPin(pin.trim())) !== p.pin) return "PIN salah. Coba lagi."; }
   enter(id); return "";
 }
-export function logout() { D.who = ""; S.tab = ""; S.seen = null; save(); emit(); clearNotes(); notify("in", "Kamu sudah keluar", { key: "auth" }); }
+/* Poka-yoke: keluar akun saat masih ada rak belum disimpan harus disengaja (simpan dulu, atau keluar tanpa menyimpan) */
+export async function logout() {
+  const b = belumSimpan();
+  if (b.n) {
+    if (await ask(`Ada ${b.n} rak selesai yang belum disimpan${b.lama ? ` (${b.lama} dari hari sebelumnya)` : ""}.\nTanpa Simpan SO, file adjustment belum dibuat.`, { ok: "Simpan SO dulu" })) { await saveDay(); return; }
+    if (!(await ask("Tetap keluar tanpa menyimpan?\nHasil rak tidak hilang; Simpan SO bisa dilakukan setelah masuk lagi.", { ok: "Keluar", danger: true }))) return;
+  }
+  keluar();
+}
+function keluar() { D.who = ""; S.tab = ""; S.seen = null; save(); emit(); clearNotes(); notify("in", "Kamu sudah keluar", { key: "auth" }); }
 /* pesan tentang isian panel (barang, formulir) tidak relevan lagi setelah panelnya diganti atau ditutup */
 const bersihkan = () => dismissKey("item", "form");
 export function closeSheet() { S.sheet = null; S.auto = false; bersihkan(); repaint(); }

@@ -41,3 +41,10 @@ Versi aplikasi lama mengabaikan catatan ini. "Data baru" dikenali dari versi dat
 
 ## Admin: Simpan SO hari ini
 Admin yang SO rak (mode bantu) punya tombol **Simpan SO hari ini** di tab Rak. Hasil yang ia kerjakan sendiri dan belum tersimpan menjadi satu kelompok file adjustment **atas nama Admin** (terpisah dari PIC; nama berkas `adjust_*_Admin_…`). KPI dan progres tetap atas nama PIC pemilik area. Setelah disimpan, area terkait menunggu import data WMS baru (sama seperti PIC). Selama belum disimpan, rak buatan Admin tetap tampil di kelompok "belum disimpan" milik PIC area; begitu Admin menyimpan, kelompoknya pindah ke Admin. Rak yang sudah masuk simpanan tidak ikut file PIC; bila PIC menyimpan lebih dulu, rak itu ikut file PIC dan tidak muncul lagi di Admin (tidak pernah terunggah dua kali). Tes: `tests/adminsave.cjs`.
+
+## Poka-yoke: tidak lupa Simpan SO
+- Bilah pengingat di bawah judul halaman (semua tab selain Beranda/Rak, yang sudah punya tombol Simpan) selama ada rak selesai belum disimpan. Biru; menjadi kuning bila ada hasil hari sebelumnya atau tertua >= 3 jam. Tombol **Simpan SO** langsung di bilah.
+- Keluar akun/Ganti pengguna dijaga: pertama ditawari Simpan SO dulu; bila batal, harus menegaskan lagi "Keluar tanpa menyimpan".
+- Saat masuk dengan hasil hari sebelumnya yang belum disimpan, muncul notifikasi kuning.
+- Tombol Simpan di kartu SO menjadi tombol utama (biru) saat semua rak selesai dan masih ada yang belum disimpan.
+- Berlaku untuk PIC (semua rak di areanya) dan Admin (rak yang ia kerjakan). Tes: `tests/pokayoke.cjs`.

@@ -10,6 +10,7 @@ import { closeSheet, logout } from "../store/rack.ts";
 import { UI, dismiss, type NKind } from "../store/ui.ts";
 import { NET } from "../lib/net.ts";
 import { Btn, SearchBox, run, useModal } from "./ui.tsx";
+import { SaveBar } from "./SaveBar.tsx";
 import { openPalette } from "./Palette.tsx";
 import { Icon, Logo, type IconName } from "./icons.tsx";
 import { RackSheet } from "../features/RackSheet.tsx";
@@ -74,6 +75,7 @@ export function Header() {
           )}
         </div>
       )}
+      {p && <SaveBar />}
     </header>
   );
 }

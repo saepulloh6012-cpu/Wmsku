@@ -209,6 +209,13 @@ export function freshAdmin() {
   const id = me()?.id, saved = new Set(saves().flatMap((m) => m.ids || []));
   return Object.values(curDone()).map((g) => g.e).filter((e) => e.pic === id && !saved.has(e.id));
 }
+/* Poka-yoke Simpan SO: hasil rak yang sudah selesai tetapi belum disimpan (PIC: semua di areanya; Admin: yang ia kerjakan sendiri).
+   lama = dari hari sebelumnya; jam = umur hasil tertua. Dipakai bilah pengingat, penjaga keluar akun, dan peringatan saat masuk. */
+export function belumSimpan() {
+  const r = role(); const l = r === "pic" ? progress().fresh : r === "admin" ? freshAdmin() : [];
+  const day = ymd(Date.now()), tua = l.reduce((m, e) => Math.min(m, Date.parse(e.t) || Date.now()), Date.now());
+  return { n: l.length, lama: l.filter((e) => ymd(e.t) !== day).length, jam: l.length ? (Date.now() - tua) / 36e5 : 0 };
+}
 /* ringkasan pekerjaan PIC pada siklus berjalan */
 export function progress() {
   const rs = mine(), done = curDone(), stale = staleAreas(), day = ymd(Date.now());

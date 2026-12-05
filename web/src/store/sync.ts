@@ -2,7 +2,7 @@
 import type { Conf, Entry } from "../lib/types.ts";
 import { clone, today, ymd } from "../lib/util.ts";
 import { defaultConf, fixEntry, legacyEntry, normalize, validEntry } from "../domain/config.ts";
-import { alerts, me } from "../domain/derive.ts";
+import { alerts, belumSimpan, me } from "../domain/derive.ts";
 import { D, R, S, emit, save } from "./state.ts";
 import { ask, notify } from "./ui.ts";
 import { NET, backoff } from "../lib/net.ts";
@@ -15,6 +15,8 @@ export function notifyCheck() {
     const baru = l.filter((a) => fresh.includes(a.k)), utama = baru.find((a) => a.lvl) || baru[0];
     notify(utama.lvl ? "er" : "wa", baru.length > 1 ? `${baru.length} peringatan deadline` : "Peringatan deadline", { detail: utama.text, key: "deadline", tab: p.role === "pic" ? ["home", "Lihat di Beranda"] : ["mon", "Lihat di Monitor"] });
     try { if ((navigator as any).userActivation?.hasBeenActive !== false) navigator.vibrate(80); } catch { /* tidak didukung */ } }
+  const b = belumSimpan(), uk = `unsaved:${b.n}`;
+  if (b.lama > 0 && !S.seen?.has(uk)) { notify("wa", "Ada hasil SO belum disimpan", { detail: `${b.n} rak selesai, ${b.lama} dari hari sebelumnya. File adjustment belum dibuat.`, key: "unsaved", tab: ["rak", "Buka Rak"] }); keys.push(uk); }
   S.seen = new Set([...(S.seen || []), ...keys]);
 }
 
