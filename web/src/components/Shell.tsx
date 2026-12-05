@@ -250,18 +250,25 @@ function DialogBody() {
 }
 export const Dialog = () => (UI.dlg ? <DialogBody key={UI.dlg.n} /> : null);
 const NICON: Record<Exclude<NKind, "load">, IconName> = { ok: "check", er: "alert", wa: "sel", in: "info" };
-/* Notifikasi gaya Android (heads-up): kartu bulat dengan baris app "SO Rak · sekarang", judul tebal, isi, tombol aksi berhuruf kapital.
-   Kartu tidak menghalangi ketukan ke halaman di bawahnya (mis. kolom jumlah yang harus diperbaiki); hanya tombol aksi dan Tutup yang bisa ditekan. */
+/* Notifikasi ringkas: kartu kecil di bawah (di atas menu bawah di HP; pojok kanan bawah di layar lebar), satu baris judul + isi.
+   Saat panel/dialog terbuka: HP memindahkannya ke atas (panel menutup bawah layar); layar lebar menggesernya ke kiri panel.
+   Kartu tidak menghalangi ketukan ke halaman di bawahnya; hanya tombol aksi dan Tutup yang bisa ditekan. */
 export function Toasts() {
   const busy = !!(S.sheet || UI.dlg);
+  const pos = busy
+    ? "top-[calc(10px+env(safe-area-inset-top,0px))] md:top-auto md:right-[524px] md:bottom-6 md:left-auto md:translate-x-0"
+    : "bottom-[calc(76px+env(safe-area-inset-bottom,0px))] md:right-6 md:bottom-6 md:left-auto md:translate-x-0";
   return (
-    <div id="toasts" role="region" aria-label="Notifikasi" aria-live="polite" className="pointer-events-none fixed top-[calc(10px+env(safe-area-inset-top,0px))] sm:top-[calc(108px+env(safe-area-inset-top,0px))] left-1/2 z-99 flex w-[min(25rem,calc(100%-20px))] -translate-x-1/2 flex-col gap-2 lg:right-6 lg:left-auto lg:translate-x-0">
+    <div id="toasts" role="region" aria-label="Notifikasi" aria-live="polite" className={`pointer-events-none fixed left-1/2 z-99 flex w-[min(24rem,calc(100%-24px))] -translate-x-1/2 flex-col-reverse gap-2 md:w-88 ${pos}`}>
       {UI.notes.map((n) => (
         <div key={n.id} className={`note ${n.kind}`} data-kind={n.kind} role={n.kind === "er" ? "alert" : undefined}>
-          <div className="note-h"><span className="note-i" aria-hidden="true">{n.kind === "load" ? <i className="spin" /> : <Icon name={NICON[n.kind]} className="size-3 stroke-[2.5]!" />}</span><span>SO Rak</span><span aria-hidden="true">·</span><span>sekarang</span>{(n.kind === "er" || n.kind === "wa") && <button type="button" className="note-x" aria-label="Tutup notifikasi" onClick={() => dismiss(n.id)}><Icon name="x" /></button>}</div>
-          <b className="note-t" data-t>{n.title}</b>
-          {n.detail && <div className="note-d">{n.detail}</div>}
-          {n.tab && !busy && S.tab !== n.tab[0] && <div className="note-ac"><button type="button" className="note-a" onClick={() => { S.tab = n.tab![0]; S.msg = ""; dismiss(n.id); repaint(); }}>{n.tab[1]}</button></div>}
+          <span className="note-i" aria-hidden="true">{n.kind === "load" ? <i className="spin" /> : <Icon name={NICON[n.kind]} className="size-3 stroke-[2.5]!" />}</span>
+          <div className="min-w-0 flex-1">
+            <b className="note-t" data-t>{n.title}</b>
+            {n.detail && <div className="note-d">{n.detail}</div>}
+            {n.tab && !busy && S.tab !== n.tab[0] && <div className="note-ac"><button type="button" className="note-a" onClick={() => { S.tab = n.tab![0]; S.msg = ""; dismiss(n.id); repaint(); }}>{n.tab[1]}</button></div>}
+          </div>
+          {(n.kind === "er" || n.kind === "wa") && <button type="button" className="note-x" aria-label="Tutup notifikasi" onClick={() => dismiss(n.id)}><Icon name="x" /></button>}
         </div>
       ))}
     </div>

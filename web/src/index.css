@@ -131,15 +131,14 @@
   .al.ok{@apply border-okbd bg-okbg} .al.ok>svg{@apply text-ok}
 
   /* ---- notifikasi ---- */
-  .note{@apply flex flex-col gap-0.5 rounded-3xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .22s cubic-bezier(.2,.8,.2,1)}
-  .note-h{@apply mb-0.5 flex items-center gap-1.5 text-xs font-medium text-mut}
-  .note-i{@apply grid size-5 flex-none place-items-center rounded-full bg-pri text-white}
+  .note{@apply flex items-start gap-3 rounded-xl border border-bd bg-cd py-2.5 pr-3 pl-3 text-sm text-tx shadow-(--sh3);animation:note .26s var(--ease)}
+  .note-i{@apply mt-px grid size-5 flex-none place-items-center rounded-full bg-pri text-white}
   .note.ok .note-i{@apply bg-ok} .note.wa .note-i{@apply bg-wa} .note.er .note-i{@apply bg-er}
-  .note-x{@apply pointer-events-auto -my-3 -mr-3 ml-auto grid size-11 flex-none cursor-pointer place-items-center rounded-full text-mut hover:bg-sub hover:text-tx}
-  .note-t{@apply block text-[15px] leading-snug font-semibold;letter-spacing:-.014em}
-  .note-d{@apply line-clamp-3 text-[13px] leading-snug whitespace-pre-line text-mut}
+  .note-x{@apply pointer-events-auto -my-2.5 -mr-2 ml-auto grid size-11 flex-none cursor-pointer place-items-center rounded-lg text-mut hover:bg-sub hover:text-tx}
+  .note-t{@apply block text-sm leading-snug font-semibold;letter-spacing:-.011em}
+  .note-d{@apply mt-px line-clamp-2 text-[13px] leading-snug whitespace-pre-line text-mut}
   #palette .pal-i,#palette .pal-i:focus,#palette .pal-i:focus-visible{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:0!important;font-size:16px}
-  .note-ac{@apply mt-1.5 flex gap-4}
+  .note-ac{@apply mt-1 flex gap-4}
   .note-a{@apply pointer-events-auto inline-flex min-h-11 cursor-pointer items-center bg-transparent px-0 text-[13px] font-semibold tracking-wide text-pri uppercase hover:underline}
   @media (max-width:639.98px){#toasts>.note:nth-child(n+3){display:none} html.lock #toasts>.note:nth-child(n+2){display:none}}
 
@@ -228,7 +227,7 @@
 
   /* ---- panel & dialog ---- */
   .ov{@apply fixed inset-0 z-9 flex items-end bg-[rgb(16_24_40/.45)] md:items-stretch md:justify-end;animation:fade .15s ease-out}
-  .pn{@apply flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-cd shadow-(--sh3) outline-none md:h-full md:max-h-none md:w-[500px] md:rounded-none;animation:up .3s var(--ease)}
+  .pn{@apply flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-cd shadow-(--sh3) outline-none md:h-full md:max-h-none md:w-[500px] md:rounded-none;animation:up .24s var(--ease)}
   @media (min-width:768px){.pn{animation-name:left}}
   .sh-h{@apply flex flex-none items-start justify-between gap-3 border-b border-bd px-4 py-3 md:px-5}
   .sb{@apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 md:px-5}
@@ -264,7 +263,7 @@ img,svg{-webkit-user-drag:none}
 *{scrollbar-width:thin;scrollbar-color:#cdd2db transparent}
 ::selection{background:rgb(29 78 216/.18)}
 @keyframes fade{from{opacity:0}}
-@keyframes note{from{transform:translateY(-8px);opacity:0}}
+@keyframes note{from{transform:translateY(10px);opacity:0}}
 @keyframes appear{from{opacity:0;width:0;margin-right:-8px}}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}}
 /* masuk halaman: kartu muncul berurutan (maks ±120 ms total), mulus dan tanpa melompat */

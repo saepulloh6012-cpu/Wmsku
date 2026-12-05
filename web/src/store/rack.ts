@@ -2,7 +2,6 @@
 import type { Entry, Item } from "../lib/types.ts";
 import { clone, fdt, hashPin, r6, rid, nat } from "../lib/util.ts";
 import { allRacks, canWork, curDone, cycle, dq, belumSimpan, freshAdmin, hasDif, me, mine, owner, person, pname, progress, savedBy, staleAreas } from "../domain/derive.ts";
-import { ROLE } from "../domain/config.ts";
 import { NET } from "../lib/net.ts";
 import { D, R, S, emit, repaint, save, type Sheet } from "./state.ts";
 import { ask, clearNotes, dismissKey, info, notify } from "./ui.ts";
@@ -11,7 +10,7 @@ import { M } from "./master.ts";
 
 function enter(id: string) {
   D.who = id; S.tab = ""; S.area = ""; S.batch = ""; S.seen = null; save(); emit();
-  const p = me(); clearNotes(); if (p) notify("ok", `Masuk sebagai ${p.name}`, { detail: ROLE[p.role], key: "auth" });
+  const p = me(); clearNotes();
   notifyCheck(); writeAccount();
 }
 export async function doLogin(id: string) {
@@ -34,7 +33,7 @@ export async function logout() {
   }
   keluar();
 }
-function keluar() { D.who = ""; S.tab = ""; S.seen = null; save(); emit(); clearNotes(); notify("in", "Kamu sudah keluar", { key: "auth" }); }
+function keluar() { D.who = ""; S.tab = ""; S.seen = null; save(); emit(); clearNotes(); }
 /* pesan tentang isian panel (barang, formulir) tidak relevan lagi setelah panelnya diganti atau ditutup */
 const bersihkan = () => dismissKey("item", "form");
 export function closeSheet() { S.sheet = null; S.auto = false; bersihkan(); repaint(); }

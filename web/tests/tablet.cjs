@@ -39,6 +39,7 @@ const VIEWS = [["hp", 390, 844, true, 120, 400], ["hp kecil", 320, 640, true, 90
     const card = await p.evaluate(() => document.querySelector("#lg-go").closest(".cd").getBoundingClientRect().width); assert.ok(card >= 440, `${nama}: kartu login ${Math.round(card)} px (min 440)`);
     await p.click('[data-act="demo"]'); await p.selectOption("#lg-user", { label: "Admin Demo" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); await p.waitForSelector("#toasts .note");
     const top = await p.evaluate(() => document.querySelector("#toasts .note").getBoundingClientRect().top); assert.ok(top >= 100, `${nama}: notifikasi menutup header (top ${Math.round(top)} px)`);
+    const nb = await p.evaluate(() => { const n = document.querySelector("#toasts .note").getBoundingClientRect(), v = document.querySelector("#nav").getBoundingClientRect(); return [n.bottom <= innerHeight, !(n.left < v.right && n.right > v.left && n.top < v.bottom && n.bottom > v.top)]; }); assert.deepEqual(nb, [true, true], `${nama}: notifikasi keluar layar / menutup menu`);
     await p.locator('#nav [data-tab="data"]:visible').first().click(); await p.waitForTimeout(500);
     const dua = await p.evaluate(() => [...document.querySelectorAll("main button, main label.btn")].filter((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 52).map((e) => e.innerText.trim().replace(/\s+/g, " ")));
     assert.deepEqual(dua, [], `${nama}: label tombol pecah 2 baris di halaman Data`);
