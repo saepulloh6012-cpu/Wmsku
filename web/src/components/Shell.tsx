@@ -10,6 +10,7 @@ import { closeSheet, logout } from "../store/rack.ts";
 import { UI, dismiss, type NKind } from "../store/ui.ts";
 import { NET } from "../lib/net.ts";
 import { Btn, SearchBox, run, useModal } from "./ui.tsx";
+import { openPalette } from "./Palette.tsx";
 import { Icon, Logo, type IconName } from "./icons.tsx";
 import { RackSheet } from "../features/RackSheet.tsx";
 import { AreaSheet, DueSheet, PicSheet, RackCfgSheet } from "../features/settings/Sheets.tsx";
@@ -65,6 +66,7 @@ export function Header() {
           </div>
           {p && (
             <div className="flex flex-none items-center gap-2.5">
+              <button type="button" data-act="palette" aria-label="Cari rak atau menu (Ctrl+K)" title="Cari (Ctrl+K)" onClick={openPalette} className="grid size-11 flex-none cursor-pointer place-items-center rounded-lg text-tx2 hover:bg-bg compact:size-9"><Icon name="search" className="size-5" /></button>
               <span className="av" aria-hidden="true">{ini(p.name)}</span>
               <div className="hidden min-w-0 leading-tight sm:block"><b className="block max-w-40 truncate text-[13px]">{p.name}</b><span className="block text-xs text-mut">{ROLE[p.role]}</span></div>
               {!who.locked && <button type="button" className="btn s sm ml-1 hidden! min-h-11! sm:inline-flex! compact:min-h-8!" onClick={() => run(logout)}>Ganti</button>}

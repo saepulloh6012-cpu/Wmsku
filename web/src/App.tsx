@@ -4,6 +4,7 @@ import { R, S, getVersion, isWide, repaint, subscribe } from "./store/state.ts";
 import { startSO } from "./store/rack.ts";
 import { UI } from "./store/ui.ts";
 import { Btn } from "./components/ui.tsx";
+import { Palette, usePaletteKeys } from "./components/Palette.tsx";
 import { Dialog, Header, Nav, SheetHost, TABS, Toasts, useKeys } from "./components/Shell.tsx";
 import { Login } from "./features/Login.tsx";
 import { CloudLogin, LiveStatus } from "./features/Cloud.tsx";
@@ -47,7 +48,7 @@ const Loading = () => <div className="cd" role="status" aria-live="polite"><div 
 
 export function App() {
   useSyncExternalStore(subscribe, getVersion);
-  useKeys();
+  useKeys(); usePaletteKeys();
   const who = identity(), p = who.p;
   if (p && !TABS[p.role].some((t) => t[0] === S.tab)) S.tab = TABS[p.role][0][0];
   const al = p ? alerts(p.role === "pic" ? p.id : "") : [];
@@ -99,6 +100,7 @@ export function App() {
       {fab && <Btn cls="o lg fixed! right-4 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-4 rounded-full! px-5 shadow-(--sh3)! md:bottom-5" id="fab" icon="check" onClick={startSO}>Mulai SO</Btn>}
       <SheetHost />
       <Dialog />
+      <Palette />
       <Toasts />
     </>
   );

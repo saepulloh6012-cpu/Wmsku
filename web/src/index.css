@@ -121,6 +121,7 @@
   .note-x{@apply pointer-events-auto -my-3 -mr-3 ml-auto grid size-11 flex-none cursor-pointer place-items-center rounded-full text-mut hover:bg-sub hover:text-tx}
   .note-t{@apply block text-[15px] leading-snug font-semibold}
   .note-d{@apply line-clamp-3 text-[13px] leading-snug whitespace-pre-line text-mut}
+  #palette .pal-i,#palette .pal-i:focus,#palette .pal-i:focus-visible{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:0!important;font-size:16px}
   .note-ac{@apply mt-1.5 flex gap-4}
   .note-a{@apply pointer-events-auto inline-flex min-h-11 cursor-pointer items-center bg-transparent px-0 text-[13px] font-semibold tracking-wide text-pri uppercase hover:underline}
   @media (max-width:639.98px){#toasts>.note:nth-child(n+3){display:none} html.lock #toasts>.note:nth-child(n+2){display:none}}
