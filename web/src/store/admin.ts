@@ -15,7 +15,7 @@ export const editArea = (code: string) => { S.sheet = { kind: "area", code }; re
 export const editRack = (code: string) => { S.sheet = { kind: "rackcfg", code }; repaint(); };
 export const editDue = (id: string) => { S.sheet = { kind: "due", id }; repaint(); };
 
-export interface PicForm { name: string; role: Role; pin: string; clear: boolean; areas: string[] }
+export interface PicForm { name: string; role: Role; pin: string; clear: boolean; areas: string[]; dc?: boolean }
 export async function savePic(id: string, f: PicForm) {
   const name = f.name.trim(), rl = f.role, pin = f.pin.trim();
   if (!name) { salah("Nama wajib diisi"); return; }
@@ -26,6 +26,7 @@ export async function savePic(id: string, f: PicForm) {
     let p = c.people.find((x) => x.id === id); const log: string[] = [];
     if (!p) { p = { id: "p_" + rid(), name, role: rl, active: true, pin: "", uid: "" }; c.people.push(p); log.push(`Tambah ${name} (${ROLE[rl]})`); }
     else { if (p.name !== name) log.push(`Nama ${p.name} → ${name}`); if (p.role !== rl) log.push(`Role ${name}: ${ROLE[p.role]} → ${ROLE[rl]}`); p.name = name; p.role = rl; }
+    const dc = rl !== "admin" && !!f.dc; if (!!p.dc !== dc && rl !== "admin") log.push(`Menu DC ${name}: ${dc ? "diberi akses" : "dicabut"}`); if (dc) p.dc = true; else delete p.dc;
     if (hash && hash !== p.pin) { p.pin = hash; log.push(`PIN ${name} diatur`); } else if (f.clear && p.pin) { p.pin = ""; log.push(`PIN ${name} dihapus`); }
     const q = p;
     c.areas.filter((a) => a.active).forEach((a) => { const want = q.active && rl === "pic" && f.areas.includes(a.code);

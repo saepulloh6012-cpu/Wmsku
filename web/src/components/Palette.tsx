@@ -2,7 +2,7 @@
    Panah atas/bawah memilih, Enter menjalankan, Esc menutup. Hanya memuat yang boleh dilakukan peran pengguna. */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Icon, type IconName } from "./icons.tsx";
-import { TABS } from "./Shell.tsx";
+import { tabsOf } from "./Shell.tsx";
 import { useModal } from "./ui.tsx";
 import { curDone, freshAdmin, identity, mine, progress } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
@@ -21,7 +21,7 @@ interface Cmd { id: string; label: string; hint: string; icon: IconName; run: ()
 function commands(): Cmd[] {
   const p = identity().p; if (!p) return [];
   const go = (t: string) => () => { S.tab = t; S.msg = ""; repaint(); };
-  const out: Cmd[] = TABS[p.role].map(([k, l]) => ({ id: "tab-" + k, label: l, hint: "Pindah halaman", icon: k, run: go(k) }));
+  const out: Cmd[] = tabsOf(p.role).map(([k, l]) => ({ id: "tab-" + k, label: l, hint: "Pindah halaman", icon: k, run: go(k) }));
   const save = p.role === "admin" ? freshAdmin().length : p.role === "pic" ? progress().fresh.length : 0;
   if (p.role !== "supervisor") out.push({ id: "save", label: save ? `Simpan SO hari ini (${save})` : "Simpan SO hari ini", hint: save ? "Aksi" : "Belum ada hasil baru", icon: "down", run: () => { if (save) { if (S.tab !== "rak") S.tab = "rak"; repaint(); void saveDay(); } } });
   if (p.role !== "supervisor") {

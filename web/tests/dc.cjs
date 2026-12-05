@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const { readFileSync } = require("node:fs"), assert = require("node:assert/strict"), { resolve } = require("node:path");
 const X = require(process.env.XLSX_DIR || "/tmp/sj/node_modules/xlsx");
 const HTML = readFileSync(resolve(__dirname, "../dist-offline/index.html"), "utf8");
-const person = (id, name, role) => ({ id, name, role, active: true, pin: "", uid: "" });
+const person = (id, name, role) => ({ id, name, role, active: true, pin: "", uid: "", ...(role !== "admin" ? { dc: true } : {}) });
 const it = (s, n, q) => ({ s, n, q });
 const RACKS = { "G-08": { area: "G", status: "", items: [it("111", "KRAN AIR", 12.5), it("222", "SEAL", 4)] }, "G-09": { area: "G", status: "", items: [it("111", "KRAN AIR", 20)] }, "G-10": { area: "G", status: "", items: [it("333", "LEM", 9)] } };
 const seed = (racks) => ({ conf: { areas: [{ code: "G", master: 0, pic: "p_a", active: true, moves: [] }], people: [person("p_a", "Andi", "pic"), person("p_adm", "Boss", "admin"), person("p_sv", "Sari", "supervisor")] }, racks, names: {}, rackUpd: { G: 1 }, log: [] });
@@ -91,6 +91,20 @@ const ok = (m) => console.log("  ✓ " + m);
     await p.click('[data-act="dc-prev"]'); await p.waitForTimeout(150); assert.match(await p.locator("#dc-month").innerText(), /Siklus selesai/); assert.match(await p.locator("#dc-recap").innerText(), /Belum ada DC di bulan ini/);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errs, []); ok("siklus bulanan: DC ulang menggantikan, rekap bulan ini dan bulan lalu"); await ctx.close(); }
+  /* 5c. akses menu DC per pengguna */
+  { const st = seed(RACKS); st.conf.people.find((x) => x.id === "p_a").dc = false; st.conf.people.find((x) => x.id === "p_sv").dc = false;
+    const go = async (who, vp) => { const ctx = await browser.newContext({ viewport: vp || { width: 1280, height: 800 } }), p = await ctx.newPage(), errs = []; p.setDefaultTimeout(8000); p.on("pageerror", (e) => errs.push(e.message));
+      await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, st);
+      await p.route("**/*", (r) => (r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort()));
+      await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: who }); await p.click("#lg-go"); await p.waitForSelector("#nav"); return { ctx, p, errs }; };
+    for (const who of ["Andi", "Sari"]) { const { ctx, p, errs } = await go(who); assert.equal(await p.locator('#nav [data-tab="dc"]').count(), 0, who + ": tanpa menu DC"); assert.deepEqual(errs, []); await ctx.close(); }
+    { const { ctx, p, errs } = await go("Boss"); assert.equal(await p.locator('#nav [data-tab="dc"]:visible').count(), 1, "Admin selalu punya menu DC");
+      await p.click('#nav [data-tab="set"]:visible'); await p.locator("main").getByRole("button", { name: "Pengguna", exact: true }).first().click(); await p.locator('[data-edit="p_a"]').click();
+      await p.getByLabel("Boleh memakai menu DC (Daily Check)").check(); await p.click('[data-act="savePic"]'); await p.waitForTimeout(400);
+      const c = (await p.evaluate(() => JSON.parse(localStorage.getItem("so_rak_v3")))).conf; assert.equal(c.people.find((x) => x.id === "p_a").dc, true, "akses tersimpan"); assert.equal(!!c.people.find((x) => x.id === "p_sv").dc, false);
+      assert.deepEqual(errs, []); await ctx.close(); }
+    { const { ctx, p, errs } = await go("Andi"); assert.equal(await p.locator('#nav [data-tab="dc"]:visible').count() > 0, false, "Andi tetap tanpa DC pada konteks baru bersih"); await ctx.close(); }
+    ok("menu DC hanya untuk pengguna yang diberi akses (Admin selalu); diatur di Pengaturan > Pengguna"); }
   /* 6. HP tanpa geser horizontal */
   { const { ctx, p } = await open(seed(RACKS), "Andi", { width: 360, height: 640 });
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit"); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "tanpa scroll horizontal di 360 px"); ok("layar 360 px: tanpa geser horizontal"); await ctx.close(); }

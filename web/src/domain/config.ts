@@ -33,7 +33,7 @@ export function normalize(c: any): Conf {
     rev: +c.rev || 0, strict: !!c.strict, primary: str(c.primary), people: [], areas: [], sched: [], racks: {},
     adj: Object.fromEntries((Object.keys(ADJ0) as AdjKey[]).map((k) => { const v = c.adj && c.adj[k]; return [k, typeof v === "string" || typeof v === "number" ? str(v, 60) : ADJ0[k]]; })) as Record<AdjKey, string>,
   };
-  o.people = c.people.filter((p: any) => p && id(p.id)).map((p: any) => ({ id: p.id, name: str(p.name) || p.id, role: own(ROLE, p.role) ? p.role : "pic", active: p.active !== false, pin: str(p.pin, 80), uid: str(p.uid, 100) }));
+  o.people = c.people.filter((p: any) => p && id(p.id)).map((p: any) => ({ id: p.id, name: str(p.name) || p.id, role: own(ROLE, p.role) ? p.role : "pic", active: p.active !== false, pin: str(p.pin, 80), uid: str(p.uid, 100), ...(p.dc === true && p.role !== "admin" ? { dc: true } : {}) }));
   o.areas = c.areas.filter((a: any) => a && /^[A-Z0-9]{1,8}$/.test(a.code)).map((a: any): Area => ({ code: a.code, master: +a.master || 0, pic: id(a.pic) ? a.pic : "", active: a.active !== false, moves: (Array.isArray(a.moves) ? a.moves : []).slice(-100) }));
   Object.entries<any>(c.racks || {}).forEach(([k, v]) => { if (v && k !== "__proto__") o.racks[str(k, 40)] = { area: str(v.area, 8), off: !!v.off, add: !!v.add }; });
   o.sched = (Array.isArray(c.sched) ? c.sched : []).filter((s: any) => s && id(s.id) && own(FREQ, s.freq)).map((s: any) => {

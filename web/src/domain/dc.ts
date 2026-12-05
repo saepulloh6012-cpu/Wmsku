@@ -9,6 +9,8 @@ import { buildFrom, type AdjEntry } from "./adjust.ts";
 import type { conf } from "./derive.ts";
 import { r6, ymd } from "../lib/util.ts";
 
+/* menu DC hanya untuk Admin dan pengguna yang diberi akses (Person.dc) */
+export const dcOn = (p?: { role: string; dc?: boolean } | null) => !!p && (p.role === "admin" || !!p.dc);
 /* kode lokasi diseragamkan: huruf besar, tanpa spasi (A1-03-A) */
 export const rackKey = (s: unknown) => String(s ?? "").trim().toUpperCase().replace(/\s+/g, "");
 export const diffOf = (l: Pick<DcLine, "sys" | "act">) => r6((+l.act || 0) - (+l.sys || 0));

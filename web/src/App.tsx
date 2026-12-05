@@ -5,7 +5,7 @@ import { startSO } from "./store/rack.ts";
 import { UI } from "./store/ui.ts";
 import { Btn } from "./components/ui.tsx";
 import { Palette, usePaletteKeys } from "./components/Palette.tsx";
-import { Dialog, Header, Nav, SheetHost, TABS, Toasts, useKeys } from "./components/Shell.tsx";
+import { Dialog, Header, Nav, SheetHost, tabsOf, Toasts, useKeys } from "./components/Shell.tsx";
 import { Login } from "./features/Login.tsx";
 import { CloudLogin, LiveStatus } from "./features/Cloud.tsx";
 import { Home } from "./features/Home.tsx";
@@ -51,7 +51,7 @@ export function App() {
   useSyncExternalStore(subscribe, getVersion);
   useKeys(); usePaletteKeys();
   const who = identity(), p = who.p;
-  if (p && !TABS[p.role].some((t) => t[0] === S.tab)) S.tab = TABS[p.role][0][0];
+  if (p && !tabsOf(p.role).some((t) => t[0] === S.tab)) S.tab = tabsOf(p.role)[0][0];
   const al = p ? alerts(p.role === "pic" ? p.id : "") : [];
   /* tombol mengambang hanya bila ada rak yang bisa dikerjakan sekarang (bukan yang menunggu import) */
   const fab = !!p && S.tab === "rak" && (p.role === "admin" ? !!S.area && siapDi(S.area).length > 0 : progress().siap > 0); /* Admin: Mulai SO hanya setelah memilih area */
