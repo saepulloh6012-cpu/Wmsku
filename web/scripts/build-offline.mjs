@@ -22,7 +22,9 @@ const js = await esbuild.build({
   entryPoints: [join(root, "src/main.tsx")], bundle: true, write: false, minify: true, format: "iife", target: "es2020",
   jsx: "automatic", loader: { ".css": "empty" }, define: { "process.env.NODE_ENV": '"production"', __BUILD_ID__: '"offline"' }, nodePaths: [depRoot("react")], legalComments: "none",
 });
-const minCss = (await esbuild.transform(css, { loader: "css", minify: true })).code;
+/* font Inter ditanam sebagai data URI agar satu file tetap mandiri (Vite membuat berkas ber-hash untuk build biasa) */
+const fontB64 = readFileSync(join(root, "src/assets/inter-latin.woff2")).toString("base64");
+const minCss = (await esbuild.transform(css.replace(/url\(["']?\.\/assets\/inter-latin\.woff2["']?\)/g, () => `url(data:font/woff2;base64,${fontB64})`), { loader: "css", minify: true })).code;
 const html = readFileSync(join(root, "index.html"), "utf8")
   .replace("</head>", () => `  <style>${minCss.replace(/<\/style/gi, "<\\/style")}</style>\n  </head>`)
   .replace(/<script type="module" src="\/src\/main\.tsx"><\/script>/, () => `<script>${js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script")}</script>`);

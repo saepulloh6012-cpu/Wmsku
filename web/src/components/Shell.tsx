@@ -26,7 +26,7 @@ export function Header() {
   const local = !R.db && (R.connected || !(window as any).claude);
   const s = R.sync, putus = s.on && (s.state === "offline" || s.state === "error");
   const net = DEMO ? "Demo" : s.on && s.state === "login" ? "Belum tersambung · data hanya di HP ini" : putus && NET.online ? "Data bersama terputus · mencoba lagi" : s.on && s.state === "wait" && NET.online ? "Memuat data bersama…" : !NET.online ? (pend ? `Offline · ${pend} hasil menunggu dikirim` : "Offline · data tersimpan di HP") : !R.db ? (local ? "Mode lokal (hanya di HP ini)" : "Menghubungkan…") : pend ? `${pend} hasil belum terkirim${R.blocked ? " (akun hanya bisa lihat)" : ""}` : "Tersinkron";
-  const dot = !DEMO && (!NET.online || putus || s.state === "login" || s.state === "wait") ? "bg-[#f79009]" : DEMO || local ? "bg-[#98a2b3]" : !R.db || pend ? "bg-[#f79009]" : "bg-[#17b26a]";
+  const dot = !DEMO && (!NET.online || putus || s.state === "login" || s.state === "wait") ? "bg-(--wa-d)" : DEMO || local ? "bg-(--idle-d)" : !R.db || pend ? "bg-(--wa-d)" : "bg-(--ok-d)";
   /* layar login punya hero sendiri; bilah atas hanya muncul setelah masuk atau saat menunggu/ditolak */
   const login = !p && !who.wait && !who.block;
   if (login && !DEMO) return null;
@@ -42,12 +42,12 @@ export function Header() {
         </div>
       )}
       {DEMO && (
-        <div id="demobar" className="border-b border-wbd bg-wbg text-xs font-semibold text-wa">
+        <div id="demobar" className="border-b border-bd bg-sub text-xs font-medium text-tx2">
           <div className="mx-auto flex w-full cw items-center justify-between gap-2 px-3.5 py-1 md:px-6">
-            <span>MODE DEMO · data contoh</span>
+            <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="size-1.5 rounded-full bg-(--wa-d)" /><span className="font-semibold tracking-[.03em] uppercase">Mode demo</span><span className="text-mut">· data contoh</span></span>
             <span className="flex gap-1">
-              <button type="button" data-act="reset-demo" className="min-h-8 cursor-pointer rounded-md px-2.5 font-semibold hover:bg-wbd/50 compact:min-h-6" onClick={() => run(resetDemo)}>Reset</button>
-              <button type="button" data-act="exit-demo" className="min-h-8 cursor-pointer rounded-md border border-wbd bg-cd px-2.5 font-semibold hover:bg-wbg compact:min-h-6" onClick={exitDemo}>Keluar</button>
+              <button type="button" data-act="reset-demo" className="min-h-8 cursor-pointer rounded-md px-2.5 font-semibold text-tx2 hover:bg-track compact:min-h-6" onClick={() => run(resetDemo)}>Reset</button>
+              <button type="button" data-act="exit-demo" className="min-h-8 cursor-pointer rounded-md border border-bd2 bg-cd px-2.5 font-semibold text-tx2 hover:bg-sub compact:min-h-6" onClick={exitDemo}>Keluar</button>
             </span>
           </div>
         </div>

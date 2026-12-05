@@ -6,13 +6,20 @@
    dengan mouse/trackpad) memadatkan kontrol menjadi 36px. */
 @custom-variant compact (@media (min-width: 768px) and (pointer: fine));
 
+/* Inter variabel (subset latin, ±48 KB) ditanam sendiri: tanpa CDN, tetap jalan offline dan di PWA. Lisensi: src/assets/inter-LICENSE.txt */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("./assets/inter-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
-  --bg:#f5f6f8;--cd:#fff;--sub:#f8f9fb;--tx:#101828;--tx2:#344054;--mut:#5d6676;--bd:#e4e7ec;--bd2:#d0d5dd;--track:#eaecf0;
-  --pri:#1d4ed8;--priH:#1e40af;--pbg:#eef4ff;--pbd:#c7d7fe;--onp:#fff;
-  --ok:#067647;--okH:#05603a;--okbg:#ecfdf3;--okbd:#abefc6;
-  --wa:#b54708;--wbg:#fffaeb;--wbd:#fedf89;
-  --er:#b42318;--ebg:#fef3f2;--ebd:#fecdca;
-  --sh1:0 1px 2px rgb(16 24 40/.05);--sh3:0 20px 40px -12px rgb(16 24 40/.22),0 0 0 1px rgb(16 24 40/.04);
+  /* netral: abu dingin bertingkat; teks utama hampir hitam, bukan hitam murni */
+  --bg:#f6f7f9;--cd:#fff;--sub:#f9fafb;--tx:#101828;--tx2:#344054;--mut:#5d6676;--bd:#e4e7ec;--bd2:#d0d5dd;--track:#eceef2;--chip:#f1f3f6;
+  /* aksi: satu biru (warna logo, dipertegas agar lolos kontras) */
+  --pri:#1d4ed8;--priH:#1a43b8;--pbg:#f2f6ff;--pbd:#d3dffb;--onp:#fff;
+  /* status: teks/ikon dibuat kalem; warna hidup hanya untuk titik (*-d) dan indikator, bukan blok teks berwarna */
+  --ok:#0b7a55;--okH:#096847;--okbg:#f3faf6;--okbd:#d3ebdf;
+  --wa:#975a0b;--wbg:#fdf9f0;--wbd:#f1e3bf;
+  --er:#b42318;--ebg:#fdf5f4;--ebd:#f4d5d1;
+  --pri-d:#3b6cf0;--ok-d:#16a068;--wa-d:#e0a01b;--er-d:#dc3d30;--idle-d:#a4acb9;
+  --sh1:0 1px 2px rgb(16 24 40/.04);--sh3:0 12px 32px -8px rgb(16 24 40/.18),0 0 0 1px rgb(16 24 40/.05);
   color-scheme:light
 }
 
@@ -27,17 +34,19 @@
 
 @layer base {
   [hidden]{display:none!important}
-  body{@apply bg-bg text-tx break-words;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+  body{@apply bg-bg text-tx break-words;font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.011em;font-optical-sizing:auto;font-feature-settings:"cv05","cv08","calt","kern";font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+  /* angka rata dan nol bergaris di kolom/kode: SKU, qty, persen */
+  .num,.tabular,table,.kt,.gr b,.big{font-variant-numeric:tabular-nums slashed-zero}
   @media (min-width:768px) and (pointer:fine){body{font-size:14px}}
   html.lock{overflow:hidden}
-  h1{@apply text-lg font-semibold tracking-tight}
-  h2{@apply mt-5 mb-2 text-sm font-semibold}
+  h1{@apply text-lg font-semibold;letter-spacing:-.02em}
+  h2{@apply mt-5 mb-2 text-sm font-semibold;letter-spacing:-.011em}
   ol{@apply my-1.5 list-decimal pl-5} li{@apply my-1} summary{@apply cursor-pointer font-semibold}
-  b,strong{font-weight:600}
+  b,strong{font-weight:600;letter-spacing:-.012em}
   label{@apply mt-3 mb-1 block text-[13px] font-medium text-tx2}
-  select,input:not([type=checkbox]):not([type=file]),textarea{@apply min-h-11 w-full rounded-lg border border-bd2 bg-cd px-3 py-2 text-base text-tx shadow-(--sh1) transition-[border-color,box-shadow] placeholder:text-[#7b8494] hover:border-[#b9c0cc] focus:border-pri focus:ring-3 focus:ring-pri/15 focus:outline-none disabled:cursor-default disabled:bg-sub disabled:text-mut compact:min-h-9 compact:py-1.5 compact:text-sm}
+  select,input:not([type=checkbox]):not([type=file]),textarea{@apply min-h-11 w-full rounded-lg border border-bd2 bg-cd px-3 py-2 text-base text-tx shadow-(--sh1) transition-[border-color,box-shadow] placeholder:text-[#6f7888] hover:border-[#b6bdc9] focus:border-pri focus:ring-3 focus:ring-pri/15 focus:outline-none disabled:cursor-default disabled:bg-sub disabled:text-mut compact:min-h-9 compact:py-1.5 compact:text-sm}
   select{@apply cursor-pointer appearance-none truncate bg-no-repeat pr-9;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%235d6676' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");background-position:right .65rem center;background-size:1.05rem}
-  textarea{@apply min-h-28 font-mono text-base compact:text-[13px]}
+  textarea{@apply min-h-28 font-mono text-base compact:text-[13px];letter-spacing:0}
   input[type=checkbox]{accent-color:var(--pri)}
   button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 }
@@ -62,29 +71,29 @@
   .mut{@apply text-[13px] text-mut} .num{@apply tabular-nums}
   /* angka tidak boleh patah di tengah digit */
   .big,.gr b,.tr>.num.right{overflow-wrap:normal}
-  .big{@apply text-[30px] leading-none font-semibold tracking-tight tabular-nums}
+  .big{@apply text-[30px] leading-none font-semibold tabular-nums;letter-spacing:-.03em}
 
   /* ---- tombol ---- */
   /* gaya SaaS: gradasi halus + sorot tipis di tepi atas, bayangan berwarna saat hover, tekan mengecil sedikit, cincin fokus lembut.
      --glow = warna aksen tombol (r g b) untuk bayangan dan cincin fokus */
-  .btn{--glow:29 78 216;background-image:linear-gradient(180deg,rgb(255 255 255/.14),rgb(255 255 255/0) 70%);box-shadow:0 1px 2px rgb(16 24 40/.14),inset 0 1px 0 rgb(255 255 255/.16);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,.8,.2,1),opacity .15s ease;touch-action:manipulation;-webkit-user-select:none;
+  .btn{--glow:29 78 216;box-shadow:0 1px 2px rgb(16 24 40/.12),inset 0 1px 0 rgb(255 255 255/.12);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,.8,.2,1),opacity .15s ease;touch-action:manipulation;-webkit-user-select:none;letter-spacing:-.011em;
     @apply relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-pri bg-pri px-4 py-2 text-center text-[15px] leading-tight font-semibold text-onp select-none hover:border-priH hover:bg-priH disabled:pointer-events-none disabled:cursor-default disabled:opacity-45 disabled:shadow-none compact:min-h-9 compact:px-3.5 compact:py-1.5 compact:text-sm}
-  .btn:hover{box-shadow:0 6px 14px -6px rgb(var(--glow)/.6),0 1px 2px rgb(16 24 40/.14),inset 0 1px 0 rgb(255 255 255/.16)}
-  .btn:active{transform:scale(.975);box-shadow:inset 0 2px 4px rgb(16 24 40/.22);transition-duration:.06s}
-  .btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:0 0 0 2px var(--cd),0 0 0 4px rgb(var(--glow,29 78 216)/.55)}
+  .btn:hover{box-shadow:0 2px 6px -1px rgb(16 24 40/.2),inset 0 1px 0 rgb(255 255 255/.12)}
+  .btn:active{transform:scale(.985);box-shadow:inset 0 1px 3px rgb(16 24 40/.25);transition-duration:.06s}
+  .btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:0 0 0 2px var(--cd),0 0 0 4px rgb(var(--glow,29 78 216)/.5)}
   .btn.block{@apply flex! w-full}
-  .btn.s{background-image:none;box-shadow:0 1px 2px rgb(16 24 40/.06);@apply border-bd2 bg-cd text-tx2 hover:border-bd2 hover:bg-sub hover:text-tx}
-  .btn.s:hover{box-shadow:0 4px 10px -4px rgb(16 24 40/.18),0 1px 2px rgb(16 24 40/.06)}
+  .btn.s{box-shadow:0 1px 2px rgb(16 24 40/.05);@apply border-bd2 bg-cd font-medium text-tx hover:border-[#b6bdc9] hover:bg-sub}
+  .btn.s:hover{box-shadow:0 1px 3px rgb(16 24 40/.1)}
   .btn.o{--glow:6 118 71;@apply border-ok bg-ok text-onp hover:border-okH hover:bg-okH}
-  .btn.dg{--glow:180 35 24;background-image:none;box-shadow:none;@apply border-ebd bg-cd text-er hover:border-ebd hover:bg-ebg}
-  .btn.dg:hover{box-shadow:0 4px 10px -6px rgb(180 35 24/.45)}
-  .btn.g{background-image:none;box-shadow:none;@apply border-transparent bg-transparent text-tx2 hover:border-transparent hover:bg-track hover:text-tx}
+  .btn.dg{--glow:180 35 24;box-shadow:0 1px 2px rgb(16 24 40/.05);@apply border-ebd bg-cd text-er hover:border-ebd hover:bg-ebg}
+  .btn.dg:hover{box-shadow:0 1px 3px rgb(16 24 40/.1)}
+  .btn.g{box-shadow:none;@apply border-transparent bg-transparent text-tx2 hover:border-transparent hover:bg-track hover:text-tx}
   .btn.s:active,.btn.dg:active,.btn.g:active{box-shadow:inset 0 1px 3px rgb(16 24 40/.14)}
   .btn.sm{@apply min-h-11 px-3 text-sm compact:min-h-8 compact:text-[13px]}
   .btn.lg{@apply min-h-13 text-base compact:min-h-11 compact:text-[15px]}
   .btn.icon{@apply w-11 flex-none px-0 compact:w-9}
   .btn[aria-busy=true]{@apply pointer-events-none;cursor:progress;opacity:.9}
-  .btn>svg{transition:transform .2s cubic-bezier(.2,.8,.2,1)} .btn:hover>svg{transform:scale(1.08)}
+  .btn>svg{flex:none}
   .spin{@apply inline-block size-4 flex-none animate-spin rounded-full border-2 border-current border-t-transparent}
   /* pemutar muncul hanya bila aksi benar-benar lama */
   .btn>.spin{animation:spin 1s linear infinite,appear .2s .15s both}
@@ -95,31 +104,35 @@
   .cd.flush{@apply overflow-hidden p-0 compact:p-0}
   .cd-h{@apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2}
   .cd.flush>.cd-h{@apply border-b border-bd px-3.5 py-3 compact:px-4}
-  .cd-t{@apply text-sm font-semibold text-tx}
+  .cd-t{@apply text-sm font-semibold text-tx;letter-spacing:-.011em}
   .cd-d{@apply text-[13px] text-mut}
   .cd-b{@apply px-3.5 py-3 compact:px-4}
 
   /* ---- angka ringkas ---- */
   .gr{@apply my-3 grid grid-cols-3 divide-x divide-bd rounded-lg border border-bd bg-sub}
-  .gr>div{@apply min-w-0 px-3 py-2} .gr b{@apply block text-xl leading-tight font-semibold tabular-nums} .gr span{@apply block text-xs text-mut}
-  .bar{@apply my-2 h-1.5 overflow-hidden rounded-full bg-track} .bar i{@apply block h-full rounded-full bg-ok transition-[width] duration-300}
+  .gr>div{@apply min-w-0 px-3 py-2} .gr b{@apply block text-xl leading-tight font-semibold tabular-nums;letter-spacing:-.022em} .gr span{@apply block text-xs font-medium text-mut}
+  .bar{@apply my-2 h-1.5 overflow-hidden rounded-full bg-track} .bar i{@apply block h-full rounded-full bg-pri transition-[width] duration-300}
 
   /* ---- lencana & peringatan ---- */
-  .tg{@apply inline-flex items-center gap-1 rounded-md border border-bd bg-sub px-1.5 py-px align-middle text-xs leading-[18px] font-semibold whitespace-nowrap text-tx2}
-  .tg.ok{@apply border-okbd bg-okbg text-ok} .tg.ip{@apply border-pbd bg-pbg text-pri} .tg.od{@apply border-ebd bg-ebg text-er} .tg.w{@apply border-wbd bg-wbg text-wa}
-  .al{@apply mb-3 flex items-start gap-2.5 rounded-lg border border-wbd bg-wbg px-3 py-2.5 text-[13px] leading-snug text-wa}
-  .al>svg{@apply mt-px size-4 flex-none}
-  .al.er{@apply border-ebd bg-ebg text-er} .al.in{@apply border-pbd bg-pbg text-tx2} .al.in>svg{@apply text-pri}
-  .al.ok{@apply border-okbd bg-okbg text-tx2} .al.ok>svg{@apply text-ok}
+  /* Status = netral + titik warna kecil. Warna hidup hanya di titik; teks tetap abu tua supaya tenang dan terbaca. */
+  .tg{@apply inline-flex items-center gap-1.5 rounded-md bg-(--chip) px-2 py-px align-middle text-xs leading-[19px] font-medium whitespace-nowrap text-tx2;letter-spacing:-.003em}
+  .tg::before{content:none;@apply size-1.5 flex-none rounded-full}
+  .tg.ok::before,.tg.ip::before,.tg.od::before,.tg.w::before{content:""}
+  .tg.ok::before{background:var(--ok-d)} .tg.ip::before{background:var(--pri-d)} .tg.od::before{background:var(--er-d)} .tg.w::before{background:var(--wa-d)}
+  /* pesan: permukaan tipis, teks netral, hanya ikon yang berwarna */
+  .al{@apply mb-3 flex items-start gap-2.5 rounded-lg border border-wbd bg-wbg px-3 py-2.5 text-[13px] leading-snug text-tx2}
+  .al>svg{@apply mt-px size-4 flex-none text-wa}
+  .al.er{@apply border-ebd bg-ebg} .al.er>svg{@apply text-er}
+  .al.in{@apply border-bd bg-sub} .al.in>svg{@apply text-pri}
+  .al.ok{@apply border-okbd bg-okbg} .al.ok>svg{@apply text-ok}
 
   /* ---- notifikasi ---- */
   .note{@apply flex flex-col gap-0.5 rounded-3xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .22s cubic-bezier(.2,.8,.2,1)}
   .note-h{@apply mb-0.5 flex items-center gap-1.5 text-xs font-medium text-mut}
   .note-i{@apply grid size-5 flex-none place-items-center rounded-full bg-pri text-white}
   .note.ok .note-i{@apply bg-ok} .note.wa .note-i{@apply bg-wa} .note.er .note-i{@apply bg-er}
-  .note.wa{@apply border-wbd} .note.er{@apply border-ebd}
   .note-x{@apply pointer-events-auto -my-3 -mr-3 ml-auto grid size-11 flex-none cursor-pointer place-items-center rounded-full text-mut hover:bg-sub hover:text-tx}
-  .note-t{@apply block text-[15px] leading-snug font-semibold}
+  .note-t{@apply block text-[15px] leading-snug font-semibold;letter-spacing:-.014em}
   .note-d{@apply line-clamp-3 text-[13px] leading-snug whitespace-pre-line text-mut}
   #palette .pal-i,#palette .pal-i:focus,#palette .pal-i:focus-visible{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:0!important;font-size:16px}
   .note-ac{@apply mt-1.5 flex gap-4}
@@ -136,7 +149,7 @@
   .tr>.dk{display:none}
   button.tr{@apply cursor-pointer bg-cd transition-colors hover:bg-sub active:bg-track focus-visible:-outline-offset-2!}
   @container (min-width:640px){
-    .th{@apply grid w-full items-center gap-x-3 border-b border-bd bg-sub px-4 py-2 text-xs font-semibold text-mut;grid-template-columns:var(--cols)}
+    .th{@apply grid w-full items-center gap-x-3 border-b border-bd bg-sub px-4 py-2 text-[11px] font-semibold tracking-[.045em] text-mut uppercase;grid-template-columns:var(--cols)}
     .tr{grid-template-columns:var(--cols);@apply min-h-12}
     .tr>.end{order:0;justify-self:stretch;text-align:left}
     .tr>.sub{order:0;grid-column:auto}
@@ -166,7 +179,7 @@
   /* baris yang bisa diketuk di luar tabel (mis. daftar pilihan item) */
   .rk{@apply w-full cursor-pointer text-left}
   .pick{@apply flex min-h-12 items-center gap-3 border-b border-bd px-3 py-2 transition-colors last:border-b-0 hover:bg-sub focus-visible:-outline-offset-2!}
-  .ic{@apply inline-grid h-6 min-w-8 place-items-center rounded-md border border-bd bg-sub px-1 text-xs font-semibold text-tx2} .ic.ok{@apply border-okbd bg-okbg text-ok}
+  .ic{@apply inline-grid h-6 min-w-8 place-items-center rounded-md bg-(--chip) px-1 text-xs font-semibold text-tx2} .ic.ok{@apply bg-okbg text-ok}
   .it{@apply border-b border-bd last:border-b-0}
 
   /* ---- pilihan chip ---- */
@@ -220,7 +233,7 @@
   .ov.dlg{@apply z-12 items-center justify-center p-4 md:items-center md:justify-center}
   .dlg .pn{@apply h-auto max-h-[90dvh] max-w-[420px] rounded-xl md:h-auto md:w-full md:rounded-xl;animation:pop .15s ease-out}
 
-  .av{@apply grid size-8 flex-none place-items-center rounded-full bg-pbg text-xs font-semibold text-pri}
+  .av{@apply grid size-8 flex-none place-items-center rounded-full bg-(--chip) text-xs font-semibold text-tx2 ring-1 ring-bd ring-inset}
   .skel{@apply rounded-md bg-track;animation:pulse 1.4s ease-in-out infinite}
 
   /* ---- grafik 7 hari ---- */
@@ -228,7 +241,7 @@
 
   /* ---- tabel angka laporan per area: kolom pertama rata kiri, sisanya rata kanan ---- */
   .kt{@apply w-full border-collapse text-sm tabular-nums}
-  .kt th{@apply border-b border-bd bg-sub px-2 py-2 text-right align-bottom text-xs font-semibold text-mut}
+  .kt th{@apply border-b border-bd bg-sub px-2 py-2 text-right align-bottom text-[11px] font-semibold tracking-[.045em] text-mut uppercase}
   .kt td{@apply border-b border-bd px-2 py-2.5 text-right}
   .kt :is(th,td):first-child{@apply pl-3.5 text-left compact:pl-4}
   .kt :is(th,td):last-child{@apply pr-3.5 compact:pr-4}
