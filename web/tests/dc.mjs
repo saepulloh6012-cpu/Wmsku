@@ -56,4 +56,30 @@ for (let k = 0; k < 4000; k++) {
   q.lines.forEach((l) => assert.equal(Math.round(((stok[l.rack] || 0) - l.act) * 1e6), 0, `stok akhir ${l.rack} == fisik`));
   assert.equal(o.st.length, q.lines.filter((l) => l.diff !== 0).length, "lokasi tanpa selisih tidak ditulis");
 }
-console.log(`Tes DC LULUS (7 contoh + 4.000 DC acak, ${barisTotal} baris adjustment: stok akhir == fisik)`);
+/* 9. siklus bulanan + rekap */
+const L = (rack, sys, act) => ({ rack, sys, act });
+const mk = (id, sku, t, pic, lines, o = {}) => ({ id, sku, item: "Item " + sku, t, pic, name: pic.toUpperCase(), lines, w: 1, m: 1, ...o });
+assert.equal(A.monthKey("2026-12-15T05:00:00"), "2026-12"); assert.equal(A.shiftMonth("2026-12", 1), "2027-01"); assert.equal(A.shiftMonth("2026-01", -1), "2025-12"); assert.equal(A.shiftMonth("2026-03", -1), "2026-02");
+assert.match(A.monthLabel("2026-11"), /November 2026/);
+assert.equal(A.daysLeft(new Date(2026, 11, 31)), 1); assert.equal(A.daysLeft(new Date(2026, 11, 1)), 31); assert.equal(A.daysLeft(new Date(2026, 1, 10)), 19);
+const list = [
+  mk("a", "S1", "2026-11-10T03:00:00", "p1", [L("A", 10, 10)]),                              /* sesuai */
+  mk("b", "S2", "2026-11-11T03:00:00", "p1", [L("A", 10, 8), L("B", 5, 5)]),                  /* selisih −2 */
+  mk("c", "S3", "2026-11-12T03:00:00", "p2", [L("A", 10, 12), L("B", 5, 3)]),                  /* total 0, lokasi beda */
+  mk("d", "S4", "2026-11-13T03:00:00", "p2", [L("A", 0, 7)]),                                  /* +7 */
+  mk("e", "S2", "2026-11-20T03:00:00", "p2", [L("A", 10, 10), L("B", 5, 5)], {}),              /* DC ulang S2: menggantikan b */
+  mk("f", "S5", "2026-11-14T03:00:00", "p1", [L("A", 3, 0)], { del: 1 }),                       /* dibatalkan */
+  mk("g", "S6", "2026-12-02T03:00:00", "p1", [L("A", 4, 1)]),                                  /* bulan lain */
+];
+list[1].sup = "e";
+let rc = J(A.recap(list, "2026-11"));
+assert.deepEqual([rc.n, rc.ok, rc.lokasi, rc.selisih], [4, 2, 1, 1], "S1 sesuai, S2 (ulang) sesuai, S3 lokasi beda, S4 selisih; dibatalkan dan digantikan tidak dihitung");
+assert.deepEqual([rc.plus, rc.minus, rc.net, rc.abs], [7, 0, 7, 7]); assert.deepEqual(rc.items.map((x) => x.id)[0], "d", "urut selisih terbesar dulu");
+assert.deepEqual(rc.perPic.map((x) => [x.pic, x.n, x.selisih, x.net]), [["p1", 1, 0, 0], ["p2", 3, 1, 7]]);
+assert.equal(J(A.recap(list, "2026-12")).minus, -3); assert.equal(J(A.recap(list, "2027-01")).n, 0);
+assert.equal(A.stateOf(list[2]), "lokasi"); assert.equal(A.stateOf(list[3]), "selisih"); assert.equal(A.stateOf(list[0]), "ok");
+assert.equal(A.lastOf(list, "S2", "2026-11").id, "e", "DC terbaru item untuk peringatan DC ulang"); assert.equal(A.lastOf(list, "S9", "2026-11"), undefined);
+assert.equal(A.needsAdj(list[1]), false, "yang digantikan tidak masuk antrean adjustment"); assert.equal(A.needsAdj(list[2]), true); assert.equal(A.needsAdj(list[4]), false, "DC ulang yang sesuai tanpa adjustment");
+/* item sama dua kali tanpa tanda `sup` (kirim offline): yang terbaru dipakai */
+assert.equal(J(A.recap([mk("x", "Q", "2026-11-01T03:00:00", "p1", [L("A", 1, 0)]), mk("y", "Q", "2026-11-02T03:00:00", "p1", [L("A", 1, 1)])], "2026-11")).ok, 1);
+console.log(`Tes DC LULUS (7 contoh + siklus bulanan/rekap + 4.000 DC acak, ${barisTotal} baris adjustment: stok akhir == fisik)`);

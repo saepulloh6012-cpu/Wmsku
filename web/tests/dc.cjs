@@ -74,6 +74,23 @@ const ok = (m) => console.log("  ✓ " + m);
   /* 5. Supervisor: hanya melihat */
   { const { ctx, p } = await open(state, "Sari", { width: 1280, height: 800 });
     assert.equal(await p.locator('[data-act="dc-start"]').count(), 0, "tanpa tombol Mulai DC"); assert.equal(await p.locator("#dc-adj").count(), 0); assert.equal(await p.locator("#dc-list [data-dc-id]").count(), 1, "melihat hasil tim"); ok("Supervisor: hanya melihat hasil DC"); await ctx.close(); }
+  /* 5b. siklus bulanan: DC ulang menggantikan, rekap bulanan */
+  { const { ctx, p, errs, dlg, ls } = await open(seed(RACKS), "Andi");
+    await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit");
+    await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.fill('input[aria-label="Jumlah di G-09"]', "18"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200); await dlg("Simpan DC"); await p.waitForTimeout(250);
+    assert.match(await p.locator('[data-dc="cycle"]').innerText(), /Siklus .* hari lagi · 1 item sudah di-DC/);
+    await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForTimeout(250);
+    assert.match(await p.locator(".dlg").innerText(), /sudah di-DC bulan ini[\s\S]*MENGGANTIKAN/); await dlg("DC ulang"); await p.waitForSelector("#dc-edit");
+    await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.press('input[aria-label="Jumlah di G-08"]', "Enter"); assert.equal(await p.evaluate(() => document.activeElement.getAttribute("aria-label")), "Jumlah di G-09", "Enter pindah ke lokasi berikutnya");
+    await p.fill('input[aria-label="Jumlah di G-09"]', "20"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200); await dlg("Simpan DC"); await p.waitForTimeout(300);
+    const dc = (await ls()).dc; assert.equal(dc.length, 2); assert.equal(dc.filter((c) => c.sup).length, 1, "yang lama ditandai digantikan"); assert.equal(dc.find((c) => c.sup).sup, dc.find((c) => !c.sup).id);
+    await p.click('#dc-list [role=radio]:has-text("Semua"), #dc-list button:has-text("Semua")'); await p.waitForTimeout(150); assert.match(await p.locator("#dc-list").innerText(), /Digantikan DC ulang/);
+    await p.click('button:has-text("Rekap bulanan")'); await p.waitForSelector("#dc-recap");
+    assert.equal(await p.locator('[data-dc="r-n"]').innerText(), "1", "rekap memakai DC terbaru saja"); assert.equal(await p.locator('[data-dc="r-ok"]').innerText(), "1"); assert.equal(await p.locator('[data-dc="r-sel"]').innerText(), "0");
+    assert.equal(await p.locator('[data-act="dc-next"]').isDisabled(), true, "tidak bisa maju melewati bulan ini");
+    await p.click('[data-act="dc-prev"]'); await p.waitForTimeout(150); assert.match(await p.locator("#dc-month").innerText(), /Siklus selesai/); assert.match(await p.locator("#dc-recap").innerText(), /Belum ada DC di bulan ini/);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(errs, []); ok("siklus bulanan: DC ulang menggantikan, rekap bulan ini dan bulan lalu"); await ctx.close(); }
   /* 6. HP tanpa geser horizontal */
   { const { ctx, p } = await open(seed(RACKS), "Andi", { width: 360, height: 640 });
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit"); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "tanpa scroll horizontal di 360 px"); ok("layar 360 px: tanpa geser horizontal"); await ctx.close(); }

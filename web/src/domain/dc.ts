@@ -7,7 +7,7 @@
 import type { DcCheck, DcLine, Rack } from "../lib/types.ts";
 import { buildFrom, type AdjEntry } from "./adjust.ts";
 import type { conf } from "./derive.ts";
-import { r6 } from "../lib/util.ts";
+import { r6, ymd } from "../lib/util.ts";
 
 /* kode lokasi diseragamkan: huruf besar, tanpa spasi (A1-03-A) */
 export const rackKey = (s: unknown) => String(s ?? "").trim().toUpperCase().replace(/\s+/g, "");
@@ -44,7 +44,7 @@ export function summary(c: Pick<DcCheck, "lines">) {
   return { sys, act, diff: r6(act - sys), beda: c.lines.filter((l) => diffOf(l) !== 0).length };
 }
 /* perlu adjustment = ada lokasi dengan selisih, belum ditandai di-upload, tidak dibatalkan */
-export const needsAdj = (c: DcCheck) => !c.del && !c.up && summary(c).beda > 0;
+export const needsAdj = (c: DcCheck) => !c.del && !c.sup && !c.up && summary(c).beda > 0;
 /* baris adjustment per lokasi; semuanya tipe "stock" (item benar, qty beda → Keterangan ketS) */
 export const dcEntries = (list: DcCheck[]): [string, AdjEntry][] =>
   list.flatMap((c) => c.lines.filter((l) => diffOf(l) !== 0).map((l): [string, AdjEntry] => [l.rack, { type: "stock", rows: [{ sku: c.sku, sys: +l.sys, act: +l.act }] }]));
@@ -59,3 +59,34 @@ export function validDc(x: any): x is DcCheck {
   return !!x && typeof x.id === "string" && typeof x.t === "string" && !isNaN(Date.parse(x.t)) && typeof x.sku === "string" && x.sku !== "" && Array.isArray(x.lines)
     && x.lines.every((l: any) => l && typeof l.rack === "string" && Number.isFinite(+l.sys) && Number.isFinite(+l.act));
 }
+
+/* ---- siklus bulanan ----
+   Siklus DC = satu bulan kalender. Satu item cukup di-DC sekali per siklus; DC ulang pada bulan yang sama MENGGANTIKAN yang lama (yang lama tetap tersimpan, ditandai "digantikan",
+   tidak masuk rekap maupun antrean adjustment). Rekap memakai hasil terbaru tiap item. */
+export const monthKey = (t: number | string | Date) => ymd(t).slice(0, 7);
+export const monthLabel = (k: string) => new Date(k + "-15T12:00:00").toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+export const shiftMonth = (k: string, n: number) => { const [y, m] = k.split("-").map(Number); return monthKey(new Date(y, m - 1 + n, 15)); };
+/* sisa hari siklus (termasuk hari ini) */
+export const daysLeft = (now = new Date()) => new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+export type DcState = "ok" | "lokasi" | "selisih";
+/* selisih = total fisik ≠ QAD; lokasi = total sama tetapi ada lokasi yang berbeda; ok = semua cocok */
+export const stateOf = (c: Pick<DcCheck, "lines">): DcState => { const s = summary(c); return s.diff !== 0 ? "selisih" : s.beda > 0 ? "lokasi" : "ok"; };
+/* DC yang masih berlaku di bulan itu: tidak dibatalkan, tidak digantikan; bila item sama muncul lagi, yang terbaru */
+export function liveIn(list: DcCheck[], key: string): DcCheck[] {
+  const m = new Map<string, DcCheck>();
+  for (const c of list) { if (c.del || c.sup || monthKey(c.t) !== key) continue; const o = m.get(c.sku); if (!o || c.t > o.t) m.set(c.sku, c); }
+  return [...m.values()];
+}
+export interface DcRecap { key: string; items: DcCheck[]; n: number; ok: number; lokasi: number; selisih: number; plus: number; minus: number; net: number; abs: number; perPic: { pic: string; name: string; n: number; selisih: number; net: number }[] }
+export function recap(list: DcCheck[], key: string): DcRecap {
+  const items = liveIn(list, key).sort((a, b) => Math.abs(summary(b).diff) - Math.abs(summary(a).diff) || (a.item < b.item ? -1 : 1));
+  let ok = 0, lokasi = 0, selisih = 0, plus = 0, minus = 0; const pp = new Map<string, DcRecap["perPic"][number]>();
+  for (const c of items) {
+    const st = stateOf(c), d = summary(c).diff; if (st === "ok") ok++; else if (st === "lokasi") lokasi++; else selisih++;
+    if (d > 0) plus = r6(plus + d); else if (d < 0) minus = r6(minus + d);
+    const e = pp.get(c.pic) || { pic: c.pic, name: c.name, n: 0, selisih: 0, net: 0 }; e.n++; if (st === "selisih") e.selisih++; e.net = r6(e.net + d); pp.set(c.pic, e);
+  }
+  return { key, items, n: items.length, ok, lokasi, selisih, plus, minus, net: r6(plus + minus), abs: r6(plus - minus), perPic: [...pp.values()].sort((a, b) => (a.name < b.name ? -1 : 1)) };
+}
+/* DC terbaru item ini pada bulan itu (untuk peringatan "sudah di-DC bulan ini") */
+export const lastOf = (list: DcCheck[], sku: string, key: string) => liveIn(list, key).find((c) => c.sku === sku);
