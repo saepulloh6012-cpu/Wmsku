@@ -15,7 +15,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   await p.route("**/*", (r) => { const u = r.request().url(); if (u === "https://app.test/") return r.fulfill({ contentType: "text/html", body: HTML }); if (u.includes("xlsx")) return r.fulfill({ contentType: "text/javascript", body: XLSX }); return r.abort(); });
   await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
   await p.goto("https://app.test/"); await p.waitForSelector("#nav", { timeout: 15000 }).catch(async () => { await p.selectOption("#lg-user", { label: "Boss" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); });
-  const tab = async (t) => { await p.locator(`#nav [data-tab="${t}"]:visible`).first().click(); await p.waitForTimeout(250); };
+  const tab = async (t) => { await (async (P, t) => { const nav = P.locator(`#nav [data-tab="${t}"]:visible`); if (await nav.count()) await nav.first().click(); else { await P.locator('header [data-act="menu"]').click(); await P.locator(`#drawer [data-tab="${t}"]`).click(); } })(p, t); await p.waitForTimeout(250); };
   const ls = () => p.evaluate(() => JSON.parse(localStorage.getItem("so_rak_v3")));
   await tab("data");
   /* 1. Unduh Excel saja: tidak mengubah data */

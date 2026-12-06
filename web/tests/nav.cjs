@@ -20,7 +20,7 @@ const EXPECT = { Admin: ["Monitor", "Dashboard", "Selisih", "Adjustment", "Rak",
     const nb = await box("#nav"); assert.ok(nb, `${tag}: nav ada`);
     if (phone) {
       assert.ok(Math.abs(nb.y + nb.height - h) < 1 && nb.width >= w - 1, `${tag}: bilah di bawah, selebar layar`);
-      const labels = await p.locator("#nav button:visible").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label"))); assert.deepEqual(labels, tabs.slice(0, tabs.length <= 5 ? 5 : 4), `${tag}: bilah bawah maks. 4 tab utama (peran dengan 5 menu menampilkan semuanya)`);
+      const labels = await p.locator("#nav button:visible").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label"))); assert.deepEqual(labels, tabs.filter((x) => x !== "Adjustment").slice(0, 4), `${tag}: bilah bawah maks. 4 tab utama (tanpa Adjustment, yang ada di drawer)`);
       assert.equal(await p.locator('[data-act="nav-toggle"]').isVisible(), false, `${tag}: tanpa toggle sidebar di HP`);
       assert.equal(await p.locator("#nav").evaluate((e) => getComputedStyle(e).backgroundColor), "rgb(255, 255, 255)", `${tag}: bilah bawah putih`);
       for (const b of await p.locator("#nav button:visible").all()) { const bb = await b.boundingBox(); assert.ok(bb.height >= 48 && bb.width >= 48, `${tag}: target sentuh >= 48px (${bb.width}x${bb.height})`); }
@@ -37,7 +37,7 @@ const EXPECT = { Admin: ["Monitor", "Dashboard", "Selisih", "Adjustment", "Rak",
       const lastK = await p.locator("#drawer [data-tab]").last().getAttribute("data-tab"), lastL = tabs[tabs.length - 1];
       await p.locator("#drawer [data-tab]").last().click(); await p.waitForTimeout(200);
       assert.equal(await p.locator("#drawer").count(), 0, `${tag}: drawer tertutup setelah pilih`); assert.match(await p.locator("header").innerText(), new RegExp(lastL), `${tag}: pindah ke ${lastL}`);
-      if (tabs.length > (tabs.length <= 5 ? 5 : 4)) assert.equal(await p.locator("#nav button:visible[aria-current=page]").count(), 0, `${tag}: tab di luar bilah tidak menandai bilah bawah`);
+      if (!tabs.filter((x) => x !== "Adjustment").slice(0, 4).includes(lastL)) assert.equal(await p.locator("#nav button:visible[aria-current=page]").count(), 0, `${tag}: tab di luar bilah tidak menandai bilah bawah`);
       await p.click('#nav [data-tab="' + (role === "PIC" ? "home" : "mon") + '"]'); await p.waitForTimeout(100);
     } else {
       assert.ok(nb.x === 0 && Math.abs(nb.height - h) < 1 && nb.width < 300, `${tag}: sidebar kiri penuh tinggi`);

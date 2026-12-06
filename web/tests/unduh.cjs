@@ -23,7 +23,7 @@ async function buka(browser, ua, share, desktop) {
     const f = resolve(DIST, "." + (u.pathname === "/" ? "/index.html" : u.pathname)); if (!f.startsWith(DIST) || !existsSync(f)) return r.fulfill({ status: 404, body: "" });
     return r.fulfill({ contentType: TYPE[extname(f)] || "application/octet-stream", body: readFileSync(f) });
   });
-  await p.goto("https://app.test/"); await p.waitForSelector("#nav"); await p.locator('#nav [data-tab="adj"]:visible').first().click(); await p.waitForSelector("[data-grp]"); await p.locator("[data-grp] > button").first().click(); await p.waitForSelector('[data-dl="st"]');
+  await p.goto("https://app.test/"); await p.waitForSelector("#nav"); await (async () => { if (await p.locator('#nav [data-tab="adj"]:visible').count()) await p.locator('#nav [data-tab="adj"]:visible').first().click(); else { await p.click('header [data-act="menu"]'); await p.click('#drawer [data-tab="adj"]'); } })(); await p.waitForSelector("[data-grp]"); await p.locator("[data-grp] > button").first().click(); await p.waitForSelector('[data-dl="st"]');
   return { ctx, p, errs };
 }
 (async () => {

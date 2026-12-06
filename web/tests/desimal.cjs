@@ -13,7 +13,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   await p.route("**/*", (r) => (r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort()));
   await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
   await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: "Andi" }); await p.click("#lg-go"); await p.waitForSelector("#nav");
-  const tab = async (t) => { await p.locator(`#nav [data-tab="${t}"]:visible`).first().click(); await p.waitForTimeout(250); };
+  const tab = async (t) => { await (async (P, t) => { const nav = P.locator(`#nav [data-tab="${t}"]:visible`); if (await nav.count()) await nav.first().click(); else { await P.locator('header [data-act="menu"]').click(); await P.locator(`#drawer [data-tab="${t}"]`).click(); } })(p, t); await p.waitForTimeout(250); };
   const open = async (c) => { await tab("rak"); await p.locator('[aria-label="Status SO"] button:has-text("Semua")').click(); await p.locator(`[data-rack="${c}"]`).click(); await p.waitForSelector("#shc"); await p.waitForTimeout(300); };
   const save = async () => { await p.click('[data-act="saveRack"]'); await p.waitForTimeout(300); };
   const last = (c) => p.evaluate((c) => JSON.parse(localStorage.getItem("so_rak_v3")).log.filter((e) => e.rack === c).at(-1), c);

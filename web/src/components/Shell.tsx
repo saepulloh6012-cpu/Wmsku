@@ -82,7 +82,8 @@ export function Header() {
     </header>
   );
 }
-const MAXBAR = 4; /* bilah bawah di HP maksimal 4 tab utama (peran dengan 5 menu, mis. PIC, menampilkan semuanya); semua menu ada di drawer lewat tombol ☰ di bilah atas */
+const MAXBAR = 4; /* bilah bawah di HP: maksimal 4 tab utama, tanpa Adjustment (menu itu ada di drawer lewat tombol ☰ di bilah atas, dan di sidebar tablet/desktop) */
+const barTabs = (tabs: [IconName, string][]) => tabs.filter((t) => t[0] !== "adj").slice(0, MAXBAR).map((t) => t[0]);
 function RailBtn({ label, icon, onClick, expanded }: { label: string; icon: IconName; onClick: () => void; expanded: boolean }) {
   return (
     <button type="button" aria-label={label} aria-expanded={expanded} aria-controls="nav-items" data-act="nav-toggle" onClick={onClick} className="grid size-11 flex-none cursor-pointer place-items-center rounded-lg text-mut transition-colors hover:bg-bg hover:text-tx compact:size-9">
@@ -96,7 +97,7 @@ const startsGroup = (role: Role, k: string) => role === "admin" && k === "data";
 const Count = ({ n, cls }: { n: number; cls: string }) => <em className={`min-w-4.5 rounded-full bg-er px-1 text-center text-[11px] leading-4.5 font-semibold not-italic tabular-nums text-onp ${cls}`}>{n}</em>;
 /* HP: bilah tab di bawah (maks. 4 tab utama) + drawer menu penuh dari bilah atas (☰). Tablet/desktop: sidebar kiri (rail ikon+label, bisa dilebarkan). Satu elemen <nav>, tampilan dibedakan CSS. */
 export function Nav({ role, badge }: { role: Role; badge: number }) {
-  const open = S.nav, tabs = tabsOf(role);
+  const open = S.nav, tabs = tabsOf(role), bar = barTabs(tabs);
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key === "Escape" && !UI.dlg && !S.sheet && S.nav && !isWide()) setNav(false); };
     document.addEventListener("keydown", f); return () => document.removeEventListener("keydown", f);
@@ -115,8 +116,8 @@ export function Nav({ role, badge }: { role: Role; badge: number }) {
           ) : <RailBtn label="Buka menu" icon="menu" expanded={false} onClick={() => setNav(true)} />}
         </div>
         <div id="nav-items" className={`flex w-full flex-1 flex-row items-stretch md:flex-col md:gap-0.5 md:overflow-y-auto ${open ? "md:p-2" : "md:px-1 md:py-2"}`}>
-          {tabs.map(([k, l], i) => {
-            const on = S.tab === k, b = badgeOf(k), hide = i >= (tabs.length <= 5 ? 5 : MAXBAR);
+          {tabs.map(([k, l]) => {
+            const on = S.tab === k, b = badgeOf(k), hide = !bar.includes(k);
             return (
               <div key={k} className="contents">
                 {startsGroup(role, k) && <hr aria-hidden="true" className="mx-2 my-1.5 hidden border-bd md:block" />}

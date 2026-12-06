@@ -76,7 +76,7 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
   }
   const connect = async (p, email = "tim@contoh.com", pass = PASS) => { await p.fill("#cl-email", email); await p.fill("#cl-pass", pass); await p.click("#cl-go"); };
   const login = async (p, who) => { await until(async () => (await p.locator("#lg-user option", { hasText: who }).count()) > 0, `pilihan ${who} muncul`); await p.selectOption("#lg-user", { label: who }); await p.click("#lg-go"); await p.waitForSelector("#nav"); };
-  const tab = (p, t) => p.locator(`#nav [data-tab="${t}"]:visible`).first().click();
+  const tab = async (P, t) => { const nav = P.locator(`#nav [data-tab="${t}"]:visible`); if (await nav.count()) await nav.first().click(); else { await P.locator('header [data-act="menu"]').click(); await P.locator(`#drawer [data-tab="${t}"]`).click(); } };
   const so = async (p, code) => { await tab(p, "rak"); await p.locator('[aria-label="Status SO"] button:has-text("Semua")').click(); await p.locator(`[data-rack="${code}"]`).click(); await p.waitForSelector("#shc"); await p.waitForTimeout(300); await p.click('[data-act="allok"]'); await p.waitForTimeout(200); };
   const total = async (p) => (await p.locator("#kpi-sum tbody tr").last().innerText()).replace(/\s+/g, " ");
   const logged = async () => (await serverDocs()).filter((d) => d.path.startsWith("so_log/")).flatMap((d) => d.data.entries.map((e) => e.rack)).sort();

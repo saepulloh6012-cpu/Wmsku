@@ -17,7 +17,7 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
     await p.route("**/*", (r) => r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort());
     await p.goto("https://app.test/"); await p.selectOption("#lg-user", { label: "Encup" }); await p.click("#lg-go"); await p.waitForSelector("#nav");
-    const tab = (t) => p.locator(`#nav [data-tab="${t}"]:visible`).first().click();
+    const tab = (t) => (async (P, t) => { const nav = P.locator(`#nav [data-tab="${t}"]:visible`); if (await nav.count()) await nav.first().click(); else { await P.locator('header [data-act="menu"]').click(); await P.locator(`#drawer [data-tab="${t}"]`).click(); } })(p, t);
     const open = async (c) => { await tab("rak"); await p.locator('[aria-label="Status SO"] button:has-text("Semua")').click(); await p.locator(`[data-rack="${c}"]`).click(); await p.waitForSelector("#shc"); await p.waitForTimeout(300); /* panel meluncur 0,2 dtk */ };
     const add = async (code) => { await p.getByRole("button", { name: /Barang lain/ }).click(); await p.locator(`[data-pick="${code}"]`).click(); await p.waitForTimeout(120); };
     const inputs = () => p.locator("#shc input[type=number]").evaluateAll((l) => l.map((e) => [e.id, e.value]));
