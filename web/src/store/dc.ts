@@ -13,9 +13,9 @@ import { flush } from "./sync.ts";
 import { freshOrReload, saveFile, sheetFile } from "./files.ts";
 
 /* ---- draf (bertahan saat pindah halaman / muat ulang) ---- */
-export interface DcDraft { sku: string; item: string; rows: { rack: string; val: string; wms: boolean }[] }
+export interface DcDraft { sku: string; item: string; qad: string; rows: { rack: string; val: string; wms: boolean }[] }
 const DK = DEMO ? "so_dc_draft_demo" : "so_dc_draft";
-const loadDraft = (): DcDraft | null => { try { const d = JSON.parse(localStorage.getItem(DK) as string); return d && typeof d.sku === "string" && Array.isArray(d.rows) ? d : null; } catch { return null; } };
+const loadDraft = (): DcDraft | null => { try { const d = JSON.parse(localStorage.getItem(DK) as string); return d && typeof d.sku === "string" && Array.isArray(d.rows) ? { ...d, qad: typeof d.qad === "string" ? d.qad : "" } : null; } catch { return null; } };
 export const DR: { d: DcDraft | null } = { d: loadDraft() };
 const keep = () => { try { if (DR.d) localStorage.setItem(DK, JSON.stringify(DR.d)); else localStorage.removeItem(DK); } catch { /* abaikan */ } };
 
@@ -25,7 +25,7 @@ export const dcAll = (): DcCheck[] => mergeDc(D.dc, R.dc);
 export const wmsVersion = () => Math.max(0, ...Object.values(D.rackUpd).map((v) => +v || 0));
 export const dcStale = (c: DcCheck) => !!c.w && c.w !== wmsVersion();
 export const dcWms = () => (DR.d ? wmsOf(D.racks, DR.d.sku) : {});
-export const dcCalc = () => (DR.d ? calc(dcWms(), DR.d.rows, allRacks()) : null);
+export const dcCalc = () => (DR.d ? calc(dcWms(), DR.d.rows, allRacks(), DR.d.qad) : null);
 
 export async function startDc() {
   if (!me() || me()!.role === "supervisor") return;
@@ -40,32 +40,36 @@ export async function startDc() {
   const prev = lastOf(dcAll(), sku, monthKey(Date.now()));
   if (prev && !(await ask(`${item} sudah di-DC bulan ini oleh ${prev.name} (${summary(prev).diff ? "selisih " + summary(prev).diff : "sesuai"}).\nDC ulang akan MENGGANTIKAN hasil sebelumnya di rekap bulan ini.`, { ok: "DC ulang", danger: true }))) return;
   const wms = wmsOf(D.racks, sku), racks = Object.keys(wms);
-  DR.d = { sku, item, rows: racks.map((rack) => ({ rack, val: "", wms: true })) }; keep(); S.msg = ""; repaint();
-  if (!racks.length) notify("wa", "Item tidak ada di data WMS", { detail: "Stok sistem 0. Tambahkan lokasi tempat barang ditemukan.", key: "dc" });
+  /* QAD diketik manual; usulan awal = total stok WMS item ini (bisa diubah). Rak dipilih sendiri oleh pengguna. */
+  const tot = racks.reduce((a, k) => a + wms[k], 0);
+  DR.d = { sku, item, qad: racks.length ? String(Math.round(tot * 1e6) / 1e6) : "", rows: [] }; keep(); S.msg = ""; repaint();
 }
 const upd = (f: (d: DcDraft) => void) => { if (!DR.d) return; f(DR.d); keep(); repaint(); };
+export const setDcQad = (v: string) => upd((d) => { d.qad = v; });
+export const addDcRack = (rack: string) => upd((d) => { if (!d.rows.some((r) => r.rack === rack)) d.rows.push({ rack, val: "", wms: true }); });
 export const setDcVal = (i: number, v: string) => upd((d) => { if (d.rows[i]) d.rows[i].val = v; });
 export const setDcRack = (i: number, v: string) => upd((d) => { if (d.rows[i] && !d.rows[i].wms) d.rows[i].rack = v; });
 export const addDcRow = () => { upd((d) => { d.rows.push({ rack: "", val: "", wms: false }); }); setTimeout(() => (document.querySelector("[data-dc-new]:last-of-type") as HTMLInputElement | null)?.focus(), 50); };
-export const delDcRow = (i: number) => upd((d) => { if (d.rows[i] && !d.rows[i].wms) d.rows.splice(i, 1); });
+export const delDcRow = (i: number) => upd((d) => { if (d.rows[i]) d.rows.splice(i, 1); });
 export async function cancelDc() {
   if (!DR.d) return;
-  if (DR.d.rows.some((r) => r.val !== "") && !(await ask("Buang hitungan DC ini? Isian yang sudah diketik hilang.", { ok: "Buang", danger: true }))) return;
+  if ((DR.d.rows.some((r) => r.val !== "") || DR.d.qad !== "") && !(await ask("Buang hitungan DC ini? Isian yang sudah diketik hilang.", { ok: "Buang", danger: true }))) return;
   DR.d = null; keep(); repaint();
 }
 export async function saveDc() {
   const d = DR.d, p = me(); if (!d || !p || p.role === "supervisor") return;
   const c = dcCalc()!; if (c.err) { notify("er", "Belum bisa disimpan", { detail: c.err, key: "dc" }); return; }
-  if (!c.lines.some((l) => !l.unc)) { notify("er", "Belum ada hitungan", { detail: "Isi jumlah minimal satu lokasi. Ketuk Kosong bila memang tidak ada barangnya.", key: "dc" }); return; }
+  if (!c.lines.some((l) => !l.unc)) { notify("er", "Belum ada hitungan", { detail: "Pilih rak, lalu isi jumlah fisiknya. Ketuk Kosong bila rak itu memang tidak ada barangnya.", key: "dc" }); return; }
   const asing = c.lines.filter((l) => !l.known).map((l) => l.rack);
   if (asing.length && !(await ask(`Lokasi ini tidak ada di data WMS: ${asing.join(", ")}.\nTetap dipakai? Stok sistemnya dianggap 0, jadi hasilnya + (tambah stok).`, { ok: "Tetap pakai" }))) return;
   const unc = c.lines.filter((l) => l.unc);
   const fmt = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
   const pesan = `Simpan DC ${d.item}?\nFisik ${c.act} · QAD ${c.sys} · Selisih ${fmt(c.diff)}${c.beda ? ` · ${c.beda} lokasi beda` : ""}.`
-    + (unc.length ? `\n\n${unc.length} lokasi WMS belum dihitung dianggap KOSONG (0): ${unc.map((l) => `${l.rack} (sistem ${l.sys})`).join(", ")}.` : "");
+    + (unc.length ? `\n\n${unc.length} rak dipilih tapi jumlahnya kosong, dianggap 0: ${unc.map((l) => l.rack).join(", ")}.` : "")
+    + (c.sys !== c.wmsTot && c.wmsTot ? `\n\nQAD yang diketik (${c.sys}) beda dari total stok WMS (${c.wmsTot}).` : "");
   if (!(await ask(pesan, { ok: "Simpan DC" }))) return;
   if (DR.d !== d) return;
-  const x: DcCheck = { id: D.dev + "-" + rid(), t: new Date().toISOString(), pic: p.id, name: p.name, sku: d.sku, item: d.item, lines: c.lines.map((l) => ({ rack: l.rack, sys: l.sys, act: l.act })), w: wmsVersion(), m: Date.now(), s: 0 };
+  const x: DcCheck = { id: D.dev + "-" + rid(), t: new Date().toISOString(), pic: p.id, name: p.name, sku: d.sku, item: d.item, qad: c.sys, lines: c.lines.map((l) => ({ rack: l.rack, sys: l.sys, act: l.act })), w: wmsVersion(), m: Date.now(), s: 0 };
   const lama = dcAll().filter((y) => y.sku === x.sku && !y.del && !y.sup && !y.up && monthKey(y.t) === monthKey(x.t)).map((y) => y.id);
   (D.dc ||= []).push(x); DR.d = null; keep(); emit(); save(true); flush();
   lama.forEach((id) => ubah(id, (n) => { n.sup = x.id; })); /* DC ulang bulan ini menggantikan yang lama (yang sudah di-upload tetap berlaku) */

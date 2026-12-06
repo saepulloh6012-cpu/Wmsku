@@ -1,8 +1,8 @@
 /* DC (Daily Check). Murni hitungan, tanpa DOM/penyimpanan, supaya bisa dites langsung (tests/dc.mjs).
    Aturan:
-   - QAD = total stok WMS item itu di SEMUA lokasi pada data hasil import. Fisik = jumlah hitungan di semua lokasi.
-   - Lokasi WMS yang menyimpan item tetapi tidak dihitung dianggap 0 (fisik kosong); pengguna diminta mengonfirmasi sebelum menyimpan.
-   - Adjustment dibuat per lokasi: Qty = fisik − stok WMS lokasi itu (− / +), pada berkas Stock yang sama dengan SO rak (template WMS tidak berubah).
+   - QAD = total stok sistem item itu, DIKETIK MANUAL oleh pengguna (usulan awalnya: total stok WMS item itu). Fisik = jumlah hitungan di rak yang DIPILIH pengguna.
+   - Rak dipilih bebas; rak WMS yang tidak dipilih tidak dianggap kosong (hanya diberi tahu). Rak yang dipilih tetapi jumlahnya dikosongkan dianggap 0 setelah dikonfirmasi.
+   - Selisih utama = Fisik − QAD (total). Adjustment dibuat per rak yang dihitung: Qty = fisik − stok WMS rak itu (− / +), pada berkas Stock yang sama dengan SO rak (template WMS tidak berubah).
      Lokasi tanpa selisih tidak ditulis. Selisih total 0 tetapi lokasi berbeda tetap menghasilkan baris (+/−) karena stok WMS dicatat per lokasi. */
 import type { DcCheck, DcLine, Rack } from "../lib/types.ts";
 import { buildFrom, type AdjEntry } from "./adjust.ts";
@@ -23,9 +23,10 @@ export function wmsOf(racks: Record<string, Rack>, sku: string): Record<string, 
 }
 export interface DcRowIn { rack: string; val: string | number | undefined }
 export interface DcCalcLine extends DcLine { diff: number; unc: boolean; known: boolean }
-export interface DcCalc { lines: DcCalcLine[]; sys: number; act: number; diff: number; beda: number; unc: number; err: string }
+export interface DcCalc { lines: DcCalcLine[]; sys: number; act: number; diff: number; beda: number; unc: number; err: string; wmsTot: number; skip: { rack: string; sys: number }[] }
 /* val kosong ("") = belum dihitung. Lokasi dobel / jumlah tidak valid dilaporkan lewat err (berisi pesan pertama); lines tetap diisi supaya tampilan hidup. */
-export function calc(wms: Record<string, number>, rows: DcRowIn[], allRacks: Record<string, unknown> = {}): DcCalc {
+/* qad: total stok sistem yang diketik pengguna ("" = belum diisi); undefined = pakai total WMS */
+export function calc(wms: Record<string, number>, rows: DcRowIn[], allRacks: Record<string, unknown> = {}, qad?: string | number): DcCalc {
   const seen = new Set<string>(); let err = "";
   const lines: DcCalcLine[] = rows.map((r) => {
     const rack = rackKey(r.rack), s = String(r.val ?? "").trim().replace(",", "."), unc = s === "", act = unc ? 0 : Number(s);
@@ -35,14 +36,16 @@ export function calc(wms: Record<string, number>, rows: DcRowIn[], allRacks: Rec
     const sys = wms[rack] || 0, a = Number.isFinite(act) && act >= 0 ? r6(act) : 0;
     return { rack, sys, act: a, diff: r6(a - sys), unc, known: rack in allRacks };
   });
-  /* lokasi WMS yang belum ada barisnya ikut ditampilkan sebagai belum dihitung */
-  Object.entries(wms).forEach(([rack, sys]) => { if (!seen.has(rack)) lines.push({ rack, sys, act: 0, diff: r6(-sys), unc: true, known: true }); });
-  const sys = r6(Object.values(wms).reduce((a, b) => a + b, 0)), act = r6(lines.reduce((a, l) => a + l.act, 0));
-  return { lines, sys, act, diff: r6(act - sys), beda: lines.filter((l) => l.diff !== 0).length, unc: lines.filter((l) => l.unc).length, err };
+  const wmsTot = r6(Object.values(wms).reduce((a, b) => a + b, 0)), q = qad === undefined ? String(wmsTot) : String(qad).trim().replace(",", ".");
+  const sys = q === "" ? 0 : Number(q);
+  if (q === "") err ||= "Isi stok QAD (total stok sistem item ini)."; else if (!(Number.isFinite(sys) && sys >= 0)) err ||= "Stok QAD tidak valid.";
+  const act = r6(lines.reduce((a, l) => a + l.act, 0)), s0 = Number.isFinite(sys) && sys >= 0 ? r6(sys) : 0;
+  const skip = Object.entries(wms).filter(([rack]) => !seen.has(rack)).map(([rack, s]) => ({ rack, sys: s }));
+  return { lines, sys: s0, act, diff: r6(act - s0), beda: lines.filter((l) => l.diff !== 0).length, unc: lines.filter((l) => l.unc).length, err, wmsTot, skip };
 }
 /* ringkasan satu DC yang sudah tersimpan */
-export function summary(c: Pick<DcCheck, "lines">) {
-  const sys = r6(c.lines.reduce((a, l) => a + (+l.sys || 0), 0)), act = r6(c.lines.reduce((a, l) => a + (+l.act || 0), 0));
+export function summary(c: Pick<DcCheck, "lines" | "qad">) {
+  const sys = c.qad !== undefined && c.qad !== null ? r6(+c.qad || 0) : r6(c.lines.reduce((a, l) => a + (+l.sys || 0), 0)), act = r6(c.lines.reduce((a, l) => a + (+l.act || 0), 0));
   return { sys, act, diff: r6(act - sys), beda: c.lines.filter((l) => diffOf(l) !== 0).length };
 }
 /* perlu adjustment = ada lokasi dengan selisih, belum ditandai di-upload, tidak dibatalkan */
@@ -72,7 +75,7 @@ export const shiftMonth = (k: string, n: number) => { const [y, m] = k.split("-"
 export const daysLeft = (now = new Date()) => new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
 export type DcState = "ok" | "lokasi" | "selisih";
 /* selisih = total fisik ≠ QAD; lokasi = total sama tetapi ada lokasi yang berbeda; ok = semua cocok */
-export const stateOf = (c: Pick<DcCheck, "lines">): DcState => { const s = summary(c); return s.diff !== 0 ? "selisih" : s.beda > 0 ? "lokasi" : "ok"; };
+export const stateOf = (c: Pick<DcCheck, "lines" | "qad">): DcState => { const s = summary(c); return s.diff !== 0 ? "selisih" : s.beda > 0 ? "lokasi" : "ok"; };
 /* DC yang masih berlaku di bulan itu: tidak dibatalkan, tidak digantikan; bila item sama muncul lagi, yang terbaru */
 export function liveIn(list: DcCheck[], key: string): DcCheck[] {
   const m = new Map<string, DcCheck>();
@@ -92,3 +95,4 @@ export function recap(list: DcCheck[], key: string): DcRecap {
 }
 /* DC terbaru item ini pada bulan itu (untuk peringatan "sudah di-DC bulan ini") */
 export const lastOf = (list: DcCheck[], sku: string, key: string) => liveIn(list, key).find((c) => c.sku === sku);
+export const dcSummary = summary;

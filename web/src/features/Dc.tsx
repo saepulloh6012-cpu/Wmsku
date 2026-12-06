@@ -4,7 +4,7 @@ import { me, role } from "../domain/derive.ts";
 import { daysLeft, diffOf, monthKey, monthLabel, shiftMonth, stateOf, summary } from "../domain/dc.ts";
 import { fdt, ymd } from "../lib/util.ts";
 import { repaint } from "../store/state.ts";
-import { DR, addDcRow, cancelDc, copyDc, dcAll, dcCalc, dcPending, dcReady, dcRecap, dlRecap, dcStale, delDcRow, dlDc, hapusDc, saveDc, setDcRack, setDcVal, startDc, tandaiDc } from "../store/dc.ts";
+import { DR, addDcRack, addDcRow, setDcQad, cancelDc, copyDc, dcAll, dcCalc, dcPending, dcReady, dcRecap, dlRecap, dcStale, delDcRow, dlDc, hapusDc, saveDc, setDcRack, setDcVal, startDc, tandaiDc } from "../store/dc.ts";
 import { Btn, Card, Empty, Note, Seg, Stats } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
 
@@ -12,33 +12,38 @@ const sg = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 const Selisih = ({ n, unc }: { n: number; unc?: boolean }) => (unc ? <span className="tg">Belum dihitung</span> : <span className={`tg num ${n ? "w" : "ok"}`}>{n ? `Selisih ${sg(n)}` : "Sesuai"}</span>);
 
 function Editor() {
-  const d = DR.d!, c = dcCalc()!;
+  const d = DR.d!, c = dcCalc()!, pilih = c.skip;
   return (
-    <Card id="dc-edit" cls="border-pri!" title={<span className="clip">{d.item}</span>} desc={`Kode ${d.sku} · hitung semua lokasi item ini`}
+    <Card id="dc-edit" cls="border-pri!" title={<span className="clip">{d.item}</span>} desc={`Kode ${d.sku} · isi QAD, pilih rak, lalu isi fisik tiap rak`}
       actions={<button type="button" className="link" data-act="dc-cancel" onClick={cancelDc}>Buang</button>}>
-      <Stats items={[[<span data-dc="act">{c.act}</span>, "Fisik"], [<span data-dc="sys">{c.sys}</span>, "QAD (WMS)"], [<span data-dc="diff">{sg(c.diff)}</span>, "Selisih"]]} />
-      {d.rows.length === 0 && <div className="mut mb-2">Item ini tidak ada di data WMS. Tambahkan lokasi tempat barang ditemukan.</div>}
-      <div className="overflow-hidden rounded-lg border border-bd">
+      <label htmlFor="dc-qad">Stok QAD (total sistem item ini)</label>
+      <input id="dc-qad" data-dc="qad" type="number" inputMode="decimal" step="any" min="0" placeholder="Ketik total stok QAD" value={d.qad} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDcQad(e.target.value)} />
+      {c.wmsTot > 0 && c.sys !== c.wmsTot && d.qad !== "" && <div className="mut mt-1">Total stok WMS item ini: <b className="text-tx">{c.wmsTot}</b></div>}
+      <Stats items={[[<span data-dc="act">{c.act}</span>, "Fisik"], [<span data-dc="sys">{c.sys}</span>, "QAD"], [<span data-dc="diff">{sg(c.diff)}</span>, "Selisih"]]} />
+      {c.lines.length > 0 && <div className="overflow-hidden rounded-lg border border-bd">
         {c.lines.map((l, i) => {
-          const r = d.rows[i]; if (!r) return null; /* baris WMS yang belum punya isian ditambahkan di akhir; lihat bawah */
+          const r = d.rows[i]; if (!r) return null;
           return (
             <div className="it flex flex-wrap items-center gap-x-3 gap-y-2 p-3" key={i} data-dc-row={l.rack || "baru"}>
               <div className="min-w-36 flex-1">
-                {r.wms ? <b className="block">{l.rack}</b> : <input data-dc-new className="uppercase" placeholder="Kode lokasi, mis. A1-03-A" aria-label="Kode lokasi" autoCapitalize="characters" value={r.rack} onChange={(e) => setDcRack(i, e.target.value)} />}
-                <div className="mut num">{r.wms ? <>WMS: <b className="text-tx">{l.sys}</b></> : l.known ? <>WMS: <b className="text-tx">{l.sys}</b></> : l.rack ? "Lokasi tidak ada di data WMS" : "Lokasi tambahan"}</div>
-                {r.val !== "" && <div className="mt-1"><Selisih n={l.diff} /></div>}
+                {r.wms ? <b className="block">{l.rack}</b> : <input data-dc-new className="uppercase" placeholder="Kode rak, mis. A1-03-A" aria-label="Kode rak" autoCapitalize="characters" value={r.rack} onChange={(e) => setDcRack(i, e.target.value)} />}
+                <div className="mut num">{l.known ? <>WMS: <b className="text-tx">{l.sys}</b></> : l.rack ? "Rak tidak ada di data WMS" : "Rak lain"}</div>
+                {r.val !== "" && l.sys !== l.act && <div className="mt-1"><Selisih n={l.diff} /></div>}
               </div>
               <div className="qty w-full sm:ml-auto sm:w-auto">
-                <input type="number" inputMode="decimal" step="any" min="0" enterKeyHint="next" onKeyDown={(e) => { if (e.key !== "Enter") return; e.preventDefault(); const q = [...document.querySelectorAll<HTMLInputElement>("#dc-edit input[type=number]")]; q[q.indexOf(e.currentTarget) + 1]?.focus(); }} onFocus={(e) => e.currentTarget.select()} value={r.val} placeholder="Jumlah" aria-label={`Jumlah di ${l.rack || "lokasi baru"}`} onChange={(e) => setDcVal(i, e.target.value)} />
-                {r.wms ? <Btn cls={`s flex-none ${r.val === "0" ? "o" : ""}`} aria-label={`Kosong di ${l.rack}`} onClick={() => setDcVal(i, "0")}>Kosong</Btn> : <Btn cls="dg icon" aria-label="Hapus lokasi" onClick={() => delDcRow(i)}><Icon name="trash" /></Btn>}
+                <input type="number" inputMode="decimal" step="any" min="0" enterKeyHint="next" onKeyDown={(e) => { if (e.key !== "Enter") return; e.preventDefault(); const q = [...document.querySelectorAll<HTMLInputElement>("#dc-edit .qty input[type=number]")]; q[q.indexOf(e.currentTarget) + 1]?.focus(); }} onFocus={(e) => e.currentTarget.select()} value={r.val} placeholder="Fisik" aria-label={`Jumlah di ${l.rack || "rak baru"}`} onChange={(e) => setDcVal(i, e.target.value)} />
+                <Btn cls={`s flex-none ${r.val === "0" ? "o" : ""}`} aria-label={`Kosong di ${l.rack || "rak baru"}`} onClick={() => setDcVal(i, "0")}>Kosong</Btn>
+                <Btn cls="dg icon" aria-label={`Hapus rak ${l.rack || "baru"}`} onClick={() => delDcRow(i)}><Icon name="trash" /></Btn>
               </div>
             </div>
           );
         })}
-      </div>
-      <Btn cls="s block mt" icon="plus" data-act="dc-add" onClick={addDcRow}>Lokasi lain (barang ada di tempat lain)</Btn>
-      {c.unc > 0 && c.lines.some((l) => !l.unc) && <Note cls="mt-3 mb-0!">{c.unc} lokasi belum diisi. Saat disimpan, lokasi itu dianggap kosong (0).</Note>}
-      {c.err && <Note kind="er" cls="mt-3 mb-0!">{c.err}</Note>}
+      </div>}
+      {c.lines.length === 0 && <div className="mut mt-2">Belum ada rak. Ketuk rak di bawah, atau tambah rak lain.</div>}
+      {pilih.length > 0 && <div className="mt-3"><div className="mut mb-1">Rak WMS yang menyimpan item ini (ketuk untuk dihitung)</div><div className="flex flex-wrap gap-2">{pilih.map((x) => <Btn key={x.rack} cls="s" data-dc-pick={x.rack} onClick={() => addDcRack(x.rack)}>{x.rack} <span className="mut num">· {x.sys}</span></Btn>)}</div></div>}
+      <Btn cls="s block mt" icon="plus" data-act="dc-add" onClick={addDcRow}>Tambah rak lain (ketik kode rak)</Btn>
+      {c.unc > 0 && c.lines.some((l) => !l.unc) && <Note cls="mt-3 mb-0!">{c.unc} rak belum diisi jumlahnya. Saat disimpan, rak itu dianggap kosong (0).</Note>}
+      {c.err && d.rows.length > 0 && <Note kind="er" cls="mt-3 mb-0!">{c.err}</Note>}
       <div className="sticky bottom-0 -mx-4 mt-4 flex items-center gap-3 border-t border-bd bg-sf px-4 py-3">
         <span className="num min-w-0 flex-1 text-[13px] text-mut">Fisik <b className="text-tx">{c.act}</b> · QAD <b className="text-tx">{c.sys}</b> · <b className={c.diff ? "text-wa" : "text-tx"}>{sg(c.diff)}</b></span>
         <Btn cls="lg flex-none" data-act="dc-save" onClick={saveDc}>Simpan hasil DC</Btn>
@@ -58,7 +63,7 @@ function Row({ c, admin }: { c: ReturnType<typeof dcAll>[number]; admin: boolean
         {dcStale(c) && !c.up && !c.sup && s.beda > 0 && <span className="tg w" title="Data WMS diimpor ulang setelah DC ini">WMS berubah</span>}
       </summary>
       <div className="border-t border-bd bg-sub px-3.5 py-2.5 compact:px-4">
-        {c.lines.map((l, i) => { const d = diffOf(l); return <div className="flex items-baseline justify-between gap-3 py-1 text-[13px]" key={i}><b>{l.rack}</b><span className="num text-mut">sistem {l.sys} → fisik <b className="text-tx">{l.act}</b> {d ? <b className="text-wa">{sg(d)}</b> : null}</span></div>; })}
+        {c.lines.map((l, i) => { const d = diffOf(l); return <div className="flex items-baseline justify-between gap-3 py-1 text-[13px]" key={i}><b>{l.rack}</b><span className="num text-mut">WMS {l.sys} → fisik <b className="text-tx">{l.act}</b> {d ? <b className="text-wa">{sg(d)}</b> : null}</span></div>; })}
         {can && <button type="button" className="link mt-1 text-er!" data-act="dc-del" onClick={() => hapusDc(c.id)}>Batalkan DC ini</button>}
       </div>
     </details>
@@ -102,7 +107,7 @@ export function Dc() {
   return (
     <>
       {tabs}
-      <Card id="dc-head" title="DC · Daily Check" desc="Pilih item apa saja, hitung semua lokasinya, lalu bandingkan dengan stok WMS (QAD). Hasil dengan selisih bisa jadi dasar adjustment.">
+      <Card id="dc-head" title="DC · Daily Check" desc="Pilih item apa saja, ketik stok QAD-nya, pilih rak yang dihitung, lalu isi fisik tiap rak. Hasil dengan selisih bisa jadi dasar adjustment.">
         {!ready && <Note cls="mt-3 mb-0!" data-dc="no-wms">Data WMS belum ada. Import data WMS dulu{r === "supervisor" ? " (minta Admin atau PIC)" : " di menu Data"}, supaya DC punya acuan stok sistem.</Note>}
         {!ro && <Btn cls="block lg mt-3" icon="plus" data-act="dc-start" onClick={startDc}>{DR.d ? "Ganti item DC" : "Mulai DC"}</Btn>}
         <div className="mut mt-2" data-dc="cycle">Siklus {monthLabel(monthKey(Date.now()))} · {daysLeft()} hari lagi · {new Set(dcRecap(monthKey(Date.now()), r === "pic" ? p.id : undefined).items.map((c) => c.sku)).size} item sudah di-DC</div>
@@ -122,7 +127,7 @@ export function Dc() {
         </Card>
       )}
       <Card flush id="dc-list" title="Hasil DC" actions={<Seg label="Rentang" value={v} onChange={(x) => { setV(x as "hari" | "semua"); repaint(); }} options={[["hari", "Hari ini"], ["semua", "Semua"]]} />}>
-        {list.length === 0 ? <Empty icon="rak" title={v === "hari" ? "Belum ada DC hari ini" : "Belum ada DC"}>{ro ? "Hasil DC tim akan tampil di sini." : "Ketuk Mulai DC, pilih item, lalu hitung di tiap lokasinya."}</Empty> : <div role="list" aria-label="Hasil DC">{list.map((c) => <Row key={c.id} c={c} admin={admin} />)}</div>}
+        {list.length === 0 ? <Empty icon="rak" title={v === "hari" ? "Belum ada DC hari ini" : "Belum ada DC"}>{ro ? "Hasil DC tim akan tampil di sini." : "Ketuk Mulai DC, pilih item, isi QAD, lalu hitung fisik di tiap rak."}</Empty> : <div role="list" aria-label="Hasil DC">{list.map((c) => <Row key={c.id} c={c} admin={admin} />)}</div>}
       </Card>
     </>
   );

@@ -30,8 +30,11 @@ const ok = (m) => console.log("  ✓ " + m);
   let state;
   { const { ctx, p, errs, dlg, ls } = await open(seed(RACKS), "Andi");
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit");
-    assert.deepEqual(await p.locator("[data-dc-row]").evaluateAll((l) => l.map((e) => e.getAttribute("data-dc-row"))), ["G-08", "G-09"], "lokasi WMS item 111 terisi otomatis");
-    assert.equal(await p.locator('[data-dc="sys"]').innerText(), "32.5", "QAD = 12,5 + 20"); assert.equal(await p.locator('[data-dc="act"]').innerText(), "0");
+    assert.equal(await p.locator("[data-dc-row]").count(), 0, "rak dipilih sendiri, tidak terisi otomatis");
+    assert.deepEqual(await p.locator("[data-dc-pick]").evaluateAll((l) => l.map((e) => e.getAttribute("data-dc-pick"))), ["G-08", "G-09"], "usulan rak dari data WMS");
+    assert.equal(await p.inputValue("#dc-qad"), "32.5", "usulan QAD = total WMS, bisa diubah"); assert.equal(await p.locator('[data-dc="act"]').innerText(), "0");
+    await p.fill("#dc-qad", "40"); assert.equal(await p.locator('[data-dc="sys"]').innerText(), "40", "QAD manual dipakai"); await p.fill("#dc-qad", "32.5");
+    await p.click('[data-dc-pick="G-08"]'); await p.click('[data-dc-pick="G-09"]'); assert.equal(await p.locator("[data-dc-pick]").count(), 0, "rak yang sudah dipilih hilang dari usulan");
     await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.fill('input[aria-label="Jumlah di G-09"]', "18");
     await p.click('[data-act="dc-add"]'); await p.fill('[data-dc-new]', "g-11"); await p.fill('input[aria-label="Jumlah di G-11"]', "2");
     assert.equal(await p.locator('[data-dc="act"]').innerText(), "32.5"); assert.equal(await p.locator('[data-dc="diff"]').innerText(), "0");
@@ -40,21 +43,21 @@ const ok = (m) => console.log("  ✓ " + m);
     assert.equal(await p.inputValue('input[aria-label="Jumlah di G-09"]'), "18", "draf bertahan"); ok("draf hitungan bertahan setelah muat ulang");
     /* lokasi dobel ditolak */
     await p.click('[data-act="dc-add"]'); await p.locator("[data-dc-new]").last().fill("G-08"); await p.locator('input[aria-label^="Jumlah di G-08"]').last().fill("1"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200);
-    assert.equal(await p.locator(".dlg").count(), 0, "dobel: tidak ada dialog konfirmasi"); assert.match(await p.locator("#dc-edit").innerText(), /dobel/); await p.locator('[data-act="dc-del"], [aria-label="Hapus lokasi"]').last().click();
+    assert.equal(await p.locator(".dlg").count(), 0, "dobel: tidak ada dialog konfirmasi"); assert.match(await p.locator("#dc-edit").innerText(), /dobel/); await p.locator('[aria-label^="Hapus rak"]').last().click();
     /* simpan: konfirmasi lokasi di luar WMS, lalu konfirmasi simpan */
     await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200); assert.match(await p.locator(".dlg").innerText(), /tidak ada di data WMS: G-11/); await dlg("Tetap pakai");
     const msg = await p.locator(".dlg").innerText(); assert.match(msg, /Fisik 32\.5 · QAD 32\.5 · Selisih 0 · 2 lokasi beda/); await dlg("Simpan DC"); await p.waitForTimeout(200);
     assert.equal(await p.locator("#dc-edit").count(), 0, "mode hitung selesai");
     const row = p.locator("#dc-list [data-dc-id]"); assert.equal(await row.count(), 1); const tx = await row.innerText(); assert.match(tx, /KRAN AIR/); assert.match(tx, /Menunggu adjustment/);
-    state = await ls(); state.who = ""; assert.equal(state.dc.length, 1); assert.deepEqual(state.dc[0].lines.map((l) => [l.rack, l.sys, l.act]), [["G-08", 12.5, 12.5], ["G-09", 20, 18], ["G-11", 0, 2]]);
+    state = await ls(); state.who = ""; assert.equal(state.dc.length, 1); assert.equal(state.dc[0].qad, 32.5, "QAD manual tersimpan"); assert.deepEqual(state.dc[0].lines.map((l) => [l.rack, l.sys, l.act]), [["G-08", 12.5, 12.5], ["G-09", 20, 18], ["G-11", 0, 2]]);
     assert.equal(await p.locator("#dc-adj").count(), 0, "PIC tidak melihat kartu adjustment");
     assert.deepEqual(errs, []); ok("PIC: hitung per lokasi, lokasi di luar WMS dikonfirmasi, DC tersimpan dengan acuan stok sistem"); await ctx.close(); }
   /* 3. lokasi belum dihitung dianggap kosong + tombol Kosong */
   { const { ctx, p, dlg, ls } = await open(seed(RACKS), "Andi");
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit");
     await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200); assert.equal(await p.locator(".dlg").count(), 0); assert.match(await p.locator(".note").first().innerText(), /Belum ada hitungan/);
-    await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200);
-    assert.match(await p.locator(".dlg").innerText(), /1 lokasi WMS belum dihitung dianggap KOSONG[\s\S]*G-09 \(sistem 20\)/); await dlg("Simpan DC"); await p.waitForTimeout(200);
+    await p.click('[data-dc-pick="G-08"]'); await p.click('[data-dc-pick="G-09"]'); await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200);
+    assert.match(await p.locator(".dlg").innerText(), /1 rak dipilih tapi jumlahnya kosong, dianggap 0: G-09/); await dlg("Simpan DC"); await p.waitForTimeout(200);
     const d = (await ls()).dc; assert.deepEqual(d[0].lines.map((l) => [l.rack, l.sys, l.act]), [["G-08", 12.5, 12.5], ["G-09", 20, 0]]); ok("lokasi WMS belum dihitung = 0, diminta konfirmasi, tercatat minus stok"); await ctx.close(); }
   /* 4. Admin: adjustment per lokasi */
   { const { ctx, p, errs, dlg, ls } = await open(state, "Boss", { width: 1280, height: 800 });
@@ -76,11 +79,11 @@ const ok = (m) => console.log("  ✓ " + m);
     assert.equal(await p.locator('[data-act="dc-start"]').count(), 0, "tanpa tombol Mulai DC"); assert.equal(await p.locator("#dc-adj").count(), 0); assert.equal(await p.locator("#dc-list [data-dc-id]").count(), 1, "melihat hasil tim"); ok("Supervisor: hanya melihat hasil DC"); await ctx.close(); }
   /* 5b. siklus bulanan: DC ulang menggantikan, rekap bulanan */
   { const { ctx, p, errs, dlg, ls } = await open(seed(RACKS), "Andi");
-    await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit");
+    await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit"); await p.click('[data-dc-pick="G-08"]'); await p.click('[data-dc-pick="G-09"]');
     await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.fill('input[aria-label="Jumlah di G-09"]', "18"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200); await dlg("Simpan DC"); await p.waitForTimeout(250);
     assert.match(await p.locator('[data-dc="cycle"]').innerText(), /Siklus .* hari lagi · 1 item sudah di-DC/);
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForTimeout(250);
-    assert.match(await p.locator(".dlg").innerText(), /sudah di-DC bulan ini[\s\S]*MENGGANTIKAN/); await dlg("DC ulang"); await p.waitForSelector("#dc-edit");
+    assert.match(await p.locator(".dlg").innerText(), /sudah di-DC bulan ini[\s\S]*MENGGANTIKAN/); await dlg("DC ulang"); await p.waitForSelector("#dc-edit"); await p.click('[data-dc-pick="G-08"]'); await p.click('[data-dc-pick="G-09"]');
     await p.fill('input[aria-label="Jumlah di G-08"]', "12.5"); await p.press('input[aria-label="Jumlah di G-08"]', "Enter"); assert.equal(await p.evaluate(() => document.activeElement.getAttribute("aria-label")), "Jumlah di G-09", "Enter pindah ke lokasi berikutnya");
     await p.fill('input[aria-label="Jumlah di G-09"]', "20"); await p.click('[data-act="dc-save"]'); await p.waitForTimeout(200); await dlg("Simpan DC"); await p.waitForTimeout(300);
     const dc = (await ls()).dc; assert.equal(dc.length, 2); assert.equal(dc.filter((c) => c.sup).length, 1, "yang lama ditandai digantikan"); assert.equal(dc.find((c) => c.sup).sup, dc.find((c) => !c.sup).id);

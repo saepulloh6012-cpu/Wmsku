@@ -25,12 +25,21 @@ r = A.calc(wms, [{ rack: "F-12", val: "18" }, { rack: "G-22", val: "56" }, { rac
 assert.equal(r.diff, 0); assert.equal(r.beda, 2);
 let chk = { id: "a", sku: "AW8", lines: J(r.lines).map((l) => ({ rack: l.rack, sys: l.sys, act: l.act })) };
 let b = A.dcBuild([chk], C, T); assert.deepEqual(J(b.st.map((x) => [x[3], String(x[4]), x[6]])), [["F-12", "AW8", -2], ["G-22", "AW8", 2]]); assert.equal(b.bad.length, 0);
-/* 4. lokasi WMS belum dihitung = 0 (fisik kosong) → minus stok; lokasi baru di luar WMS = + */
-r = A.calc(wms, [{ rack: "F-12", val: "20" }, { rack: "H-01", val: "7" }], racks);
-assert.equal(r.unc, 2, "G-22 dan O-20 belum dihitung"); assert.equal(r.lines.find((l) => l.rack === "H-01").known, false);
-assert.equal(r.act, 27); assert.equal(r.sys, 90); assert.equal(r.diff, -63);
+/* 4. rak dipilih bebas: rak WMS yang tidak dipilih TIDAK dianggap kosong; rak di luar WMS = + ; QAD manual */
+r = A.calc(wms, [{ rack: "F-12", val: "20" }, { rack: "H-01", val: "7" }, { rack: "G-22", val: "" }], racks);
+assert.equal(r.unc, 1, "G-22 dipilih tapi jumlahnya kosong"); assert.equal(r.lines.find((l) => l.rack === "H-01").known, false);
+assert.deepEqual(J(r.skip), [{ rack: "O-20", sys: 16 }], "rak WMS yang tidak dipilih hanya diberi tahu"); assert.equal(r.wmsTot, 90);
+assert.equal(r.act, 27); assert.equal(r.sys, 90, "tanpa QAD manual: total WMS"); assert.equal(r.diff, -63);
 b = A.dcBuild([{ id: "b", sku: "AW8", lines: J(r.lines).map((l) => ({ rack: l.rack, sys: l.sys, act: l.act })) }], C, T);
-assert.equal(b.st.length, 3); assert.ok(b.st.some((x) => x[3] === "G-22" && x[6] === -54)); assert.ok(b.st.some((x) => x[3] === "H-01" && x[6] === 7));
+assert.equal(b.st.length, 2); assert.ok(b.st.some((x) => x[3] === "G-22" && x[6] === -54)); assert.ok(b.st.some((x) => x[3] === "H-01" && x[6] === 7)); assert.ok(!b.st.some((x) => x[3] === "O-20"), "rak tak dipilih tidak disentuh");
+/* 4b. QAD diketik manual (contoh kertas: Fisik 265 = QAD 265, WMS tidak dipakai sebagai acuan total) */
+r = A.calc({}, [{ rack: "F-12", val: "20" }, { rack: "G-22", val: "54" }, { rack: "F-27", val: "54" }, { rack: "G-43", val: "39" }, { rack: "P-50", val: "46" }, { rack: "P-33", val: "36" }, { rack: "O-20", val: "16" }], {}, "265");
+assert.equal(r.err, ""); assert.equal(r.act, 265); assert.equal(r.sys, 265); assert.equal(r.diff, 0);
+r = A.calc(wms, [{ rack: "F-12", val: "20" }], racks, "5000"); assert.equal(r.sys, 5000); assert.equal(r.diff, -4980); assert.equal(r.wmsTot, 90);
+assert.equal(A.calc(wms, [{ rack: "F-12", val: "20" }], racks, "12,5").sys, 12.5, "koma desimal pada QAD");
+assert.match(A.calc(wms, [{ rack: "F-12", val: "1" }], racks, "").err, /Isi stok QAD/); assert.match(A.calc(wms, [{ rack: "F-12", val: "1" }], racks, "-3").err, /QAD tidak valid/); assert.match(A.calc(wms, [{ rack: "F-12", val: "1" }], racks, "abc").err, /QAD tidak valid/);
+assert.deepEqual([A.dcSummary({ qad: 5000, lines: [{ rack: "A", sys: 1, act: 2 }] }).sys, A.dcSummary({ qad: 5000, lines: [{ rack: "A", sys: 1, act: 2 }] }).diff], [5000, -4998], "ringkasan memakai QAD manual");
+assert.equal(A.dcSummary({ lines: [{ rack: "A", sys: 1, act: 2 }] }).sys, 1, "data lama tanpa qad: jumlah sistem rak");
 /* 5. validasi: lokasi dobel, kosong, jumlah negatif/bukan angka */
 assert.match(A.calc(wms, [{ rack: "F-12", val: "1" }, { rack: "f-12", val: "2" }], racks).err, /dobel/);
 assert.match(A.calc(wms, [{ rack: "", val: "1" }], racks).err, /kode lokasi/);

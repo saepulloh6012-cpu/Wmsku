@@ -36,7 +36,7 @@ export interface Entry {
    lines: per lokasi, sys = stok WMS di lokasi itu saat DC (acuan adjustment), act = hasil hitung. w = versi data WMS saat DC. m = waktu ubah terakhir (menang yang terbaru).
    up = waktu ditandai sudah di-upload ke WMS; del = dibatalkan; sup = id DC ulang yang menggantikan (item sama, bulan sama); s = sudah terkirim ke data bersama. */
 export interface DcLine { rack: string; sys: number; act: number }
-export interface DcCheck { id: string; t: string; pic: string; name: string; sku: string; item: string; lines: DcLine[]; w: number; m: number; up?: number; del?: 1; sup?: string; s?: number }
+export interface DcCheck { id: string; t: string; pic: string; name: string; sku: string; item: string; qad?: number; lines: DcLine[]; w: number; m: number; up?: number; del?: 1; sup?: string; s?: number }
 export interface Hist { t: string; by: string; sec: string; text: string }
 export interface LocalData {
   dev: string; installed: number; racks: Record<string, Rack>; rackUpd: Record<string, number>;

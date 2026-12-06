@@ -33,3 +33,11 @@ Terpisah dari SO rak: **tidak masuk KPI, Monitor, Hasil, maupun Reset SO**. Disi
 ## Akses menu DC
 
 Menu DC hanya tampil untuk **Admin** (selalu) dan pengguna yang diberi akses. Admin mengaturnya di Pengaturan > Pengguna > ubah pengguna > "Boleh memakai menu DC (Daily Check)". Default: tidak ada akses (Person.dc). Perubahan tercatat di riwayat pengaturan. Mode demo memberi akses ke semua peran.
+
+## Pembaruan: QAD manual, rak dipilih sendiri
+
+- **QAD diketik manual** per DC (total stok sistem item itu). Usulan awalnya total stok WMS item tersebut, boleh diubah. Disimpan di `DcCheck.qad`.
+- **Rak dipilih sendiri**: daftar rak tidak lagi terisi otomatis. Rak WMS yang menyimpan item muncul sebagai tombol usulan (ketuk untuk dihitung); rak lain bisa diketik. Rak WMS yang tidak dipilih tidak dianggap kosong.
+- **Fisik** = jumlah hitungan di rak yang dipilih. **Selisih** = Fisik − QAD. Contoh: 50 rak, QAD 5.000 → fisik dijumlahkan dari rak yang dipilih lalu dibandingkan dengan 5.000.
+- **Adjustment** tetap per rak yang dihitung: Qty = fisik − stok WMS rak itu. Rak tanpa selisih tidak ditulis.
+- DC lama tanpa `qad` tetap terbaca (QAD = jumlah stok sistem per rak).
