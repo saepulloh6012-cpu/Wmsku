@@ -57,6 +57,7 @@
     .go1{order:1}.go2{order:2}.go3{order:3}.go4{order:4}.go5{order:5}
   }
   .split{@apply grid items-start gap-x-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]} .split>*{@apply min-w-0}
+  .dcg{@apply grid items-start gap-x-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]} .dcg>*{@apply min-w-0}
   .cols{@apply grid items-start gap-x-4 lg:grid-cols-2} .cols>*{@apply min-w-0}
   .mt{@apply mt-2.5} .r{@apply flex items-center gap-2 [&>*]:min-w-0 [&>*]:flex-1} .r>.f0{@apply flex-none}
   .mut{@apply text-[13px] text-mut} .num{@apply tabular-nums}

@@ -1,4 +1,5 @@
 /* Panel isi rak. Dibuat ringkas untuk HP; area ketuk tetap minimal 44px, tombol Simpan menempel di bawah. */
+import { useWake } from "../lib/wake.ts";
 import { allRacks, curDone, mine, savedBy } from "../domain/derive.ts";
 import { fdt } from "../lib/util.ts";
 import type { Sheet } from "../store/state.ts";
@@ -23,6 +24,7 @@ function Diff({ v, q }: { v: string | number | undefined; q: number }) {
 /* dua tombol bersebelahan di HP: label tetap satu baris */
 const duaTombol = "whitespace-nowrap max-[400px]:px-2.5! max-[400px]:text-sm!";
 export function RackSheet({ sh }: { sh: Extract<Sheet, { kind: "rack" }> }) {
+  useWake();
   const { c, items, val, type, was, gone } = sh, r = allRacks()[c] || { area: "", status: "", items: [] }, done = curDone(), rem = mine().filter(([x]) => !done[x]).length;
   const bk = items.some((i) => i.bs || i.bm), empty = !items.length, swapped = items.some((i) => i.x);
   const hidden = items.map((i, n) => ({ i, n })).filter(({ n }) => gone[n]);

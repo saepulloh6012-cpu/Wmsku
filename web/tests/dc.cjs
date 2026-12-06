@@ -111,5 +111,20 @@ const ok = (m) => console.log("  ✓ " + m);
   /* 6. HP tanpa geser horizontal */
   { const { ctx, p } = await open(seed(RACKS), "Andi", { width: 360, height: 640 });
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit"); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "tanpa scroll horizontal di 360 px"); ok("layar 360 px: tanpa geser horizontal"); await ctx.close(); }
+  /* 7. tablet: dua panel saat landscape, satu kolom saat portrait; layar tetap menyala saat menghitung */
+  { const { ctx, p, errs, dlg } = await open(seed(RACKS), "Andi", { width: 1180, height: 820 });
+    await p.evaluate(() => { window.__wl = { req: 0, rel: 0 }; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { window.__wl.req++; return { release: async () => { window.__wl.rel++; } }; } } }); });
+    const bx = async (sel) => p.locator(sel).boundingBox(); let h = await bx("#dc-head"), l = await bx("#dc-list");
+    assert.ok(l.x > h.x + h.width - 2 && Math.abs(l.y - h.y) < 40, "landscape: Hasil DC di samping kartu DC");
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "tablet landscape tanpa scroll horizontal");
+    await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit"); await p.waitForTimeout(150);
+    assert.deepEqual(await p.evaluate(() => window.__wl), { req: 1, rel: 0 }, "layar ditahan menyala saat menghitung");
+    h = await bx("#dc-edit"); l = await bx("#dc-list"); assert.ok(l.x > h.x + h.width - 2, "editor dan daftar berdampingan");
+    await p.click('[data-act="dc-cancel"]'); await p.waitForTimeout(200); if (await p.locator(".dlg").count()) await dlg("Buang"); await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(() => window.__wl), { req: 1, rel: 1 }, "kunci layar dilepas setelah selesai");
+    await p.setViewportSize({ width: 820, height: 1180 }); await p.waitForTimeout(250); h = await bx("#dc-head"); l = await bx("#dc-list");
+    assert.ok(l.y >= h.y + h.height - 2, "portrait: satu kolom"); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "tablet portrait tanpa scroll horizontal");
+    assert.equal(JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "../public/manifest.webmanifest"), "utf8")).orientation, "any", "PWA boleh diputar (tablet landscape)");
+    assert.deepEqual(errs, []); ok("tablet: dua panel landscape, satu kolom portrait, layar tetap menyala, PWA boleh diputar"); await ctx.close(); }
   await browser.close(); console.log("Tes DC (layar) LULUS");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -7,11 +7,13 @@ import { repaint } from "../store/state.ts";
 import { DR, addDcRack, addDcRow, setDcQad, cancelDc, copyDc, dcAll, dcCalc, dcPending, dcReady, dcRecap, dlRecap, dcStale, delDcRow, dlDc, hapusDc, saveDc, setDcRack, setDcVal, startDc, tandaiDc } from "../store/dc.ts";
 import { Btn, Card, Empty, Note, Seg, Stats } from "../components/ui.tsx";
 import { Icon } from "../components/icons.tsx";
+import { useWake } from "../lib/wake.ts";
 
 const sg = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 const Selisih = ({ n, unc }: { n: number; unc?: boolean }) => (unc ? <span className="tg">Belum dihitung</span> : <span className={`tg num ${n ? "w" : "ok"}`}>{n ? `Selisih ${sg(n)}` : "Sesuai"}</span>);
 
 function Editor() {
+  useWake();
   const d = DR.d!, c = dcCalc()!, pilih = c.skip;
   return (
     <Card id="dc-edit" cls="border-pri!" title={<span className="clip">{d.item}</span>} desc={`Kode ${d.sku} · isi QAD, pilih rak, lalu isi fisik tiap rak`}
@@ -73,7 +75,8 @@ const stTag = (c: Parameters<typeof stateOf>[0]) => { const k = stateOf(c); retu
 function Rekap({ pic }: { pic?: string }) {
   const now = monthKey(Date.now()), [k, setK] = useState(now), r = dcRecap(k, pic);
   return (
-    <div id="dc-recap">
+    <div id="dc-recap" className="dcg">
+      <div>
       <Card id="dc-month" title={<span data-dc="month">{monthLabel(k)}</span>} desc={k === now ? `Siklus berjalan · ${daysLeft()} hari lagi` : k < now ? "Siklus selesai" : "Belum dimulai"}
         actions={<span className="flex gap-1"><Btn cls="s icon" aria-label="Bulan sebelumnya" data-act="dc-prev" onClick={() => { setK(shiftMonth(k, -1)); repaint(); }}><Icon name="left" /></Btn><Btn cls="s icon" aria-label="Bulan berikutnya" data-act="dc-next" disabled={k >= now} onClick={() => { setK(shiftMonth(k, 1)); repaint(); }}><Icon name="right" /></Btn></span>}>
         {k !== shiftMonth(now, -1) && k === now && <button type="button" className="link mt-1" data-act="dc-last" onClick={() => { setK(shiftMonth(now, -1)); repaint(); }}>Lihat bulan lalu</button>}
@@ -89,6 +92,7 @@ function Rekap({ pic }: { pic?: string }) {
             <tbody>{r.perPic.map((x) => <tr key={x.pic}><td>{x.name}</td><td>{x.n}</td><td>{x.selisih}</td><td>{sg(x.net)}</td></tr>)}</tbody></table>
         </Card>
       )}
+      </div>
       {r.n > 0 && (
         <Card flush id="dc-recap-list" title="Rincian item" desc="Selisih terbesar di atas">
           <div role="list" aria-label="Rincian DC bulan ini">{r.items.map((c) => <Row key={c.id} c={c} admin={role() === "admin"} />)}</div>
@@ -107,6 +111,8 @@ export function Dc() {
   return (
     <>
       {tabs}
+      <div className="dcg">
+      <div>
       <Card id="dc-head" title="DC · Daily Check" desc="Pilih item apa saja, ketik stok QAD-nya, pilih rak yang dihitung, lalu isi fisik tiap rak. Hasil dengan selisih bisa jadi dasar adjustment.">
         {!ready && <Note cls="mt-3 mb-0!" data-dc="no-wms">Data WMS belum ada. Import data WMS dulu{r === "supervisor" ? " (minta Admin atau PIC)" : " di menu Data"}, supaya DC punya acuan stok sistem.</Note>}
         {!ro && <Btn cls="block lg mt-3" icon="plus" data-act="dc-start" onClick={startDc}>{DR.d ? "Ganti item DC" : "Mulai DC"}</Btn>}
@@ -126,9 +132,11 @@ export function Dc() {
           </>}
         </Card>
       )}
+      </div>
       <Card flush id="dc-list" title="Hasil DC" actions={<Seg label="Rentang" value={v} onChange={(x) => { setV(x as "hari" | "semua"); repaint(); }} options={[["hari", "Hari ini"], ["semua", "Semua"]]} />}>
         {list.length === 0 ? <Empty icon="rak" title={v === "hari" ? "Belum ada DC hari ini" : "Belum ada DC"}>{ro ? "Hasil DC tim akan tampil di sini." : "Ketuk Mulai DC, pilih item, isi QAD, lalu hitung fisik di tiap rak."}</Empty> : <div role="list" aria-label="Hasil DC">{list.map((c) => <Row key={c.id} c={c} admin={admin} />)}</div>}
       </Card>
+      </div>
     </>
   );
 }
