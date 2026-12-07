@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Person, Role } from "../lib/types.ts";
 import { ROLE } from "../domain/config.ts";
 import { areasOf, conf } from "../domain/derive.ts";
-import { DEMO, R } from "../store/state.ts";
+import { DEMO, DEMO_ON, R } from "../store/state.ts";
 import { loginWith } from "../store/rack.ts";
 import { exitDemo, startDemo } from "../store/demo.ts";
 import { Btn, Note } from "../components/ui.tsx";
@@ -60,7 +60,7 @@ export function Login() {
         {err && <Note kind="er" cls="mt-3 mb-0!" role="alert" id="lg-err">{err}</Note>}
 
         <Btn cls="block lg mt-5" id="lg-go" disabled={!ready} onClick={submit}>{busy ? "Memeriksa…" : "Masuk"}</Btn>
-        {!DEMO && <button type="button" data-act="demo" className="btn s block mt-2" onClick={startDemo}>Coba mode demo</button>}
+        {DEMO_ON && !DEMO && <button type="button" data-act="demo" className="btn s block mt-2" onClick={startDemo}>Coba mode demo</button>}
         {DEMO && <Btn cls="s block mt-2" data-act="exit-demo" onClick={exitDemo}>Keluar dari mode demo</Btn>}
       </div>
       <div className="mut text-center">{DEMO ? "Data demo tersimpan di perangkat ini, terpisah dari data asli." : R.db && R.sync.state !== "login" ? "Tersambung ke penyimpanan bersama." : R.sync.on ? "Belum tersambung · data tersimpan di perangkat ini." : "Mode lokal · data tersimpan di perangkat ini."}</div>

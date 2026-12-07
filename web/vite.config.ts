@@ -10,4 +10,4 @@ if (!sha) { try { sha = execSync("git rev-parse --short HEAD", { stdio: ["ignore
 const BUILD_ID = `${sha}-${Date.now().toString(36)}`;
 const versionJson = () => ({ name: "version-json", generateBundle() { (this as any).emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ id: BUILD_ID }) }); } });
 
-export default defineConfig({ base: "./", plugins: [react(), tailwindcss(), versionJson()], define: { __BUILD_ID__: JSON.stringify(BUILD_ID) } });
+export default defineConfig(({ command }) => ({ base: "./", plugins: [react(), tailwindcss(), versionJson()], define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __DEMO_ON__: JSON.stringify(command === "serve" || process.env.VITE_ENABLE_DEMO === "1") } }));

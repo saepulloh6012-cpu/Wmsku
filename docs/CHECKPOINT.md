@@ -89,3 +89,5 @@ Isi `.xlsx` asli (SheetJS di-stub; jalur baca file Excel tidak dijalankan) · ho
 ## 9. Saran lanjutan
 
 CI (`typecheck`, `build`, `test`) · SheetJS sebagai dependency terpaku (perbarui versi + tes file asli) · rancang API backend dengan mengganti isi `store/sync.ts` dan `store/commit.ts`.
+
+- Mode demo dihapus dari build produksi (tombol "Coba mode demo" dan ?demo=1). Hanya ada di build uji (`build:offline`), `vite dev`, atau bila `VITE_ENABLE_DEMO=1`. Tes: `npm run test:nodemo`.

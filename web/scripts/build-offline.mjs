@@ -20,7 +20,7 @@ const css = compiled.build([...candidates]);
 
 const js = await esbuild.build({
   entryPoints: [join(root, "src/main.tsx")], bundle: true, write: false, minify: true, format: "iife", target: "es2020",
-  jsx: "automatic", loader: { ".css": "empty" }, define: { "process.env.NODE_ENV": '"production"', __BUILD_ID__: '"offline"' }, nodePaths: [depRoot("react")], legalComments: "none",
+  jsx: "automatic", loader: { ".css": "empty" }, define: { "process.env.NODE_ENV": '"production"', __BUILD_ID__: '"offline"', __DEMO_ON__: process.env.DEMO_OFF ? "false" : "true" }, nodePaths: [depRoot("react")], legalComments: "none",
 });
 const minCss = (await esbuild.transform(css, { loader: "css", minify: true })).code;
 const html = readFileSync(join(root, "index.html"), "utf8")

@@ -6,7 +6,12 @@ import { rid, ymd } from "../lib/util.ts";
 /* Mode demo: data contoh di penyimpanan terpisah, tidak tersambung ke host maupun Supabase. Berlaku per tab (sessionStorage),
    jadi menutup tab otomatis kembali ke data asli. Masuk lewat tombol di layar login atau ?demo=1, keluar lewat ?demo=0. */
 const MODE = "so_mode";
+/* Mode demo HANYA ada di build uji/pengembangan. Build produksi (Vercel) tidak memuatnya: tombol hilang dan ?demo=1 diabaikan,
+   supaya tidak ada jalan masuk ke data contoh dari aplikasi asli. Nyalakan sengaja dengan VITE_ENABLE_DEMO=1. */
+declare const __DEMO_ON__: boolean | undefined;
+export const DEMO_ON = typeof __DEMO_ON__ === "undefined" ? true : __DEMO_ON__;
 export const DEMO = (() => {
+  if (!DEMO_ON) { try { sessionStorage.removeItem(MODE); } catch { /* abaikan */ } return false; }
   try {
     const q = new URLSearchParams(location.search).get("demo");
     if (q === "0") sessionStorage.removeItem(MODE); else if (q !== null) sessionStorage.setItem(MODE, "demo");

@@ -20,6 +20,7 @@
     "test:target": "node tests/target.cjs",
     "test:trend": "node tests/trend.cjs",
     "test:gsheet": "node tests/gsheet.mjs && node tests/gsheet.cjs",
+    "test:nodemo": "npm run build && node tests/nodemo.cjs",
     "test:unduh": "npm run build && node tests/unduh.cjs",
     "test:harian": "node tests/harian.cjs",
     "test:perf": "node tests/perf.cjs",
