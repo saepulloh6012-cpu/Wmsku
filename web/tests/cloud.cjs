@@ -89,6 +89,7 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
   const admin = await device("admin", { seed: SEED, w: 320 }), A = admin.p; await A.waitForSelector("#cloud-login");
   assert.equal(await A.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "tidak bergulir ke samping");
   await A.screenshot({ path: resolve(web, ".test-build/cloud-sambung.png") });
+  assert.equal(await A.locator("#lg-user").count(), 0, "belum tersambung: menu Masuk lokal tidak ada"); assert.equal(await A.locator("#lg-go").count(), 0); assert.match(await A.locator("body").innerText(), /Sambungkan perangkat dulu/);
   await connect(A, "tim@contoh.com", "salah"); await until(async () => /salah/.test(await A.locator("#cl-err").innerText()), "pesan sandi salah");
   await connect(A, "luar@contoh.com"); await until(async () => /belum didaftarkan/.test(await A.locator("#cl-err").innerText()), "akun bukan anggota ditolak");
   assert.equal(await A.evaluate(() => localStorage.getItem("so_sync_v1")), null, "akun luar tidak disimpan");
