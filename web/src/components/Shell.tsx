@@ -47,7 +47,7 @@ export function Header() {
       {DEMO && (
         <div id="demobar" className="border-b border-wbd bg-wbg text-xs font-semibold text-wa">
           <div className="mx-auto flex w-full cw items-center justify-between gap-2 px-3.5 py-1 md:px-6">
-            <span>MODE DEMO · data contoh</span>
+            <span>Mode demo · data contoh</span>
             <span className="flex gap-1">
               <button type="button" data-act="reset-demo" className="min-h-8 cursor-pointer rounded-md px-2.5 font-semibold hover:bg-wbd/50 compact:min-h-6" onClick={() => run(resetDemo)}>Reset</button>
               <button type="button" data-act="exit-demo" className="min-h-8 cursor-pointer rounded-md border border-wbd bg-cd px-2.5 font-semibold hover:bg-wbg compact:min-h-6" onClick={exitDemo}>Keluar</button>
@@ -64,7 +64,7 @@ export function Header() {
               </button>
             )}
             <div className="min-w-0">
-              <h1 className="m-0! block truncate text-base! leading-tight tracking-tight md:text-[17px]!">{title || "Pilih pengguna"}</h1>
+              <h1 className="m-0! block truncate text-base! leading-tight md:text-[17px]!">{title || "Pilih pengguna"}</h1>
               <div className="flex items-center gap-1.5 text-xs text-mut"><i aria-hidden="true" className={`size-1.5 flex-none rounded-full ${dot}`} /><span className="truncate">{net}</span></div>
             </div>
           </div>
@@ -110,7 +110,7 @@ export function Nav({ role, badge }: { role: Role; badge: number }) {
         <div className={`hidden h-14 flex-none items-center border-b border-bd md:flex ${open ? "justify-between px-3" : "justify-center"}`}>
           {open ? (
             <>
-              <div className="flex min-w-0 items-center gap-2.5"><Logo /><b className="truncate text-sm tracking-tight">SO Rak WMS</b></div>
+              <div className="flex min-w-0 items-center gap-2.5"><Logo /><b className="truncate text-sm">SO Rak WMS</b></div>
               <RailBtn label="Ciutkan menu" icon="left" expanded onClick={() => setNav(false)} />
             </>
           ) : <RailBtn label="Buka menu" icon="menu" expanded={false} onClick={() => setNav(true)} />}
@@ -148,7 +148,7 @@ function Drawer({ role, badgeOf }: { role: Role; badgeOf: (k: string) => number 
       <div className="drb absolute inset-0 bg-[rgb(16_24_40/.45)]" onClick={() => setNav(false)} />
       <aside ref={ref} tabIndex={-1} className="drw absolute inset-y-0 left-0 flex w-[280px] max-w-[86vw] flex-col bg-cd pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] shadow-(--sh3) outline-none">
         <div className="flex h-14 flex-none items-center justify-between border-b border-bd pr-2 pl-4">
-          <div className="flex min-w-0 items-center gap-2.5"><Logo /><b className="truncate text-[15px] tracking-tight">SO Rak WMS</b></div>
+          <div className="flex min-w-0 items-center gap-2.5"><Logo /><b className="truncate text-[15px]">SO Rak WMS</b></div>
           <button type="button" data-act="menu-close" aria-label="Tutup menu" onClick={() => setNav(false)} className="grid size-11 cursor-pointer place-items-center rounded-lg text-mut hover:bg-bg hover:text-tx"><Icon name="x" className="size-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-2">

@@ -27,7 +27,7 @@ const floor1 = (a, b) => (b ? Math.floor((a * 1000) / b) / 10 : null);
         const { pc, ok, bad, wait, txt } = k[id], exp = ok + bad ? floor1(ok, all) : null;
         assert.deepEqual([ok + bad, ok + bad + wait], [done, all], `${tag}: ${id} rincian menjumlah ke total area`);
         assert.equal(pc, exp == null ? "–" : `${exp}%`, `${tag}: persen ${id} = sesuai / total (${ok}/${all})`);
-        if (!done) assert.match(txt, /Belum ada rak dicek/, `${tag}: area tanpa SO`); else assert.match(txt, /Sesuai target|Waspada|Perlu tindakan|Sementara/, `${tag}: label status`);
+        if (!done) assert.match(txt, /Belum ada rak dicek/, `${tag}: area tanpa SO`); else assert.doesNotMatch(txt, /Sesuai target|Waspada|Perlu tindakan/, `${tag}: tanpa label status hijau/kuning/merah`);
         [ok, bad, wait].forEach((v, j) => (sum[id][j] += v));
       }
     }

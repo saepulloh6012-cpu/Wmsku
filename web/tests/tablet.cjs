@@ -37,12 +37,12 @@ const VIEWS = [["hp", 390, 844, true, 120, 400], ["hp kecil", 320, 640, true, 90
     await p.route("**/*", (r) => r.request().url() === "https://app.test/" ? r.fulfill({ contentType: "text/html", body: HTML }) : r.abort());
     await p.goto("https://app.test/"); await p.waitForSelector("#lg-user");
     const card = await p.evaluate(() => document.querySelector("#lg-go").closest(".cd").getBoundingClientRect().width); assert.ok(card >= 440, `${nama}: kartu login ${Math.round(card)} px (min 440)`);
-    await p.click('[data-act="demo"]'); await p.selectOption("#lg-user", { label: "Admin Demo" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); await p.waitForSelector("#toasts .note");
-    const top = await p.evaluate(() => document.querySelector("#toasts .note").getBoundingClientRect().top); assert.ok(top >= 100, `${nama}: notifikasi menutup header (top ${Math.round(top)} px)`);
+    await p.click('[data-act="demo"]'); await p.selectOption("#lg-user", { label: "Admin Demo" }); await p.click("#lg-go"); await p.waitForSelector("#nav"); const ada = await p.waitForSelector("#toasts .note", { timeout: 2500 }).then(() => true, () => false); /* toast deadline hanya muncul bila SO sedang telat (bergantung tanggal) */
+    let top = -1; if (ada) { top = await p.evaluate(() => document.querySelector("#toasts .note").getBoundingClientRect().top); assert.ok(top >= 100, `${nama}: notifikasi menutup header (top ${Math.round(top)} px)`); }
     await p.locator('#nav [data-tab="data"]:visible').first().click(); await p.waitForTimeout(500);
     const dua = await p.evaluate(() => [...document.querySelectorAll("main button, main label.btn")].filter((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 52).map((e) => e.innerText.trim().replace(/\s+/g, " ")));
     assert.deepEqual(dua, [], `${nama}: label tombol pecah 2 baris di halaman Data`);
-    console.log(`ok  ${nama.padEnd(18)} login ${Math.round(card)} px, notifikasi top ${Math.round(top)} px, tombol Data 1 baris`); await ctx.close();
+    console.log(`ok  ${nama.padEnd(18)} login ${Math.round(card)} px, notifikasi ${ada ? "top " + Math.round(top) + " px" : "tidak muncul (tanggal)"}, tombol Data 1 baris`); await ctx.close();
   }
   await b.close(); console.log("Tes tablet LULUS");
 })().catch((e) => { console.error(e.stack || e.message); process.exit(1); });

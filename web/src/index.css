@@ -12,6 +12,7 @@
   --ok:#067647;--okH:#05603a;--okbg:#ecfdf3;--okbd:#abefc6;
   --wa:#b54708;--wbg:#fffaeb;--wbd:#fedf89;
   --er:#b42318;--ebg:#fef3f2;--ebd:#fecdca;
+  --pri-d:#3b6cf0;--ok-d:#16a068;--wa-d:#e0a01b;--er-d:#dc3d30;--idle-d:#a4acb9;--chip:#eef1f5;
   --sh1:0 1px 2px rgb(10 18 34/.07),0 0 0 .5px rgb(10 18 34/.03);--sh3:0 20px 40px -12px rgb(16 24 40/.22),0 0 0 1px rgb(16 24 40/.04);
   color-scheme:light
 }
@@ -30,7 +31,7 @@
   body{@apply bg-bg text-tx break-words;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   @media (min-width:768px) and (pointer:fine){body{font-size:14px}}
   html.lock{overflow:hidden}
-  h1{@apply text-lg font-semibold tracking-tight}
+  h1{@apply text-lg font-semibold}
   h2{@apply mt-5 mb-2 text-sm font-semibold}
   ol{@apply my-1.5 list-decimal pl-5} li{@apply my-1} summary{@apply cursor-pointer font-semibold}
   b,strong{font-weight:600}
@@ -68,9 +69,9 @@
   /* ---- tombol ---- */
   /* gaya SaaS: gradasi halus + sorot tipis di tepi atas, bayangan berwarna saat hover, tekan mengecil sedikit, cincin fokus lembut.
      --glow = warna aksen tombol (r g b) untuk bayangan dan cincin fokus */
-  .btn{--glow:21 88 230;background-image:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/0) 62%);box-shadow:0 1px 2px rgb(10 18 34/.28),0 0 0 1px rgb(10 18 34/.10),inset 0 1px 0 rgb(255 255 255/.28);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,.8,.2,1),opacity .15s ease;touch-action:manipulation;-webkit-user-select:none;
+  .btn{--glow:21 88 230;box-shadow:0 1px 2px rgb(10 18 34/.20),inset 0 1px 0 rgb(255 255 255/.16);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,.8,.2,1),opacity .15s ease;touch-action:manipulation;-webkit-user-select:none;
     @apply relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-priH bg-pri px-4 py-2 text-center text-[15px] leading-tight font-semibold text-onp select-none hover:border-priH hover:bg-priH disabled:pointer-events-none disabled:cursor-default disabled:opacity-45 disabled:shadow-none compact:min-h-9 compact:px-3.5 compact:py-1.5 compact:text-sm}
-  .btn:hover{box-shadow:0 6px 14px -6px rgb(var(--glow)/.6),0 1px 2px rgb(16 24 40/.14),inset 0 1px 0 rgb(255 255 255/.16)}
+  .btn:hover{box-shadow:0 1px 2px rgb(16 24 40/.16),inset 0 1px 0 rgb(255 255 255/.12)}
   .btn:active{transform:scale(.975);box-shadow:inset 0 2px 4px rgb(16 24 40/.22);transition-duration:.06s}
   .btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:0 0 0 2px var(--cd),0 0 0 4px rgb(var(--glow,29 78 216)/.55)}
   .btn.block{@apply flex! w-full}
@@ -106,8 +107,10 @@
   .bar{@apply my-2 h-1.5 overflow-hidden rounded-full bg-track} .bar i{@apply block h-full rounded-full bg-ok transition-[width] duration-300}
 
   /* ---- lencana & peringatan ---- */
-  .tg{@apply inline-flex items-center gap-1 rounded-md border border-bd2 bg-sub px-1.5 py-px align-middle text-xs leading-[18px] font-semibold whitespace-nowrap text-tx2}
-  .tg.ok{@apply border-okbd bg-okbg text-ok} .tg.ip{@apply border-pbd bg-pbg text-pri} .tg.od{@apply border-ebd bg-ebg text-er} .tg.w{@apply border-wbd bg-wbg text-wa}
+  .tg{@apply inline-flex items-center gap-1.5 rounded-md bg-(--chip) px-2 py-px align-middle text-xs leading-[19px] font-medium whitespace-nowrap text-tx2}
+  .tg::before{content:none;@apply size-1.5 flex-none rounded-full}
+  .tg.ok::before,.tg.ip::before,.tg.od::before,.tg.w::before{content:""}
+  .tg.ok::before{background:var(--ok-d)} .tg.ip::before{background:var(--pri-d)} .tg.od::before{background:var(--er-d)} .tg.w::before{background:var(--wa-d)}
   .al{@apply mb-3 flex items-start gap-2.5 rounded-lg border border-wbd bg-wbg px-3 py-2.5 text-[13px] leading-snug text-wa}
   .al>svg{@apply mt-px size-4 flex-none}
   .al.er{@apply border-ebd bg-ebg text-er} .al.in{@apply border-pbd bg-pbg text-tx2} .al.in>svg{@apply text-pri}
@@ -124,7 +127,7 @@
   .note-d{@apply line-clamp-3 text-[13px] leading-snug whitespace-pre-line text-mut}
   #palette .pal-i,#palette .pal-i:focus,#palette .pal-i:focus-visible{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:0!important;font-size:16px}
   .note-ac{@apply mt-1.5 flex gap-4}
-  .note-a{@apply pointer-events-auto inline-flex min-h-11 cursor-pointer items-center bg-transparent px-0 text-[13px] font-semibold tracking-wide text-pri uppercase hover:underline}
+  .note-a{@apply pointer-events-auto inline-flex min-h-11 cursor-pointer items-center bg-transparent px-0 text-[13px] font-semibold text-pri hover:underline}
   @media (max-width:639.98px){#toasts>.note:nth-child(n+3){display:none} html.lock #toasts>.note:nth-child(n+2){display:none}}
 
   /* ---- tabel responsif: baris bertumpuk di ruang sempit, kolom sejajar bila wadahnya >= 640px ---- */
@@ -137,7 +140,7 @@
   .tr>.dk{display:none}
   button.tr{@apply cursor-pointer bg-cd transition-colors hover:bg-sub active:bg-track focus-visible:-outline-offset-2!}
   @container (min-width:640px){
-    .th{@apply grid w-full items-center gap-x-3 border-b border-bd bg-sub px-4 py-2 text-[11px] font-semibold tracking-wider text-mut uppercase;grid-template-columns:var(--cols)}
+    .th{@apply grid w-full items-center gap-x-3 border-b border-bd bg-sub px-4 py-2 text-xs font-medium text-mut;grid-template-columns:var(--cols)}
     .tr{grid-template-columns:var(--cols);@apply min-h-12}
     .tr>.end{order:0;justify-self:stretch;text-align:left}
     .tr>.sub{order:0;grid-column:auto}
@@ -259,20 +262,17 @@
 /* ---- Tema enterprise: sidebar navy, header putih tajam, aksen biru kuat ---- */
 @layer components {
   #ab{background:linear-gradient(180deg,#112552,#0b1a38);border-color:#0b1a38;box-shadow:inset 0 -1px 0 rgb(255 255 255/.07),0 8px 20px -12px rgb(5 12 30/.7)}
-  #ab h1{letter-spacing:-.015em}
-  #ab .hdrow{color:#fff} #ab .hdrow h1{color:#fff} #ab .hdrow .text-mut{color:#9fb0d3!important}
+    #ab .hdrow{color:#fff} #ab .hdrow h1{color:#fff} #ab .hdrow .text-mut{color:#9fb0d3!important}
   #ab .hdrow button:not(.btn){color:#d5def3!important} #ab .hdrow button:not(.btn):hover{background:rgb(255 255 255/.12)!important;color:#fff!important}
   #ab .hdrow .btn.s{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.20);color:#fff;box-shadow:none} #ab .hdrow .btn.s:hover{background:rgb(255 255 255/.16);border-color:rgb(255 255 255/.32)}
   #ab .av{box-shadow:0 0 0 2px rgb(255 255 255/.22),0 1px 2px rgb(0 0 0/.4)}
-  .cd-t{letter-spacing:-.005em}
-  .av{background:linear-gradient(180deg,#2f6dff,#1558e6);color:#fff;box-shadow:0 1px 2px rgb(10 18 34/.3),inset 0 1px 0 rgb(255 255 255/.25)}
-  .tg.ok{@apply border-[#7fdcab]} .tg.ip{border-color:#8db6ff} .tg.od{border-color:#f7a8a0} .tg.w{border-color:#f5c557}
+  .av{background:#2563eb;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.2)}
   @media (min-width:768px){
     #nav{background:linear-gradient(180deg,#0e1c3b,#0a1530);border-color:#0a1530;box-shadow:inset -1px 0 0 rgb(255 255 255/.04)}
     #nav>div:first-child{border-color:rgb(255 255 255/.09)} #nav b{color:#fff}
     #nav hr{border-color:rgb(255 255 255/.10)}
     #nav button[data-tab]{color:#a6b4d1!important} #nav button[data-tab]:hover{background:rgb(255 255 255/.08);color:#fff!important}
-    #nav button[data-tab][aria-current=page]{background:linear-gradient(180deg,#2f6dff,#1558e6);color:#fff!important;box-shadow:0 1px 2px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.25)}
+    #nav button[data-tab][aria-current=page]{background-color:#2563eb!important;color:#fff!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.18)}
     #nav [data-act=nav-toggle]{color:#a6b4d1} #nav [data-act=nav-toggle]:hover{background:rgb(255 255 255/.10);color:#fff}
     #nav em{box-shadow:0 0 0 2px #0e1c3b}
   }

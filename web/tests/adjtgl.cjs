@@ -6,7 +6,8 @@ const { readFileSync } = require("node:fs"), assert = require("node:assert/stric
 const X = require(process.env.XLSX_DIR || "/tmp/sj/node_modules/xlsx");
 const HTML = readFileSync(resolve(__dirname, "../dist-offline/index.html"), "utf8");
 const person = (id, name, role) => ({ id, name, role, active: true, pin: "", uid: "" });
-const noon = (back) => { const d = new Date(); d.setDate(d.getDate() - back); d.setHours(12, 0, 0, 0); return d; };
+const NOW = new Date("2026-12-09T12:30:00+07:00"); /* Rabu tetap: kemarin selalu masih dalam siklus SO mingguan yang sama (tes tidak bergantung hari) */
+const noon = (back) => { const d = new Date(NOW); d.setDate(d.getDate() - back); d.setHours(12, 0, 0, 0); return d; };
 const iso = (back) => noon(back).toISOString(), ymd = (back) => { const d = noon(back), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const row = (sku, sys, act, x = 0) => ({ sku, name: "Brg " + sku, sys, act, x });
 const ent = (id, rack, back, type, rows) => ({ id, t: iso(back), a: "ok", rack, area: "A1", pic: "p_a", name: "Andi", type, rows, s: 1 });
@@ -19,7 +20,7 @@ const SEED = { conf: { areas: [{ code: "A1", master: 0, pic: "p_a", active: true
   ] };
 (async () => {
   const browser = await chromium.launch(), ok = (m) => console.log("  ✓ " + m);
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, timezoneId: "Asia/Jakarta" }), p = await ctx.newPage(); p.setDefaultTimeout(8000);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, timezoneId: "Asia/Jakarta" }), p = await ctx.newPage(); await ctx.clock.setFixedTime(NOW); p.setDefaultTimeout(8000);
   const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, SEED);
   const LIB = readFileSync((process.env.XLSX_DIR || "/tmp/sj/node_modules/xlsx") + "/dist/xlsx.full.min.js", "utf8");
