@@ -1,8 +1,9 @@
 /* Adjustment per tanggal SO (khusus Admin). Hasil rak dikelompokkan menurut tanggal kalender lokal saat rak selesai SO, TIDAK digabung antar tanggal.
    Status "sudah di-upload" dicatat Admin lewat entri a:"adj" (ids = id hasil rak). Hasil SO ulang punya id baru, jadi otomatis kembali "belum". */
 import { buildFrom, adjRak, type AdjEntry, type AdjFile } from "./adjust.ts";
-import { conf, doneList, entries } from "./derive.ts";
+import { conf, cycle, doneList, entries } from "./derive.ts";
 import { r6, ymd } from "../lib/util.ts";
+import { S } from "../store/state.ts";
 import type { Entry } from "../lib/types.ts";
 
 export type Line = { rak: string; sku: string; name: string; sys: number; act: number; diff: number; adj: number; tahap: "" | "1" | "2" };
@@ -52,3 +53,27 @@ export function cocok(list: [string, Entry][], date: string): string[] {
 }
 export const fileOf = (b: ReturnType<typeof buildDate>, k: AdjFile) => b[k];
 export const tglLabel = (d: string) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+
+/* SO ulang: rak yang selesai lebih dari sekali pada siklus terpilih. Berkas adjustment SELALU mengikuti hasil TERBARU rak itu
+   (doneList = hasil terakhir per rak); hasil lama tidak ikut lagi. prev = hasil lama (id, tanggal, sudah di-upload atau belum). */
+export interface Ulang { rak: string; now: Entry; prev: { id: string; date: string; up: boolean }[] }
+export function ulang(): Map<string, Ulang> {
+  const p = cycle(S.per), up = uploadedIds(), cur = new Map(doneList().map(([c, e]) => [c, e] as [string, Entry])), seq = new Map<string, Entry[]>();
+  for (const e of entries()) {
+    const t = Date.parse(e.t); if (!(t >= p.start && t < p.end)) continue;
+    if (e.a === "ok") (seq.get(e.rack) || seq.set(e.rack, []).get(e.rack)!).push(e);
+    else if (e.a === "batal") seq.delete(e.rack);
+  }
+  const out = new Map<string, Ulang>();
+  for (const [c, now] of cur) {
+    const prev = (seq.get(c) || []).filter((e) => e.id !== now.id && Date.parse(e.t) < Date.parse(now.t));
+    if (prev.length) out.set(c, { rak: c, now, prev: prev.map((e) => ({ id: e.id, date: ymd(e.t), up: up.has(e.id) })) });
+  }
+  return out;
+}
+/* per tanggal lama: rak yang dulu selesai di tanggal itu tetapi kini diganti SO ulang di tanggal lain */
+export function diganti(date: string): { rak: string; ke: string; up: boolean }[] {
+  const out: { rak: string; ke: string; up: boolean }[] = [];
+  for (const u of ulang().values()) { const p = u.prev.filter((x) => x.date === date); if (p.length && ymd(u.now.t) !== date) out.push({ rak: u.rak, ke: ymd(u.now.t), up: p.some((x) => x.up) }); }
+  return out.sort((a, b) => (a.rak < b.rak ? -1 : 1));
+}

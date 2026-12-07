@@ -4,7 +4,7 @@ import { build, buildFrom, type AdjEntry, type AdjFile } from "../domain/adjust.
 import { activePics, areasOf, conf, cycle, dq, doneList, grupPic, hasDif, pname, primary, ringkas, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
 import { copyAdj, dlAdj, dlTgl, dlVerif, markTgl, warmFresh } from "../store/files.ts";
-import { cocok, dateGroups, lines, tglLabel, buildDate, type DateGroup } from "../domain/adjDate.ts";
+import { cocok, dateGroups, diganti, lines, tglLabel, ulang, buildDate, type DateGroup } from "../domain/adjDate.ts";
 import { Chip } from "../components/ui.tsx";
 import { checkAdj } from "../domain/adjCheck.ts";
 import { Btn, Card, Empty, FilterBar, FilterSelect, Note, Seg, Table } from "../components/ui.tsx";
@@ -51,19 +51,22 @@ export function Diff() {
 function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
   const list = semua ? g.all : g.pend, b = buildDate(list, g.date), ln = lines(list), beda = cocok(list, g.date);
   const masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0), ...beda];
+  const ul = ulang(), dg = diganti(g.date), ulIni = list.filter(([c]) => ul.has(c)).map(([c]) => ul.get(c)!), lamaUp = ulIni.some((u) => u.prev.some((x) => x.up));
   const sts = !g.pend.length ? ["Sudah di-upload", "ok"] : g.done.length ? ["Sebagian di-upload", "w"] : ["Belum di-upload", "w"];
   const n1 = ln.filter((x) => x.tahap === "1").length, n2 = ln.length - n1;
   const dl = (k: AdjFile, t: string, n: number) => <Btn cls="flex-1" icon="down" disabled={!n || masalah.length > 0} data-dl={`${g.date}:${k}`} onClick={() => dlTgl(g.date, k, semua)}>{n ? `Unduh ${t} · ${n} baris` : `${t} kosong (dilewati)`}</Btn>;
   return (
     <Card flush data-tgl={g.date} title={<span className="flex flex-wrap items-center gap-2">{tglLabel(g.date)}<span className={`tg ${sts[1]}`}>{sts[0]}</span></span>}
       desc={`${g.all.length} rak selesai SO · ${g.pend.length} belum di-upload${g.done.length ? ` · ${g.done.length} sudah` : ""}`}>
+      {ulIni.length > 0 && <div className="it"><Note kind="in" id={`ulang-${g.date}`}><b>SO ulang: {ulIni.length} rak memakai hasil terbaru.</b><br />{ulIni.slice(0, 6).map((u) => `${u.rak} (menggantikan SO ${u.prev.map((x) => tglLabel(x.date).split(", ")[1] || x.date).join(", ")}${u.prev.some((x) => x.up) ? " · sudah di-upload" : ""})`).join("; ")}{ulIni.length > 6 ? ` +${ulIni.length - 6} lagi` : ""}.<br />Berkas hanya memuat hasil terbaru tiap rak.{lamaUp ? " Hasil lama sudah di-upload: pastikan data WMS sudah di-import ulang sebelum SO ulang ini, supaya selisih dihitung dari stok WMS terbaru." : ""}</Note></div>}
+      {dg.length > 0 && <div className="it"><Note kind="in" id={`diganti-${g.date}`}><b>{dg.length} rak diganti SO ulang di tanggal lain.</b><br />{dg.slice(0, 6).map((x) => `${x.rak} → ${tglLabel(x.ke).split(", ")[1] || x.ke}${x.up ? " (hasil lama sudah di-upload)" : ""}`).join("; ")}{dg.length > 6 ? ` +${dg.length - 6} lagi` : ""}. Rak ini tidak ada lagi di berkas tanggal ini.</Note></div>}
       {masalah.length > 0 && <div className="it"><Note kind="er"><b>Berkas tanggal ini tidak dibuat: {masalah.length} masalah.</b><br />{masalah.slice(0, 3).join("; ")}</Note></div>}
       {list.length === 0 ? <div className="it mut px-3.5 py-3">Semua rak tanggal ini sudah ditandai di-upload. Centang "termasuk yang sudah di-upload" untuk unduh ulang.</div> : <>
         <Table label={`Pemeriksaan ${g.date}`} cols="minmax(0,1fr) minmax(0,2fr) 72px 72px 72px 80px" head={["Rak", "Item", ["Sistem", "right"], ["Aktual", "right"], ["Selisih", "right"], ["Adjust", "right"]]}>
           {ln.length === 0 && <div className="tr"><span className="mut">Semua item sesuai, tidak ada yang perlu di-adjust.</span></div>}
           {ln.map((x, i) => (
             <div className="tr" key={i}>
-              <span className="num truncate"><b>{x.rak}</b></span>
+              <span className="num truncate"><b>{x.rak}</b>{ul.has(x.rak) && <span className="tg w ml-1">Ulang</span>}</span>
               <div className="dk truncate">{x.name} <span className="mut num">{x.sku}</span> <span className="tg">T{x.tahap}</span></div>
               <span className="dk right num">{x.sys}</span><b className="dk right num">{x.act}</b>
               <span className="dk right num">{x.diff > 0 ? "+" : ""}{x.diff}</span>
