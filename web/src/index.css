@@ -103,7 +103,11 @@
 
   /* ---- angka ringkas ---- */
   .gr{@apply my-3 grid grid-cols-3 divide-x divide-bd rounded-lg border border-bd bg-sub}
-  .gr>div{@apply min-w-0 px-3 py-2} .gr b{@apply block text-xl leading-tight font-semibold tabular-nums} .gr span{@apply block text-xs text-mut}
+  .gr>div,.gr>.gt{@apply min-w-0 px-3 py-2}
+  .gr>.gt{border:0;border-right:1px solid var(--bd);@apply relative min-h-14 cursor-pointer bg-transparent text-left transition-colors first:rounded-l-lg last:rounded-r-lg hover:bg-pbg active:bg-pbg focus-visible:z-1}
+  .gr>.gt:last-child{border-right:0}
+  .gr>.gt::after{content:"›";@apply absolute top-1/2 right-2 -translate-y-1/2 text-lg leading-none text-mut}
+  .gr>.gt:hover b{@apply text-pri} .gr b{@apply block text-xl leading-tight font-semibold tabular-nums} .gr span{@apply block text-xs text-mut}
   .bar{@apply my-2 h-1.5 overflow-hidden rounded-full bg-track} .bar i{@apply block h-full rounded-full bg-ok transition-[width] duration-300}
 
   /* ---- lencana & peringatan ---- */

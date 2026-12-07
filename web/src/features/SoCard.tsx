@@ -13,6 +13,10 @@ export const ImportNote = ({ areas, children }: { areas: string[]; children?: an
 /* Deadline utama yang targetnya seluruh rak ditampilkan menyatu di kartu ini, jadi Beranda tidak mengulang angka yang sama */
 export const menyatu = (total = progress().total) => { const p = me(), s = primary(); return !!p && s.active && statusOf(s, p.id).T === total; };
 /* ringkas = di halaman Rak (daftar rak harus tetap terlihat; "Mulai SO" sudah ada di tombol mengambang) */
+/* tiap angka Tugas/Hari ini/Selesai/Sisa membuka daftar rak yang sesuai di tab Rak */
+function lihat(k: "tugas" | "hari" | "selesai" | "sisa") {
+  S.tab = "rak"; S.stat = k === "tugas" ? "all" : k === "sisa" ? "pend" : "done"; S.q = ""; S.msg = ""; repaint();
+}
 export function SoCard({ ringkas }: { ringkas?: boolean }) {
   const p = progress(); if (!p.total) return null;
   const s = primary(), r = statusOf(s, me()!.id), now = Date.now(), days = Math.ceil((r.due - now) / 864e5), gabung = !ringkas && menyatu(p.total);
@@ -35,7 +39,8 @@ export function SoCard({ ringkas }: { ringkas?: boolean }) {
   return (
     <section className="cd" id="so-card" aria-label="Progres SO">
       <div className="flex items-center justify-between gap-3"><h2 className="cd-t m-0!">{gabung ? s.name : "Tugas SO"}</h2>{gabung && <Pill r={r} />}</div>
-      <div className="gr grid-cols-4!">{([["tugas", "Tugas", p.total], ["hari", "Hari ini", p.hariIni], ["selesai", "Selesai", p.selesai], ["sisa", "Sisa", p.sisa]] as const).map(([k, l, v]) => <div key={k} data-so={k}><b>{v}</b><span>{l}</span></div>)}</div>
+      <div className="gr grid-cols-4!">{([["tugas", "Tugas", p.total], ["hari", "Hari ini", p.hariIni], ["selesai", "Selesai", p.selesai], ["sisa", "Sisa", p.sisa]] as const).map(([k, l, v]) => <button type="button" key={k} data-so={k} className="gt" aria-label={`${l}: ${v} rak. Ketuk untuk melihat daftar`} onClick={() => lihat(k)}><b>{v}</b><span>{l}</span></button>)}</div>
+      <div className="mut -mt-1 mb-1 text-xs">Ketuk angka untuk melihat daftar rak.</div>
       <Bar a={p.selesai} b={p.total} />
       <div className="mut">{gabung && <>Batas {fdt(r.due)} · <b>{remain(r)}</b>{saran && " · "}</>}{saran && <span data-so-saran>{saran}</span>}</div>
       {p.perluImport.length > 0 && <ImportNote areas={p.perluImport} />}
