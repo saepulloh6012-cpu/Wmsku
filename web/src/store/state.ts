@@ -10,14 +10,14 @@ const MODE = "so_mode";
    supaya tidak ada jalan masuk ke data contoh dari aplikasi asli. Nyalakan sengaja dengan VITE_ENABLE_DEMO=1. */
 declare const __DEMO_ON__: boolean | undefined;
 export const DEMO_ON = typeof __DEMO_ON__ === "undefined" ? true : __DEMO_ON__;
-export const DEMO = (() => {
-  if (!DEMO_ON) { try { sessionStorage.removeItem(MODE); } catch { /* abaikan */ } return false; }
+export const DEMO = DEMO_ON && (() => {
   try {
     const q = new URLSearchParams(location.search).get("demo");
     if (q === "0") sessionStorage.removeItem(MODE); else if (q !== null) sessionStorage.setItem(MODE, "demo");
     return sessionStorage.getItem(MODE) === "demo";
   } catch { return false; }
 })();
+if (!DEMO_ON) { try { sessionStorage.removeItem(MODE); } catch { /* abaikan */ } }
 export function setMode(demo: boolean) {
   try { if (demo) sessionStorage.setItem(MODE, "demo"); else sessionStorage.removeItem(MODE); } catch { /* sessionStorage tidak tersedia */ }
   const u = new URL(location.href); u.searchParams.delete("demo");
