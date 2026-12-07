@@ -60,7 +60,7 @@ const until = async (f, label, ms = 20000) => { const end = Date.now() + ms; for
 
 const person = (id, name, role) => ({ id, name, role, active: true, pin: "", uid: "" });
 const item = (s, n, q) => ({ s, n, q });
-const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true, moves: [] }], people: [person("admin", "Admin", "admin"), person("spv", "Manager", "supervisor"), person("p_e", "Encup", "pic")], racks: {}, sched: [] },
+const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true, moves: [] }], people: [person("admin", "Admin", "admin"), { ...person("spv", "Manager", "supervisor"), dc: true }, { ...person("p_e", "Encup", "pic"), dc: true }], racks: {}, sched: [] },
   rackUpd: { G: 5 }, log: [], names: {}, racks: Object.fromEntries(["G-08", "G-09", "G-10"].map((c) => [c, { area: "G", status: "Active", items: [item("111", "KRAN", 10)] }])) };
 
 (async () => {
@@ -136,6 +136,19 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
   /* Simpan SO hari ini ikut tersinkron: Manager melihat kelompok simpanan PIC */
   await tab(P, "home"); await P.click('[data-act="save-day"]'); await P.click('[data-dlg="yes"]');
   await tab(M, "adj"); await until(async () => /Encup[\s\S]*Disimpan [\s\S]*3 rak · Stock/.test(await M.locator("[data-pic-group]").first().innerText().catch(() => "")), "simpanan PIC sampai ke Manager"); await tab(M, "dash");
+
+  /* DC: dikirim sebagai so_dc/{id}, Manager melihat hasilnya tanpa muat ulang, dan DC ulang menggantikan yang lama di semua HP */
+  await tab(P, "dc"); await P.click('[data-act="dc-start"]'); await P.locator('[data-pick="111"]').click(); await P.waitForSelector("#dc-edit");
+  await P.click('[data-dc-pick="G-08"]'); await P.click('[data-dc-pick="G-09"]'); await P.fill('input[aria-label="Jumlah di G-08"]', "10"); await P.fill('input[aria-label="Jumlah di G-09"]', "7");
+  await P.click('[data-act="dc-save"]'); await P.click('[data-dlg="yes"]');
+  const dcDocs = async () => (await serverDocs()).filter((d) => d.path.startsWith("so_dc/"));
+  await until(async () => (await dcDocs()).length === 1, "DC terkirim ke data bersama");
+  const d1 = (await dcDocs())[0]; assert.match(d1.path, /^so_dc\/[A-Za-z0-9_.-]{1,160}$/, "path sesuai batasan tabel"); assert.equal(d1.data.qad, 30, "QAD = usulan total WMS item 111 (3 rak x 10)"); assert.equal(d1.data.lines.length, 2);
+  await tab(M, "dc"); await until(async () => /KRAN/.test(await M.locator("#dc-list").innerText()), "Manager melihat hasil DC tanpa muat ulang");
+  await P.click('[data-act="dc-start"]'); await P.locator('[data-pick="111"]').click(); await P.waitForSelector("[data-dlg=yes]"); await P.click('[data-dlg="yes"]'); await P.waitForSelector("#dc-edit");
+  await P.click('[data-dc-pick="G-08"]'); await P.fill('input[aria-label="Jumlah di G-08"]', "10"); await P.fill("#dc-qad", "10"); await P.click('[data-act="dc-save"]'); await P.click('[data-dlg="yes"]');
+  await until(async () => { const l = await dcDocs(); return l.length === 2 && l.filter((d) => d.data.sup).length === 1; }, "DC ulang menggantikan yang lama di data bersama");
+  await M.click('button:has-text("Rekap bulanan")'); await until(async () => (await M.locator('[data-dc="r-ok"]').innerText()) === "1", "rekap Manager menyusul ke DC ulang"); assert.equal(await M.locator('[data-dc="r-n"]').innerText(), "1", "rekap memakai DC terbaru saja"); assert.equal(await M.locator('[data-dc="r-sel"]').innerText(), "0");
 
   /* dibuka ulang: tetap tersambung. Sesi habis diperbarui sendiri; sesi dicabut = diminta masuk lagi */
   expiresIn = 61; await M.evaluate(() => localStorage.removeItem("so_sync_v1")); await M.reload(); await M.waitForSelector("#cloud-login"); await connect(M);

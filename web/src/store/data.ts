@@ -1,5 +1,7 @@
 /* Import Informasi Rak, cadangan, pemulihan, hapus data. S.msg memakai **tebal** dan baris baru. */
-import type { AdjKey, Entry, Rack } from "../lib/types.ts";
+import { dcAll } from "./dc.ts";
+import { validDc } from "../domain/dc.ts";
+import type { AdjKey, DcCheck, Entry, Rack } from "../lib/types.ts";
 import { nat, rid, today } from "../lib/util.ts";
 import { backupSheet, bkReady } from "./gsheet.ts";
 import { ADJL, fixEntry, legacyEntry, normalize, validEntry } from "../domain/config.ts";
@@ -78,7 +80,7 @@ export function proc(rows: unknown[][], sama = false) {
   done(`${baru} rak (${baris} baris) berhasil diimport.${sdh}\n${sm}${unknown ? `\n${unknown} baris dilewati karena areanya belum terdaftar.` : ""}${skip ? `\n${skip} baris dilewati karena di luar area tugasmu.` : ""}`,
     { ringkas: `${baru} rak (${baris} baris)${lewati.size ? ` · ${lewati.size} sudah SO dilewati` : ""}${unknown + skip ? ` · ${unknown + skip} baris dilewati` : ""}`, lewat: unknown + skip > 0 });
 }
-export function backup() { return saveFile(`cadangan_so_rak_${today()}.json`, JSON.stringify({ v: 3, racks: D.racks, rackUpd: D.rackUpd, names: D.names, log: entries(), conf: conf(), hist: histList() })); }
+export function backup() { return saveFile(`cadangan_so_rak_${today()}.json`, JSON.stringify({ v: 3, racks: D.racks, rackUpd: D.rackUpd, names: D.names, log: entries(), conf: conf(), hist: histList(), dc: dcAll() })); }
 export function restore(f?: File) {
   if (!f) return; const rd = new FileReader(); rd.onload = async (e) => {
     let x: any; try { x = JSON.parse(e.target!.result as string); if (!x || !x.racks || typeof x.racks !== "object" || Array.isArray(x.racks) || (!x.done && !Array.isArray(x.log))) throw 0; } catch { return info("File cadangan tidak valid."); }
@@ -92,11 +94,15 @@ export function restore(f?: File) {
     const okR = Object.entries<any>(x.racks).filter(([c, r]) => c !== "__proto__" && r && Array.isArray(r.items)), vis = new Set(visibleAreas()), allow = new Set<string>(okR.map(([, r]) => r.area).filter((a) => vis.has(a)));
     Object.keys(D.racks).forEach((c) => { if (allow.has(D.racks[c].area)) delete D.racks[c]; });
     okR.forEach(([c, r]) => { if (allow.has(r.area)) { D.racks[c] = r; D.rackUpd[r.area] = Date.now(); } });
+    /* hasil DC: digabung (id sama → yang `m` lebih baru menang); PIC hanya miliknya */
+    const dcBaru = (Array.isArray(x.dc) ? x.dc : []).filter(validDc).filter((c: DcCheck) => role() !== "pic" || c.pic === me()!.id), dcAda = new Map(dcAll().map((c) => [c.id, c]));
+    const dcMasuk = dcBaru.filter((c: DcCheck) => !dcAda.has(c.id) || (+c.m || 0) > (+dcAda.get(c.id)!.m || 0)).map((c: DcCheck) => ({ ...c, s: 0 }));
+    if (dcMasuk.length) D.dc = [...(D.dc || []).filter((y) => !dcMasuk.some((c: DcCheck) => c.id === y.id)), ...dcMasuk];
     Object.assign(D.names, x.names || {}); emit(); save(true); [...allow].forEach(uploadArea); flush();
     if (x.conf && role() === "admin" && (await ask("Pulihkan juga pengaturan PIC, area, dan deadline dari cadangan?"))) await commit("Cadangan", (c) => { const r = c.rev; Object.assign(c, normalize(x.conf), { rev: r }); return "Pengaturan dipulihkan dari file cadangan"; });
     if (!x.conf && x.cfg && role() === "admin") await commit("Cadangan", (c) => (Object.keys(ADJL) as AdjKey[]).filter((k) => x.cfg[k] !== undefined && String(x.cfg[k]) !== String(c.adj[k])).map((k) => { const t = `${ADJL[k]}: ${c.adj[k]} → ${x.cfg[k]}`; c.adj[k] = String(x.cfg[k]); return t; }).join("; "));
     S.msg = "Cadangan dipulihkan."; S.msgKind = "ok"; emit();
-    notify("ok", "Cadangan dipulihkan", { detail: `${okR.filter(([, r]) => allow.has(r.area)).length} rak · ${tambah} hasil SO ditambahkan`, key: "restore" });
+    notify("ok", "Cadangan dipulihkan", { detail: `${okR.filter(([, r]) => allow.has(r.area)).length} rak · ${tambah} hasil SO ditambahkan${dcMasuk.length ? ` · ${dcMasuk.length} hasil DC` : ""}`, key: "restore" });
   };
   rd.readAsText(f);
 }

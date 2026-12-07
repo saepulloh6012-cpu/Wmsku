@@ -111,6 +111,19 @@ const ok = (m) => console.log("  ✓ " + m);
   /* 6. HP tanpa geser horizontal */
   { const { ctx, p } = await open(seed(RACKS), "Andi", { width: 360, height: 640 });
     await p.click('[data-act="dc-start"]'); await p.locator('[data-pick="111"]').click(); await p.waitForSelector("#dc-edit"); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "tanpa scroll horizontal di 360 px"); ok("layar 360 px: tanpa geser horizontal"); await ctx.close(); }
+  /* 6b. cadangan JSON memuat hasil DC dan pemulihan menggabungkannya (id sama: m terbaru menang) */
+  { const mkdc = (id, m, act) => ({ id, t: new Date().toISOString(), pic: "p_a", name: "Andi", sku: "111", item: "KRAN AIR", qad: 32.5, lines: [{ rack: "G-08", sys: 12.5, act }], w: 1, m, s: 1 });
+    const st = seed(RACKS); st.dc = [mkdc("dc-1", 10, 12.5)];
+    const A = await open(st, "Boss", { width: 1280, height: 800 });
+    await A.p.locator('#nav [data-tab="data"]:visible').first().click();
+    const [dl] = await Promise.all([A.p.waitForEvent("download"), A.p.click('[data-act="backup"]')]);
+    const bk = JSON.parse(require("node:fs").readFileSync(await dl.path(), "utf8")); assert.equal(bk.dc.length, 1, "cadangan memuat hasil DC"); assert.equal(bk.dc[0].id, "dc-1"); await A.ctx.close();
+    const st2 = seed(RACKS); st2.dc = [mkdc("dc-1", 5, 1), mkdc("dc-2", 5, 2)]; /* dc-1 lama (m=5) harus diganti; dc-2 tetap */
+    const B = await open(st2, "Boss", { width: 1280, height: 800 });
+    await B.p.locator('#nav [data-tab="data"]:visible').first().click(); await B.p.setInputFiles("#rs", { name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...bk, dc: [...bk.dc, { ...mkdc("dc-3", 3, 9), pic: "p_lain" }] })) });
+    await B.p.click('[data-dlg="yes"]'); await B.p.waitForTimeout(400); if (await B.p.locator('[data-dlg="no"]').count()) await B.p.click('[data-dlg="no"]'); await B.p.waitForTimeout(400);
+    const ids = (await B.ls()).dc.map((c) => c.id + ":" + c.lines[0].act).sort(); assert.deepEqual(ids, ["dc-1:12.5", "dc-2:2", "dc-3:9"], "digabung: dc-1 diganti yang lebih baru, dc-2 dipertahankan, dc-3 ditambah");
+    assert.deepEqual(B.errs, []); ok("cadangan JSON memuat DC dan pemulihan menggabungkannya"); await B.ctx.close(); }
   /* 7. tablet: dua panel saat landscape, satu kolom saat portrait; layar tetap menyala saat menghitung */
   { const { ctx, p, errs, dlg } = await open(seed(RACKS), "Andi", { width: 1180, height: 820 });
     await p.evaluate(() => { window.__wl = { req: 0, rel: 0 }; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { window.__wl.req++; return { release: async () => { window.__wl.rel++; } }; } } }); });
