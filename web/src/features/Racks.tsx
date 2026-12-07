@@ -49,7 +49,7 @@ export function Racks() {
           <>
             <div className="mut mb-1.5">{rs.length} rak{S.stat === "done" ? " · ketuk rak untuk SO ulang" : ""}</div>
             <div className="cd flush">
-              <Table cols="minmax(130px,1fr) minmax(0,2fr) 48px 116px 88px" head={["Rak", "Item utama", ["Item", "right"], ["Qty sistem", "right"], "Sinyal"]}>
+              <Table cols="minmax(130px,1fr) minmax(0,2fr) 48px 116px" head={["Rak", "Item utama", ["Item", "right"], ["Qty sistem", "right"]]}>
                 {/* daftar virtual: semua rak terjangkau tanpa merender ribuan baris */}
                 <VirtualList items={rs} keyOf={([c]) => c} est={52} row={([c, r]) => {
                   const f = r.items[0], qty = r6(r.items.reduce((s, i) => s + (+i.q || 0), 0)), st = status(c, r.area);
@@ -59,7 +59,7 @@ export function Racks() {
                       <span className="sub mut truncate">{st && <span className={`tg ${st[1]} mr-1.5`}>{st[0]}</span>}{done[c] && bantuan(done[c].e) && <span className="tg mr-1.5" data-bantu="1">Dibantu Admin</span>}{adm && <span className="tg mr-1.5" data-pic="1">{owner(r.area)?.name || "Tanpa PIC"}</span>}{f ? <>{f.n}<span className="mo"> · {qty} Btg{r.items.length > 1 ? ` · ${r.items.length} item` : ""}</span></> : "Rak tanpa data item"}</span>
                       <span className="dk right num">{r.items.length}</span>
                       <span className="dk right num">{qty.toLocaleString("id-ID")}</span>
-                      <span className="end">{f?.sg ? <span className={`tg ${signalClass(f.sg)}`}>{f.sg}</span> : <span className="mut" aria-hidden="true"><span className="mo">›</span><span className="hidden @min-[640px]:inline">–</span></span>}</span>
+                      <span className="end mut mo" aria-hidden="true">›</span>
                     </button>
                   );
                 }} />
