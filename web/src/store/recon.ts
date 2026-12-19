@@ -14,7 +14,7 @@ export const reconAll = (): ReconDay[] => mergeRecon(D.recon, R.recon);
 
 /* ---- impor (sebelum disimpan): dua file dibaca dulu, ditampilkan ringkasannya, baru dicocokkan saat Admin menekan Cocokkan ---- */
 export interface Pick { name: string; data: Parsed }
-export const RC = { qad: null as Pick | null, wms: null as Pick | null, err: { qad: "", wms: "" }, day: "", q: "", only: true, busy: false };
+export const RC = { qad: null as Pick | null, wms: null as Pick | null, err: { qad: "", wms: "" }, open: false, day: "", q: "", only: true, busy: false };
 const gagal = (k: "qad" | "wms", m: string) => { RC[k] = null; RC.err[k] = m; repaint(); };
 
 /* baca file Excel/CSV dan coba setiap lembar sampai ada yang cocok dengan jenis file (satu workbook boleh memuat kedua lembar) */
@@ -38,7 +38,7 @@ export async function pickRecon(k: "qad" | "wms", f?: File) {
   } catch (e: any) { gagal(k, e?.xlsx ? XLSX_MSG : "File tidak bisa dibaca."); }
   RC.busy = false; repaint();
 }
-export function clearRecon() { RC.qad = RC.wms = null; RC.err = { qad: "", wms: "" }; repaint(); }
+export function clearRecon() { RC.open = false; RC.qad = RC.wms = null; RC.err = { qad: "", wms: "" }; repaint(); }
 /* hasil pencocokan dari dua file yang sudah dibaca (untuk pratinjau dan simpan) */
 export function reconPreview() {
   if (!RC.qad || !RC.wms) return null;
@@ -54,7 +54,7 @@ export async function saveRecon() {
   if (!(await ask(msg, { ok: "Simpan", danger: ada.length > 0 }))) return;
   const now = Date.now(), baru: ReconDay[] = tgl.map((d) => ({ id: d, date: d, rows: pv.days[d], by: p.name, t: new Date(now).toISOString(), m: Math.max(now, ...reconAll().filter((x) => x.id === d).map((x) => (+x.m || 0) + 1)), s: 0 }));
   D.recon = [...(D.recon || []).filter((x) => !tgl.includes(x.id)), ...baru];
-  RC.qad = RC.wms = null; RC.err = { qad: "", wms: "" }; RC.day = tgl[tgl.length - 1];
+  RC.open = false; RC.qad = RC.wms = null; RC.err = { qad: "", wms: "" }; RC.day = tgl[tgl.length - 1];
   emit(); save(true); flush();
   notify("ok", "Rekonsiliasi tersimpan", { detail: `${tgl.length} tanggal · ${pv.sum.n} SPM · ${pctText(pv.sum.kpi)} sesuai`, key: "recon" });
 }

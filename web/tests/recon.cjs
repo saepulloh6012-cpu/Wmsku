@@ -43,12 +43,13 @@ const ok = (m) => console.log("  ✓ " + m);
     await p.fill("#rc-q", "sukses"); assert.equal(await p.locator("[data-rc-spm]").count() > 0 && await p.locator("[data-rc-spm]").count() < 31, true, "cari pelanggan"); await p.fill("#rc-q", "26120821"); assert.equal(await p.locator("[data-rc-spm]").count(), 1, "cari nomor SPM"); await p.fill("#rc-q", "");
     assert.match(await p.locator("#rc-days").innerText(), /18 Des 2026[\s\S]*31 SPM · 6 tidak sesuai · WMS 56\.442 · QAD 56\.376 · 99,88%/); ok("ringkasan harian sama dengan sheet Summary Excel (99,88%)");
     saved = await ls(); saved.who = ""; assert.equal(saved.recon.length, 1); assert.equal(saved.recon[0].id, "2026-12-18"); assert.equal(saved.recon[0].rows.length, 31); assert.equal(saved.recon[0].by, "Boss");
+    assert.equal(await p.locator("#rc-qad").count(), 0, "setelah ada data, kartu import diringkas"); assert.ok(await p.locator("#rc-days").boundingBox().then((b) => b.y) > await p.locator("#rc-detail").boundingBox().then((b) => b.y), "hasil hari terpilih di atas ringkasan harian");
     /* impor ulang tanggal yang sama = peringatan + menggantikan (bukan menggandakan) */
-    await p.setInputFiles("#rc-qad", XL); await p.setInputFiles("#rc-wms", XL); await p.waitForSelector("[data-rc-preview]"); await p.click('[data-act="rc-save"]'); await p.waitForTimeout(200);
+    await p.click('[data-act="rc-open"]'); await p.setInputFiles("#rc-qad", XL); await p.setInputFiles("#rc-wms", XL); await p.waitForSelector("[data-rc-preview]"); await p.click('[data-act="rc-save"]'); await p.waitForTimeout(200);
     assert.match(await p.locator(".dlg").innerText(), /2026-12-18 sudah pernah diimpor[\s\S]*DIGANTIKAN/); await dlg("Simpan"); await p.waitForTimeout(300);
     assert.equal((await ls()).recon.length, 1, "tanggal yang sama digantikan"); assert.ok((await ls()).recon[0].m > saved.recon[0].m, "versi lebih baru");
     /* batal tidak mengubah apa pun */
-    await p.setInputFiles("#rc-qad", XL); await p.setInputFiles("#rc-wms", XL); await p.waitForSelector("[data-rc-preview]"); await p.click('[data-act="rc-clear"]'); assert.equal(await p.locator("[data-rc-preview]").count(), 0);
+    await p.click('[data-act="rc-open"]'); await p.setInputFiles("#rc-qad", XL); await p.setInputFiles("#rc-wms", XL); await p.waitForSelector("[data-rc-preview]"); await p.click('[data-act="rc-clear"]'); assert.equal(await p.locator("[data-rc-preview]").count(), 0); assert.equal(await p.locator("#rc-qad").count(), 0, "Batal: kartu import kembali ringkas");
     assert.deepEqual(errs, []); ok("Admin: import QAD + WMS, simpan per tanggal, impor ulang menggantikan"); await ctx.close(); }
   /* 2. Supervisor: hanya melihat hasil yang sudah ada */
   for (const [vp, nm] of [[{ width: 390, height: 844 }, "HP"], [{ width: 820, height: 1180 }, "tablet"], [{ width: 1280, height: 800 }, "desktop"]]) {

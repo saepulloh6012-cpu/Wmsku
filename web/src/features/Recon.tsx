@@ -35,8 +35,9 @@ function Slot({ k, title, hint }: { k: "qad" | "wms"; title: string; hint: strin
     </div>
   );
 }
-function Importer() {
-  const pv = reconPreview();
+function Importer({ has }: { has: boolean }) {
+  const pv = reconPreview(), idle = has && !RC.open && !RC.qad && !RC.wms && !RC.err.qad && !RC.err.wms;
+  if (idle) return <Card id="rc-import"><div className="flex items-center justify-between gap-3"><span className="mut">Import data QAD dan WMS terbaru</span><Btn cls="s sm" icon="up" data-act="rc-open" onClick={() => { RC.open = true; repaint(); }}>Import baru</Btn></div></Card>;
   return (
     <Card id="rc-import" title="Import & cocokkan" desc="Pilih file QAD dan file WMS (boleh dari satu workbook Excel yang sama). Hasilnya dipecah per tanggal.">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -69,10 +70,15 @@ export function Recon() {
   const T = kpiT(), tn = s ? tone(pct(s.ok, s.n), T) : "none";
   return (
     <>
-      {admin && <Importer />}
+      {admin && <Importer has={all.length > 0} />}
       {!cur && <Card><Empty icon="rec" title="Belum ada hasil rekonsiliasi">{admin ? "Import file QAD dan WMS di atas untuk mulai mencocokkan." : "Admin belum mengimpor data QAD dan WMS."}</Empty></Card>}
       {cur && s && (
         <>
+          <Card id="rc-detail" title={<span data-rc="date">{tgl(cur.date)}</span>} desc={`Diimpor ${cur.by} · ${new Date(cur.t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
+            actions={<Btn cls="s sm" icon="down" data-act="rc-dl" onClick={() => dlRecon(cur.date)}>Excel</Btn>}>
+            <Stats items={[[<span data-rc="kpi" className={tn === "er" ? "text-er" : tn === "wa" ? "text-wa" : ""}>{pctText(s.kpi)}</span>, "SPM sesuai"], [<span data-rc="ok">{s.ok}/{s.n}</span>, "SPM"], [sg(s.selisih), "Selisih Qty"]]} />
+            <div className="mut mt-2 num">Qty WMS <b className="text-tx">{nf(s.wms)}</b> · Qty QAD <b className="text-tx">{nf(s.qad)}</b> · {s.selisihN} SPM selisih qty{s.wmsSaja ? ` · ${s.wmsSaja} hanya di WMS` : ""}{s.qadSaja ? ` · ${s.qadSaja} hanya di QAD` : ""} · target {T.target}%</div>
+          </Card>
           <Card id="rc-days" flush title="Ringkasan harian" desc="Ketuk satu tanggal untuk melihat rincian SPM">
             <Table cols="minmax(120px,1.4fr) 64px 64px 76px minmax(90px,1fr) minmax(90px,1fr) 76px" head={["Tanggal", ["SPM", "right"], ["Tidak sesuai", "right"], ["Sesuai", "right"], ["Qty WMS", "right"], ["Qty QAD", "right"], ["QAD÷WMS", "right"]]} label="Ringkasan per tanggal">
               {days.slice(0, 31).map(({ d, s: x }) => (
@@ -88,11 +94,6 @@ export function Recon() {
                 </button>
               ))}
             </Table>
-          </Card>
-          <Card id="rc-detail" title={<span data-rc="date">{tgl(cur.date)}</span>} desc={`Diimpor ${cur.by} · ${new Date(cur.t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
-            actions={<Btn cls="s sm" icon="down" data-act="rc-dl" onClick={() => dlRecon(cur.date)}>Excel</Btn>}>
-            <Stats items={[[<span data-rc="kpi" className={tn === "er" ? "text-er" : tn === "wa" ? "text-wa" : ""}>{pctText(s.kpi)}</span>, "SPM sesuai"], [<span data-rc="ok">{s.ok}/{s.n}</span>, "SPM"], [sg(s.selisih), "Selisih Qty"]]} />
-            <div className="mut mt-2 num">Qty WMS <b className="text-tx">{nf(s.wms)}</b> · Qty QAD <b className="text-tx">{nf(s.qad)}</b> · {s.selisihN} SPM selisih qty{s.wmsSaja ? ` · ${s.wmsSaja} hanya di WMS` : ""}{s.qadSaja ? ` · ${s.qadSaja} hanya di QAD` : ""} · target {T.target}%</div>
           </Card>
           <Card id="rc-list" flush title="Rincian SPM" actions={<Seg label="Tampilkan" value={RC.only ? "bad" : "all"} options={[["bad", `Tidak sesuai (${s.tidak})`], ["all", `Semua (${s.n})`]]} onChange={(v) => { RC.only = v === "bad"; repaint(); }} />}>
             <div className="p-3 pb-0"><SearchBox id="rc-q" value={RC.q} onChange={(v) => { RC.q = v; repaint(); }} placeholder="Cari nomor SPM atau pelanggan" label="Cari SPM" /></div>
