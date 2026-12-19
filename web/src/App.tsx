@@ -29,11 +29,12 @@ const Diff = lazyPage(() => import("./features/Results.tsx"), (m) => m.Diff);
 const Results = lazyPage(() => import("./features/Results.tsx"), (m) => m.Results);
 const History = lazyPage(() => import("./features/History.tsx"), (m) => m.History);
 const Dc = lazyPage(() => import("./features/Dc.tsx"), (m) => m.Dc);
+const Recon = lazyPage(() => import("./features/Recon.tsx"), (m) => m.Recon);
 const DataPage = lazyPage(() => import("./features/DataPage.tsx"), (m) => m.DataPage);
 const Settings = lazyPage(() => import("./features/settings/Settings.tsx"), (m) => m.Settings);
 const idle = (f: () => void) => ((globalThis as any).requestIdleCallback || ((g: () => void) => setTimeout(g, 1500)))(f);
 let warmed = false;
-function warmPages() { if (warmed) return; warmed = true; idle(() => [Monitor, Dashboard, Diff, Results, History, DataPage, Settings, Dc].forEach((pg) => pg.preload().catch(() => { warmed = false; }))); }
+function warmPages() { if (warmed) return; warmed = true; idle(() => [Monitor, Dashboard, Diff, Results, History, DataPage, Settings, Dc, Recon].forEach((pg) => pg.preload().catch(() => { warmed = false; }))); }
 
 /* kerangka sementara selagi menunggu sambungan ke penyimpanan bersama */
 const Waiting = () => (
@@ -83,6 +84,7 @@ export function App() {
       case "data": return <DataPage />;
       case "hist": return <History />;
       case "dc": return <Dc />;
+      case "rec": return <Recon />;
       default: return <Settings />;
     }
   };
@@ -94,7 +96,7 @@ export function App() {
         <Header />
         <main className="w page-in" key={S.tab}>
           {p ? <>
-            {R.sync.on && R.sync.state === "login" ? <CloudLogin /> : ["mon", "dash", "sel", "adj"].includes(S.tab) && p.role !== "pic" ? <LiveStatus /> : null}
+            {R.sync.on && R.sync.state === "login" ? <CloudLogin /> : ["mon", "dash", "sel", "adj", "rec"].includes(S.tab) && p.role !== "pic" ? <LiveStatus /> : null}
             <ErrorBoundary key={S.tab}><Suspense fallback={<Loading />}>{page()}</Suspense></ErrorBoundary>
           </> : who.wait ? <Waiting /> : who.block ? <div className="cd mx-auto max-w-md"><b>Akses belum tersedia</b><div className="mut mt">{who.block}</div></div> : <Login />}
         </main>

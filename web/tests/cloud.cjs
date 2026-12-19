@@ -1,6 +1,7 @@
 /* Data bersama (Supabase) dari ujung ke ujung: HP Admin, PIC, dan Manager yang terpisah. Butuh build:offline + Playwright.
    Bawaan: server tiruan di memori. Dengan PGREST_URL + JWT_SECRET: permintaan data diteruskan ke PostgREST + PostgreSQL asli
    yang sudah menjalankan supabase/sync.sql (anggota: tim@contoh.com). */
+const XDIR = process.env.XLSX_DIR || "/tmp/sj/node_modules/xlsx", XLIB = require("node:fs").readFileSync(XDIR + "/dist/xlsx.full.min.js", "utf8"), XL = require(XDIR);
 const { chromium } = require("playwright");
 const { readFileSync, mkdirSync } = require("node:fs"), assert = require("node:assert/strict"), { resolve } = require("node:path"), crypto = require("node:crypto");
 const web = resolve(__dirname, ".."), HTML = readFileSync(resolve(web, "dist-offline/index.html"), "utf8");
@@ -71,7 +72,7 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     p.setDefaultTimeout(8000); p.on("pageerror", (e) => errs.push(`${name}: ${e.message}`));
     await ctx.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => (window.__clip = t) } }));
     if (seed) await ctx.addInitScript((s) => { if (!localStorage.getItem("so_rak_v3")) localStorage.setItem("so_rak_v3", JSON.stringify(s)); }, seed);
-    await ctx.route("**/*", (r) => { const u = r.request().url(); if (u.startsWith(SB)) return supabase(r, dev); if (u.includes("xlsx")) return r.fulfill({ contentType: "text/javascript", body: "window.XLSX={utils:{aoa_to_sheet:()=>({}),book_new:()=>({}),book_append_sheet(){}},write:()=>new Uint8Array([1])}" }); if (u === "https://app.test/") return r.fulfill({ contentType: "text/html", body: HTML }); if (u === "https://app.test/supabase-config.json") return r.fulfill({ contentType: "application/json", body: JSON.stringify(cfg) }); return r.abort(); });
+    await ctx.route("**/*", (r) => { const u = r.request().url(); if (u.startsWith(SB)) return supabase(r, dev); if (u.includes("xlsx")) return r.fulfill({ contentType: "text/javascript", body: XLIB }); if (u === "https://app.test/") return r.fulfill({ contentType: "text/html", body: HTML }); if (u === "https://app.test/supabase-config.json") return r.fulfill({ contentType: "application/json", body: JSON.stringify(cfg) }); return r.abort(); });
     await p.goto("https://app.test/"); devices.push(dev); return dev;
   }
   const connect = async (p, email = "tim@contoh.com", pass = PASS) => { await p.fill("#cl-email", email); await p.fill("#cl-pass", pass); await p.click("#cl-go"); };
@@ -151,6 +152,16 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
   await until(async () => { const l = await dcDocs(); return l.length === 2 && l.filter((d) => d.data.sup).length === 1; }, "DC ulang menggantikan yang lama di data bersama");
   await M.click('button:has-text("Rekap bulanan")'); await until(async () => (await M.locator('[data-dc="r-ok"]').innerText()) === "1", "rekap Manager menyusul ke DC ulang"); assert.equal(await M.locator('[data-dc="r-n"]').innerText(), "1", "rekap memakai DC terbaru saja"); assert.equal(await M.locator('[data-dc="r-sel"]').innerText(), "0");
 
+  /* Rekonsiliasi SPM: Admin mengimpor QAD + WMS, tersimpan sebagai so_recon/{tanggal}; Manager melihat hasilnya tanpa muat ulang */
+  { const S = JSON.parse(require("node:fs").readFileSync(resolve(__dirname, "recon-sample.json"), "utf8")), w = XL.utils.book_new();
+    XL.utils.book_append_sheet(w, XL.utils.aoa_to_sheet(S.qad), "Import - QAD"); XL.utils.book_append_sheet(w, XL.utils.aoa_to_sheet(S.wms), "Import-WMS");
+    const f = { name: "pelajari.xlsx", mimeType: "application/octet-stream", buffer: XL.write(w, { type: "buffer", bookType: "xlsx" }) };
+    await tab(A, "rec"); await A.setInputFiles("#rc-qad", f); await A.setInputFiles("#rc-wms", f); await A.waitForSelector("[data-rc-preview]"); await A.click('[data-act="rc-save"]'); await A.click('[data-dlg="yes"]');
+    const rcDocs = async () => (await serverDocs()).filter((d) => d.path.startsWith("so_recon/"));
+    await until(async () => (await rcDocs()).length === 1, "rekonsiliasi terkirim ke data bersama");
+    const rd = (await rcDocs())[0]; assert.match(rd.path, /^so_recon\/2026-12-18$/, "satu dokumen per tanggal, path sesuai batasan tabel"); assert.equal(rd.data.rows.length, 31);
+    await tab(M, "rec"); await until(async () => (await M.locator('[data-rc="kpi"]').count()) > 0 && (await M.locator('[data-rc="kpi"]').innerText()).trim() === "80,6%", "Manager melihat hasil tanpa muat ulang");
+    assert.equal(await M.locator("#rc-import").count(), 0, "Manager tanpa kartu import"); }
   /* dibuka ulang: tetap tersambung. Sesi habis diperbarui sendiri; sesi dicabut = diminta masuk lagi */
   expiresIn = 61; await M.evaluate(() => localStorage.removeItem("so_sync_v1")); await M.reload(); await M.waitForSelector("#cloud-login"); await connect(M);
   await until(() => refreshed > 0, "token diperbarui otomatis");

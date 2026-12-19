@@ -6,3 +6,4 @@ export { D, R, S, dirty } from "../src/store/state.ts";
 export { proc } from "../src/store/data.ts";
 export { nat } from "../src/lib/util.ts";
 export * from "../src/domain/dc.ts";
+export * from "../src/domain/recon.ts";

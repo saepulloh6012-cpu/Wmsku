@@ -37,10 +37,14 @@ export interface Entry {
    up = waktu ditandai sudah di-upload ke WMS; del = dibatalkan; sup = id DC ulang yang menggantikan (item sama, bulan sama); s = sudah terkirim ke data bersama. */
 export interface DcLine { rack: string; sys: number; act: number }
 export interface DcCheck { id: string; t: string; pic: string; name: string; sku: string; item: string; qad?: number; lines: DcLine[]; w: number; m: number; up?: number; del?: 1; sup?: string; s?: number }
+/* Rekonsiliasi SPM (WMS vs QAD): satu dokumen per tanggal. rows: s = No SPM, w = Qty muat WMS (null = tidak ada di WMS), q = Qty Shipped QAD (null = tidak ada di QAD), d = tanggal, c = pelanggan, p = Qty SPM.
+   m = waktu ubah terakhir (impor ulang tanggal yang sama menggantikan; yang terbaru menang). s = sudah terkirim ke data bersama. */
+export interface ReconRow { s: string; w: number | null; q: number | null; d: string; c?: string; p?: number }
+export interface ReconDay { id: string; date: string; rows: ReconRow[]; by: string; t: string; m: number; s?: number }
 export interface Hist { t: string; by: string; sec: string; text: string }
 export interface LocalData {
   dev: string; installed: number; racks: Record<string, Rack>; rackUpd: Record<string, number>;
-  names: Record<string, string>; log: Entry[]; conf: Conf; hist: Hist[]; who: string; dc?: DcCheck[];
+  names: Record<string, string>; log: Entry[]; conf: Conf; hist: Hist[]; who: string; dc?: DcCheck[]; recon?: ReconDay[];
 }
 export interface Period { start: number; end: number; due: number; begins: number }
 export type DoneMap = Record<string, { e: Entry; first: number }>;
