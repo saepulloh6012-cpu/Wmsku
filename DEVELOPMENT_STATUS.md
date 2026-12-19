@@ -165,3 +165,9 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - **Tampilan Supervisor**: ringkasan harian (SPM, tidak sesuai, % sesuai, Qty WMS/QAD, QAD÷WMS), rincian SPM (default hanya yang tidak sesuai, urut selisih terbesar), cari SPM/pelanggan, unduh Excel per tanggal.
 - **Catatan data contoh**: lembar Summary di Excel mengisi "Total SPM 30 / Tidak sesuai 11" secara manual. Dari data mentahnya hasilnya **31 SPM, 6 tidak sesuai (80,6%)**, sama dengan sel KPI di lembar contoh; aplikasi memakai angka hasil hitung.
 - **Tes**: `tests/recon.mjs` (unit; hasil acuan Excel), `tests/recon.cjs` (UI Admin/Supervisor/PIC; HP, tablet, desktop), blok baru di `tests/cloud.cjs` (Admin → data bersama → Manager). Data contoh: `tests/recon-sample.json`. Jalankan: `npm run test:recon`.
+
+## Login data bersama: "Ingat di perangkat ini" (19 Des 2026)
+- Form "Sambungkan ke data bersama" punya kotak **Ingat di perangkat ini** (bawaan aktif). Akun tim disimpan di perangkat (`so_sync_cred_v1`, hanya disandikan base64, bukan dienkripsi) dan dipakai untuk **masuk ulang otomatis** bila sesi hilang (data browser dibersihkan, refresh token dicabut server). Link masuk (`#tim=`) juga mengingat akun.
+- Bila sandi sudah diganti di Supabase, ingatan dihapus dan form login muncul lagi. Gangguan jaringan tidak menghapus ingatan (dicoba lagi tiap 30 detik). "Putuskan" menghapus ingatan. Jangan dipakai di perangkat bersama (matikan kotaknya).
+- Aplikasi juga meminta `navigator.storage.persist()` supaya browser tidak menghapus sesi secara otomatis.
+- Tes: blok baru di `tests/cloud.cjs` (masuk ulang otomatis, sandi lama dihapus, bawaan aktif).
