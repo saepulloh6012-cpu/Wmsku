@@ -215,6 +215,12 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     assert.equal((await call("/so_docs", { ...post(token("tim@contoh.com")), body: '[{"path":"lain/x","data":{}}]' }))[0], 400, "path di luar aplikasi ditolak");
     console.log("  aturan akses PostgreSQL: lulus");
   }
+  /* masuk otomatis dari konfigurasi: tanpa form akun tim, dan tetap tersambung walau sesi/penyimpanan browser dibersihkan */
+  { const d = await device("hp-auto", { seed: SEED, cfg: { ...CFG, auto: { e: "tim@contoh.com", p: PASS } } }), H = d.p;
+    await until(async () => (await H.locator("#lg-user option", { hasText: "Encup" }).count()) > 0, "tersambung otomatis, pilihan pengguna muncul"); assert.equal(await H.locator("#cloud-login").count(), 0, "tanpa form akun tim");
+    await H.evaluate(() => { localStorage.removeItem("so_sync_v1"); localStorage.removeItem("so_sync_cred_v1"); }); await H.reload();
+    await until(async () => (await H.locator("#lg-user option", { hasText: "Encup" }).count()) > 0, "setelah penyimpanan dibersihkan tetap tersambung"); assert.equal(await H.locator("#cloud-login").count(), 0);
+    const bad = await device("hp-auto-salah", { seed: SEED, cfg: { ...CFG, auto: { e: "tim@contoh.com", p: "salah" } } }); await bad.p.waitForSelector("#cloud-login"); console.log("  masuk otomatis: lulus"); }
   /* link masuk langsung: Admin membuat link di Pengaturan > Akses, perangkat baru yang membukanya langsung tersambung (tanpa form akun tim) */
   {
     const adm = await device("admin-link", { seed: SEED, w: 1280 }), L = adm.p; await L.waitForSelector("#cloud-login"); await connect(L); await L.waitForSelector("#cloud-login", { state: "detached" }); await login(L, "Admin");
