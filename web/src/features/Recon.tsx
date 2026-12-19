@@ -1,5 +1,5 @@
 /* Rekonsiliasi SPM: Qty muat WMS vs Qty Shipped QAD per nomor SPM. Admin mengimpor dua file; Supervisor memantau hasilnya. */
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { kpiT, role } from "../domain/derive.ts";
 import { gapOf, pctText, stOf, summarize, type ReconSt } from "../domain/recon.ts";
 import { pct, tone } from "../domain/kpi.ts";
@@ -76,17 +76,27 @@ export function Recon() {
         <>
           <Card id="rc-detail" title={<span data-rc="date">{tgl(cur.date)}</span>} desc={`Diimpor ${cur.by} · ${new Date(cur.t).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
             actions={<Btn cls="s sm" icon="down" data-act="rc-dl" onClick={() => dlRecon(cur.date)}>Excel</Btn>}>
-            <Stats items={[[<span data-rc="kpi" className={tn === "er" ? "text-er" : tn === "wa" ? "text-wa" : ""}>{pctText(s.kpi)}</span>, "SPM sesuai"], [<span data-rc="ok">{s.ok}/{s.n}</span>, "SPM"], [sg(s.selisih), "Selisih Qty"]]} />
-            <div className="mut mt-2 num">Qty WMS <b className="text-tx">{nf(s.wms)}</b> · Qty QAD <b className="text-tx">{nf(s.qad)}</b> · {s.selisihN} SPM selisih qty{s.wmsSaja ? ` · ${s.wmsSaja} hanya di WMS` : ""}{s.qadSaja ? ` · ${s.qadSaja} hanya di QAD` : ""} · target {T.target}%</div>
+            <div className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-bd bg-bd lg:grid-cols-6" data-rc="strip">
+              {([
+                [<span data-rc="kpi" className={tn === "er" ? "text-er" : tn === "wa" ? "text-wa" : "text-ok"}>{pctText(s.kpi)}</span>, "SPM sesuai"],
+                [<span data-rc="ok">{s.ok}/{s.n}</span>, "SPM sesuai / total"],
+                [<span className={s.tidak ? "text-wa" : ""}>{s.tidak}</span>, "SPM tidak sesuai"],
+                [nf(s.wms), "Qty WMS"], [nf(s.qad), "Qty QAD"],
+                [<span className={s.selisih ? "text-wa" : ""}>{sg(s.selisih)}</span>, "Selisih Qty"],
+              ] as [ReactNode, string][]).map(([v, l], i) => (
+                <div key={i} className="bg-cd px-3 py-2"><div className="num text-[17px] font-semibold leading-6">{v}</div><div className="mut truncate text-xs">{l}</div></div>
+              ))}
+            </div>
+            {(s.wmsSaja > 0 || s.qadSaja > 0) && <div className="mut mt-2 text-xs num">{s.wmsSaja > 0 ? `${s.wmsSaja} SPM hanya di WMS` : ""}{s.wmsSaja > 0 && s.qadSaja > 0 ? " · " : ""}{s.qadSaja > 0 ? `${s.qadSaja} SPM hanya di QAD` : ""} · target {T.target}%</div>}
           </Card>
           <Card id="rc-days" flush title="Ringkasan harian" desc="Ketuk satu tanggal untuk melihat rincian SPM">
-            <Table cols="minmax(120px,1.4fr) 64px 64px 76px minmax(90px,1fr) minmax(90px,1fr) 76px" head={["Tanggal", ["SPM", "right"], ["Tidak sesuai", "right"], ["Sesuai", "right"], ["Qty WMS", "right"], ["Qty QAD", "right"], ["QAD÷WMS", "right"]]} label="Ringkasan per tanggal">
+            <Table cols="minmax(130px,1.4fr) 64px 100px 96px minmax(90px,1fr) minmax(90px,1fr) 84px" head={["Tanggal", ["SPM", "right"], ["Tidak sesuai", "right"], ["Sesuai", "right"], ["Qty WMS", "right"], ["Qty QAD", "right"], ["QAD÷WMS", "right"]]} label="Ringkasan per tanggal">
               {days.slice(0, 31).map(({ d, s: x }) => (
-                <button type="button" key={d.id} data-rc-day={d.date} aria-pressed={d.date === cur.date} onClick={() => setRcDay(d.date)} className={`tr w-full cursor-pointer text-left ${d.date === cur.date ? "bg-pbg" : ""}`}>
+                <button type="button" key={d.id} data-rc-day={d.date} aria-pressed={d.date === cur.date} onClick={() => setRcDay(d.date)} className={`tr w-full cursor-pointer text-left @min-[640px]:min-h-10! @min-[640px]:py-1.5! ${d.date === cur.date ? "bg-pbg" : ""}`}>
                   <b>{tgl(d.date)}</b>
                   <span className="dk right num">{x.n}</span>
                   <span className={`dk right num ${x.tidak ? "font-semibold text-wa" : ""}`}>{x.tidak}</span>
-                  <span className="end right"><span className={`tg num ${TONE[tone(pct(x.ok, x.n), T)]}`}>{pctText(x.kpi)} sesuai</span></span>
+                  <span className="end right"><span className={`tg num whitespace-nowrap! ${TONE[tone(pct(x.ok, x.n), T)]}`}>{pctText(x.kpi)}<span className="mo"> sesuai</span></span></span>
                   <span className="dk right num">{nf(x.wms)}</span>
                   <span className="dk right num">{nf(x.qad)}</span>
                   <span className="dk right num">{pctText(x.pct, 2)}</span>
@@ -96,16 +106,16 @@ export function Recon() {
             </Table>
           </Card>
           <Card id="rc-list" flush title="Rincian SPM" actions={<Seg label="Tampilkan" value={RC.only ? "bad" : "all"} options={[["bad", `Tidak sesuai (${s.tidak})`], ["all", `Semua (${s.n})`]]} onChange={(v) => { RC.only = v === "bad"; repaint(); }} />}>
-            <div className="p-3 pb-0"><SearchBox id="rc-q" value={RC.q} onChange={(v) => { RC.q = v; repaint(); }} placeholder="Cari nomor SPM atau pelanggan" label="Cari SPM" /></div>
+            <div className="px-3 pt-2.5 pb-2 sm:max-w-sm"><SearchBox id="rc-q" value={RC.q} onChange={(v) => { RC.q = v; repaint(); }} placeholder="Cari nomor SPM atau pelanggan" label="Cari SPM" /></div>
             {list.length === 0 ? <Empty icon="check" title={RC.only && !q ? "Semua SPM sesuai" : "Tidak ada SPM yang cocok"} /> : (
-              <Table cols="minmax(150px,1.6fr) minmax(80px,1fr) minmax(80px,1fr) minmax(90px,1fr) 120px" head={["No SPM", ["Qty WMS", "right"], ["Qty QAD", "right"], ["Selisih", "right"], "Status"]} label="Rincian SPM">
+              <Table cols="minmax(220px,2.4fr) 100px 100px 90px 120px" head={["No SPM", ["Qty WMS", "right"], ["Qty QAD", "right"], ["Selisih", "right"], "Status"]} label="Rincian SPM">
                 {list.map((r) => { const st = stOf(r), g = gapOf(r); return (
-                  <div className="tr" key={r.s} data-rc-spm={r.s} data-rc-st={st}>
-                    <span className="min-w-0"><b className="num block">{r.s}</b>{r.c && <span className="mut block truncate">{r.c}</span>}</span>
+                  <div className="tr @min-[640px]:min-h-10! @min-[640px]:py-1.5!" key={r.s} data-rc-spm={r.s} data-rc-st={st}>
+                    <span className="min-w-0 @min-[640px]:flex @min-[640px]:items-baseline @min-[640px]:gap-3"><b className="num block">{r.s}</b>{r.c && <span className="mut block truncate">{r.c}</span>}</span>
                     <span className="dk right num">{r.w === null ? "–" : nf(r.w)}</span>
                     <span className="dk right num">{r.q === null ? "–" : nf(r.q)}</span>
                     <b className={`dk right num ${g ? "text-wa" : ""}`}>{r.w === null || r.q === null ? "–" : g ? sg(g) : "0"}</b>
-                    <span className="end"><span className={`tg ${TG[st][1]}`}>{TG[st][0]}</span></span>
+                    <span className="end"><span className={`tg whitespace-nowrap! ${TG[st][1]}`}>{TG[st][0]}</span></span>
                     <span className="sub mb mut num">WMS {r.w === null ? "–" : nf(r.w)} · QAD {r.q === null ? "–" : nf(r.q)}{r.w !== null && r.q !== null && g ? <> · selisih <b className="text-wa">{sg(g)}</b></> : null}</span>
                   </div>
                 ); })}
