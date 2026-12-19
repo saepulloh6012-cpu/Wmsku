@@ -163,10 +163,16 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     await tab(M, "rec"); await until(async () => (await M.locator('[data-rc="kpi"]').count()) > 0 && (await M.locator('[data-rc="kpi"]').innerText()).trim() === "80,6%", "Manager melihat hasil tanpa muat ulang");
     assert.equal(await M.locator("#rc-import").count(), 0, "Manager tanpa kartu import"); }
   /* dibuka ulang: tetap tersambung. Sesi habis diperbarui sendiri; sesi dicabut = diminta masuk lagi */
-  expiresIn = 61; await M.evaluate(() => localStorage.removeItem("so_sync_v1")); await M.reload(); await M.waitForSelector("#cloud-login"); await connect(M);
+  /* "Ingat di perangkat ini" (bawaan aktif): sesi hilang → masuk lagi otomatis tanpa mengetik; sandi yang sudah diganti → hapus ingatan dan minta masuk manual */
+  await M.evaluate(() => localStorage.removeItem("so_sync_v1")); await M.reload(); await M.waitForSelector("#nav"); await until(async () => (await M.evaluate(() => localStorage.getItem("so_sync_v1"))) !== null, "masuk ulang otomatis");
+  assert.equal(await M.locator("#cloud-login").count(), 0, "tanpa form login");
+  await M.evaluate(() => { localStorage.removeItem("so_sync_v1"); localStorage.setItem("so_sync_cred_v1", btoa(JSON.stringify({ e: "tim@contoh.com", p: "sandi-lama" })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")); });
+  await M.reload(); await M.waitForSelector("#cloud-login"); assert.equal(await M.evaluate(() => localStorage.getItem("so_sync_cred_v1")), null, "sandi salah: ingatan dihapus");
+  expiresIn = 61; await connect(M);
+  await until(async () => await M.evaluate(() => !!localStorage.getItem("so_sync_cred_v1")), "dicentang bawaan: akun diingat");
   await until(() => refreshed > 0, "token diperbarui otomatis");
   await M.reload(); await M.waitForSelector("#nav"); await tab(M, "dash"); await until(async () => /3\/3/.test(await total(M)), "tetap tersambung setelah dibuka ulang"); assert.equal(await M.locator("#cloud-login").count(), 0);
-  refresh.clear(); await M.waitForSelector("#cloud-login", { timeout: 30000 }); assert.match(await M.locator("#ab").innerText(), /Belum tersambung/);
+  await M.evaluate(() => localStorage.removeItem("so_sync_cred_v1")); refresh.clear(); await M.waitForSelector("#cloud-login", { timeout: 30000 }); assert.match(await M.locator("#ab").innerText(), /Belum tersambung/);
   expiresIn = 3600; await connect(M); await M.waitForSelector("#cloud-login", { state: "detached" }); await M.waitForSelector('#live[data-state="ok"]');
 
   /* putuskan perangkat */
