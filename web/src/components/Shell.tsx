@@ -19,8 +19,8 @@ import { AreaSheet, DueSheet, PicSheet, RackCfgSheet } from "../features/setting
 
 export const TABS: Record<Role, [IconName, string][]> = {
   pic: [["home","Beranda"],["rak","Rak"],["dc","DC"],["adj","Adjustment"],["data","Data"]],
-  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["dc","DC"],["hist","Riwayat"]],
-  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["rak","Rak"],["dc","DC"],["data","Data"],["set","Pengaturan"]],
+  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["dc","DC"],["rec","Rekonsiliasi"],["hist","Riwayat"]],
+  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["rak","Rak"],["dc","DC"],["rec","Rekonsiliasi"],["data","Data"],["set","Pengaturan"]],
 };
 /* menu DC hanya tampil untuk pengguna yang diberi akses (Admin selalu) */
 export const tabsOf = (role: Role) => TABS[role].filter((t) => t[0] !== "dc" || dcOn(me()));
