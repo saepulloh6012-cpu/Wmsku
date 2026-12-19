@@ -3,6 +3,9 @@
      URL : SUPABASE_URL | NEXT_PUBLIC_SUPABASE_URL | VITE_SUPABASE_URL                (integrasi Vercel × Supabase mengisi NEXT_PUBLIC_*)
      KEY : SUPABASE_ANON_KEY | NEXT_PUBLIC_SUPABASE_ANON_KEY | VITE_SUPABASE_ANON_KEY | SUPABASE_PUBLISHABLE_KEY | NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
      TABEL (opsional): SUPABASE_TABLE (default items_master)
+     MASUK OTOMATIS (opsional): SUPABASE_AUTO_EMAIL + SUPABASE_AUTO_PASSWORD = akun tim khusus aplikasi ini; perangkat tersambung tanpa form login.
+       PERHATIAN: nilai ini ikut terkirim ke browser (terbaca siapa pun yang membuka alamat aplikasi). Pakai akun khusus yang hanya terdaftar di so_members;
+       ganti sandinya di Supabase bila bocor. Tanpa dua variabel ini, perangkat meminta login akun tim seperti biasa.
      DATA BERSAMA (opsional): SUPABASE_SYNC=1 mengaktifkan sinkronisasi hasil SO (jalankan supabase/sync.sql lebih dulu)
    Tanpa variabel sama sekali: tidak melakukan apa-apa (dist memakai public/supabase-config.json bawaan).
    KEAMANAN: build GAGAL bila kunci terlihat seperti service_role / secret. Kunci itu tidak boleh sampai ke browser.
@@ -33,6 +36,8 @@ if (key.startsWith("eyJ")) {
   if (role === "service_role") fail("Itu kunci service_role. JANGAN dipakai di aplikasi ini. Pakai kunci 'anon public' dari Project Settings → API.");
   if (role && role !== "anon" && role !== "authenticated") fail(`Peran kunci tidak dikenali (${role}). Pakai kunci 'anon public'.`);
 }
+const autoE = pick("SUPABASE_AUTO_EMAIL"), autoP = env.SUPABASE_AUTO_PASSWORD;
+if (!!autoE !== !!autoP) fail("Isi KEDUANYA: SUPABASE_AUTO_EMAIL dan SUPABASE_AUTO_PASSWORD.");
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, "supabase-config.json"), JSON.stringify({ url, anonKey: key, table, ...(/^(1|true)$/i.test(pick("SUPABASE_SYNC") || "") ? { sync: true } : {}) }, null, 2) + "\n");
+writeFileSync(join(out, "supabase-config.json"), JSON.stringify({ url, anonKey: key, table, ...(/^(1|true)$/i.test(pick("SUPABASE_SYNC") || "") ? { sync: true } : {}), ...(autoE && autoP ? { auto: { e: autoE, p: autoP } } : {}) }, null, 2) + "\n");
 console.log(`gen-config: supabase-config.json dibuat (${new URL(url).host}, tabel ${table}, kunci ${key.startsWith("eyJ") ? "anon JWT" : "publishable"}).`);

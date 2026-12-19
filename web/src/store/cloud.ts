@@ -17,7 +17,10 @@ export const cloudRequest = (query: string, init?: RequestInit): Promise<any> =>
 /* "Ingat di perangkat ini": akun tim disimpan di perangkat supaya sesi yang hilang (data browser dibersihkan, sesi diputus server) tersambung lagi otomatis.
    Hanya disandikan (bukan dienkripsi): siapa pun yang memegang perangkat ini bisa membacanya, jadi jangan dipakai di perangkat bersama. Dihapus saat "Putuskan". */
 const CK = "so_sync_cred_v1";
-const loadCred = (): { e: string; p: string } | null => { try { const j = JSON.parse(unb64(localStorage.getItem(CK) || "")); return j?.e && j?.p ? { e: j.e, p: j.p } : null; } catch { return null; } };
+/* akun otomatis dari konfigurasi (SUPABASE_AUTO_EMAIL/PASSWORD saat build): perangkat tersambung tanpa form dan tanpa bergantung pada sesi di browser */
+let auto: { e: string; p: string } | undefined, autoBad = false;
+const storedCred = (): { e: string; p: string } | null => { try { const j = JSON.parse(unb64(localStorage.getItem(CK) || "")); return j?.e && j?.p ? { e: j.e, p: j.p } : null; } catch { return null; } };
+const loadCred = () => storedCred() || (autoBad ? null : auto || null);
 const saveCred = (e: string, p: string) => { try { localStorage.setItem(CK, b64(JSON.stringify({ e: e.trim(), p }))); } catch { /* abaikan */ } };
 const clearCred = () => { try { localStorage.removeItem(CK); } catch { /* abaikan */ } };
 export const rememberedOn = () => !!loadCred();
@@ -27,7 +30,7 @@ async function relogin(): Promise<boolean> {
   const c = loadCred(); if (!c || !cloud || trying || Date.now() - lastTry < 30000) return false;
   trying = true; lastTry = Date.now();
   try { await cloud.signIn(c.e, c.p); R.sync.state = "wait"; R.sync.err = ""; start(); emit(); return true; }
-  catch (e: any) { if (e?.kind === "login") clearCred(); return false; }
+  catch (e: any) { if (e?.kind === "login") { if (storedCred()) clearCred(); else autoBad = true; } return false; }
   finally { trying = false; }
 }
 function onState(s: CloudState, err: string) {
@@ -35,12 +38,13 @@ function onState(s: CloudState, err: string) {
   const old = R.sync.state; R.sync.state = s; R.sync.err = err; if (s === "ok") R.sync.last = Date.now();
   if (old !== s) { if (s === "login" && old === "ok") notify("wa", "Perlu masuk lagi ke data bersama", { detail: err, key: "cloud" }); emit(); }
 }
-async function readConfig(): Promise<{ base: string; key: string } | null> {
+async function readConfig(): Promise<{ base: string; key: string; auto?: { e: string; p: string } } | null> {
   try {
     const r = await fetch("./supabase-config.json", { cache: "no-store" }); if (!r.ok) return null;
     const c = await r.json(), base = String(c?.url ?? "").trim().replace(/\/+$/, ""), key = String(c?.anonKey ?? "").trim();
-    try { localStorage.setItem(SK + "_cfg", c?.sync === true ? JSON.stringify({ base, key }) : ""); } catch { /* abaikan */ }
-    return c?.sync === true && /^https:\/\/[^\s/]+$/.test(base) && key ? { base, key } : null;
+    const auto = typeof c?.auto?.e === "string" && typeof c?.auto?.p === "string" && c.auto.e && c.auto.p ? { e: c.auto.e.trim(), p: c.auto.p } : undefined;
+    try { localStorage.setItem(SK + "_cfg", c?.sync === true ? JSON.stringify({ base, key, auto }) : ""); } catch { /* abaikan */ }
+    return c?.sync === true && /^https:\/\/[^\s/]+$/.test(base) && key ? { base, key, auto } : null;
   } catch {
     /* dibuka saat offline: pakai konfigurasi terakhir agar antrean tetap terkirim begitu online */
     try { return JSON.parse(localStorage.getItem(SK + "_cfg") || "null"); } catch { return null; }
@@ -49,7 +53,7 @@ async function readConfig(): Promise<{ base: string; key: string } | null> {
 /* dipanggil sekali saat start (di luar host). onAttach memasang pendengar data di sync.ts */
 export async function initCloud(onAttach: (db: any) => void) {
   const cfg = await readConfig(); if (!cfg) return;
-  attach = onAttach;
+  attach = onAttach; auto = cfg.auto;
   cloud = createCloud(cfg, { load: () => load() || memory, save: store, onState, hidden: () => document.hidden, online: () => NET.online });
   R.sync.on = true;
   /* link masuk langsung: alamat ber-"#tim=..." berisi akun tim; dipakai sekali lalu dihapus dari bilah alamat dan riwayat */
