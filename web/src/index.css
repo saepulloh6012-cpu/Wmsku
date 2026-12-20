@@ -125,7 +125,7 @@
   .al.ok{@apply border-okbd bg-okbg text-tx2} .al.ok>svg{@apply text-ok}
 
   /* ---- notifikasi ---- */
-  .note{@apply flex flex-col gap-0.5 rounded-3xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .22s cubic-bezier(.2,.8,.2,1)}
+  .note{@apply flex flex-col gap-0.5 rounded-xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .22s cubic-bezier(.2,.8,.2,1)}
   .note-h{@apply mb-0.5 flex items-center gap-1.5 text-xs font-medium text-mut}
   .note-i{@apply grid size-5 flex-none place-items-center rounded-full bg-pri text-white}
   .note.ok .note-i{@apply bg-ok} .note.wa .note-i{@apply bg-wa} .note.er .note-i{@apply bg-er}
