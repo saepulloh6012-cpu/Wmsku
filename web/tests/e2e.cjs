@@ -54,6 +54,8 @@ async function scenario(browser, isNew, host) {
   const logout = async () => {
     if (!isNew) return btn("Ganti", "header");
     await p.click('header [data-act="menu"]'); await p.click('#drawer [data-act="switch-user"]'); await wait();
+    /* Poka-yoke baru (hanya aplikasi baru): rak selesai belum disimpan → dialog "Simpan SO dulu"; Batal lalu "Tetap keluar tanpa menyimpan?" → Keluar */
+    if (await p.locator("#dlgc").count()) { await p.click('#dlgc [data-dlg="no"]'); await wait(); await p.click('#dlgc [data-dlg="yes"]'); await wait(); }
   };
   const setMenu = (t) => (isNew ? p.locator('[aria-label="Menu pengaturan"]').getByRole("button", { name: t, exact: true }).click().then(wait) : btn(new RegExp("^" + t + "$"), "main >> .chips >> nth=0"));
   const norm = (s) => s.replace(/p_(?!wirja|dede|darto|trsmadi|saefurrohman|rosadi|encup|syaiful|kelik|saepulloh|nopian)[a-z0-9]{8,}/g, "p_NEW").replace(/"s[a-z0-9]{8,}"/g, '"sNEW"').replace(/\bs[a-z0-9]{10,}\b/g, "sNEW");
@@ -101,7 +103,7 @@ async function scenario(browser, isNew, host) {
   await btn(/Semua Sesuai|Rak kosong/, "#shc"); await p.keyboard.press("Escape"); await wait();
   if (isNew) await p.locator('[aria-label="Status SO"]').getByRole("button", { name: "Semua" }).click(); else await btn(/^Semua$/, "main >> .chips >> nth=1"); await btn(/A1-01-A/, "main"); assert.equal(await p.inputValue("#a0"), "1201"); await btn("Batalkan SO rak ini", "#shc"); await yes(); await data("so");
   await btn(/A1-01-A/, "main"); await btn("Kurangi", "#shc"); await btn("Simpan hasil rak ini", "#shc");
-  await nav("Beranda"); await view("home-after"); await nav("Adjustment"); await view("results");
+  await nav("Beranda"); await view("home-after"); await nav(isNew ? "Adjustment" : "Hasil"); await view("results");
   for (const k of ["Tahap 1", "Tahap 2"]) await file(new RegExp(k), k);
   for (const k of ["n0", "st"]) { await p.locator(isNew ? `[data-copy="${k}"]` : `[data-a="copy"][data-v="${k}"]`).click(); await wait(); snaps["clip:" + k] = await p.evaluate(() => window.__clip); }
   /* supervisor */
@@ -144,8 +146,10 @@ async function scenario(browser, isNew, host) {
     const keys = Object.keys(a.snaps); let ok = 0;
     /* HTML lama memakai label status berbahasa Inggris (Not Started, Actual, …); versi baru berbahasa Indonesia, jadi diseragamkan sebelum dibandingkan.
        Berkas adjustment: HTML lama menghapus tanda hubung kode rak, versi baru memakai kode rak apa adanya (format WMS) */
+    /* Fitur DC (baru, tidak ada di HTML asli): cadangan aplikasi baru memuat "dc": []. Kosong = tidak ada perbedaan data. */
+    const tanpaDc = (o) => { if (o && typeof o === "object" && !Array.isArray(o) && Array.isArray(o.dc) && o.dc.length === 0) delete o.dc; return o; };
     const nr = (v) => JSON.parse(JSON.stringify(v), (_, x) => (typeof x === "string" && !x.includes("\t") ? x.replace(/Not Started/g, "Belum mulai").replace(/In Progress/g, "Berjalan").replace(/Completed/g, "Selesai").replace(/Overdue/g, "Terlambat").replace(/Actual/g, "Aktual") : typeof x === "string" && x.includes("\t") ? x.replace(/\b([A-Z]\d+-\d{2})-([A-Z])\b/g, "$1$2") : Array.isArray(x) && x.length === 8 && /^[A-Z]\d+-\d{2}-[A-Z]$/.test(x[3]) ? x.map((c, i) => (i === 3 ? c.replace(/-([A-Z])$/, "$1") : c)) : x));
-    for (const k of keys) { try { assert.deepStrictEqual(nr(b.snaps[k]), nr(a.snaps[k])); ok++; } catch (e) { failed++; console.log(`BEDA [${mode}] ${k}\n asli : ${JSON.stringify(a.snaps[k]).slice(0, 700)}\n react: ${JSON.stringify(b.snaps[k]).slice(0, 700)}`); } }
+    for (const k of keys) { try { assert.deepStrictEqual(tanpaDc(nr(b.snaps[k])), tanpaDc(nr(a.snaps[k]))); ok++; } catch (e) { failed++; console.log(`BEDA [${mode}] ${k}\n asli : ${JSON.stringify(a.snaps[k]).slice(0, 700)}\n react: ${JSON.stringify(b.snaps[k]).slice(0, 700)}`); } }
     if (a.errors.length || b.errors.length) { failed++; console.log("error halaman", { asli: a.errors, react: b.errors }); }
     console.log(`${mode}: ${ok}/${keys.length} snapshot identik`);
   }
