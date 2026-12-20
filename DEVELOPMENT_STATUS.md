@@ -186,3 +186,4 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Tablet sentuh (>=768px, pointer coarse): gaya datar sama dengan desktop (header putih, sidebar satu warna, tombol tanpa gradasi), halaman maks 1440px, kartu/baris dirapatkan; kontrol tetap 44px (tap-audit 0 pelanggaran).
 - Palet "SaaS enterprise modern": netral slate (latar #f3f5f8, garis #e2e8f0, teks #0f172a), aksen biru #2563eb, sidebar slate #0f172a; warna semantik (hijau/kuning/merah) tetap hanya untuk status. theme-color PWA disamakan.
 - Tipografi: Inter variabel (latin) disajikan sendiri dari `src/fonts/` (jalan offline, tanpa CDN; dependensi `@fontsource-variable/inter` hanya sumber berkas), angka tabular, judul letter-spacing -0.011em, fallback system-ui. Skala: 15px (sentuh) / 13px (desktop), keterangan 12–13px.
+- Header HP kini putih datar (sama seperti tablet/desktop) agar konsisten lintas perangkat.

@@ -360,3 +360,15 @@
   .th{text-transform:none;font-weight:550}
   code,kbd,samp,textarea{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 }
+
+/* ---- HP: header putih datar, konsisten dengan tablet dan desktop ---- */
+@layer components {
+  @media (max-width:767.98px){
+    #ab{background:var(--cd);border-color:var(--bd);box-shadow:none}
+    #ab .hdrow,#ab .hdrow h1{color:var(--tx)} #ab .hdrow .text-mut{color:var(--mut)!important}
+    #ab .hdrow button:not(.btn){color:var(--tx2)!important} #ab .hdrow button:not(.btn):active{background:var(--sub)!important}
+    #ab .hdrow .btn.s{background:var(--cd);border-color:var(--bd2);color:var(--tx2)}
+    #ab .av{box-shadow:none}
+    .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
+  }
+}
