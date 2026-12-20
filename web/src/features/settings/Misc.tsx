@@ -42,7 +42,7 @@ function LoginLink() {
       <input id="ll-pass" type="password" autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); setLink(""); }} />
       <Btn cls="block mt-3" id="ll-go" disabled={!email.trim() || !pass} onClick={() => { setLink(makeLoginLink(email, pass)); setOk(false); }}>Buat link</Btn>
       {link && <>
-        <input id="ll-out" readOnly className="mt-3" value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Link masuk langsung" />
+        <input id="ll-out" readOnly className="mt-3" value={link} onFocus={(e: { currentTarget: HTMLInputElement }) => e.currentTarget.select()} aria-label="Link masuk langsung" />
         <Btn cls="s block mt-2" id="ll-copy" onClick={async () => { try { await navigator.clipboard.writeText(link); setOk(true); } catch { (document.getElementById("ll-out") as HTMLInputElement | null)?.select(); } }}>{ok ? "Tersalin" : "Salin link"}</Btn>
       </>}
       <Note cls="mt-3 mb-0!">Siapa pun yang memegang link ini bisa membuka data tim. Bagikan hanya lewat chat pribadi, dan ganti kata sandi tim di Supabase bila link bocor.</Note>

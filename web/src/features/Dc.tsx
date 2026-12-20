@@ -19,7 +19,7 @@ function Editor() {
     <Card id="dc-edit" cls="border-pri!" title={<span className="clip">{d.item}</span>} desc={`Kode ${d.sku} · isi QAD, pilih rak, lalu isi fisik tiap rak`}
       actions={<button type="button" className="link" data-act="dc-cancel" onClick={cancelDc}>Buang</button>}>
       <label htmlFor="dc-qad">Stok QAD (total sistem item ini)</label>
-      <input id="dc-qad" data-dc="qad" type="number" inputMode="decimal" step="any" min="0" placeholder="Ketik total stok QAD" value={d.qad} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setDcQad(e.target.value)} />
+      <input id="dc-qad" data-dc="qad" type="number" inputMode="decimal" step="any" min="0" placeholder="Ketik total stok QAD" value={d.qad} onFocus={(e: { currentTarget: HTMLInputElement }) => e.currentTarget.select()} onChange={(e: { target: HTMLInputElement }) => setDcQad(e.target.value)} />
       {c.wmsTot > 0 && c.sys !== c.wmsTot && d.qad !== "" && <div className="mut mt-1">Total stok WMS item ini: <b className="text-tx">{c.wmsTot}</b></div>}
       <Stats items={[[<span data-dc="act">{c.act}</span>, "Fisik"], [<span data-dc="sys">{c.sys}</span>, "QAD"], [<span data-dc="diff">{sg(c.diff)}</span>, "Selisih"]]} />
       {c.lines.length > 0 && <div className="overflow-hidden rounded-lg border border-bd">
@@ -33,7 +33,7 @@ function Editor() {
                 {r.val !== "" && l.sys !== l.act && <div className="mt-1"><Selisih n={l.diff} /></div>}
               </div>
               <div className="qty w-full sm:ml-auto sm:w-auto">
-                <input type="number" inputMode="decimal" step="any" min="0" enterKeyHint="next" onKeyDown={(e) => { if (e.key !== "Enter") return; e.preventDefault(); const q = [...document.querySelectorAll<HTMLInputElement>("#dc-edit .qty input[type=number]")]; q[q.indexOf(e.currentTarget) + 1]?.focus(); }} onFocus={(e) => e.currentTarget.select()} value={r.val} placeholder="Fisik" aria-label={`Jumlah di ${l.rack || "rak baru"}`} onChange={(e) => setDcVal(i, e.target.value)} />
+                <input type="number" inputMode="decimal" step="any" min="0" enterKeyHint="next" onKeyDown={(e: { key: string; preventDefault: () => void; currentTarget: HTMLInputElement }) => { if (e.key !== "Enter") return; e.preventDefault(); const q = [...document.querySelectorAll<HTMLInputElement>("#dc-edit .qty input[type=number]")]; q[q.indexOf(e.currentTarget) + 1]?.focus(); }} onFocus={(e: { currentTarget: HTMLInputElement }) => e.currentTarget.select()} value={r.val} placeholder="Fisik" aria-label={`Jumlah di ${l.rack || "rak baru"}`} onChange={(e: { target: HTMLInputElement }) => setDcVal(i, e.target.value)} />
                 <Btn cls={`s flex-none ${r.val === "0" ? "o" : ""}`} aria-label={`Kosong di ${l.rack || "rak baru"}`} onClick={() => setDcVal(i, "0")}>Kosong</Btn>
                 <Btn cls="dg icon" aria-label={`Hapus rak ${l.rack || "baru"}`} onClick={() => delDcRow(i)}><Icon name="trash" /></Btn>
               </div>

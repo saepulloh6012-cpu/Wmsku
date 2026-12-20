@@ -48,7 +48,7 @@ function Body() {
     else if (e.key === "Enter") { e.preventDefault(); jalan(hit[sel]); }
   };
   return (
-    <div id="palette" className="fixed inset-0 z-100 grid place-items-start justify-items-center bg-[rgb(16_24_40/.45)] px-3 pt-[12vh]" onMouseDown={(e) => { if (e.target === e.currentTarget) set(false); }}>
+    <div id="palette" className="fixed inset-0 z-100 grid place-items-start justify-items-center bg-[rgb(16_24_40/.45)] px-3 pt-[12vh]" onMouseDown={(e: { target: unknown; currentTarget: unknown }) => { if (e.target === e.currentTarget) set(false); }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label="Cari dan jalankan perintah" tabIndex={-1} onKeyDown={key} className="w-full max-w-lg overflow-hidden rounded-2xl border border-bd bg-cd shadow-(--sh3)">
         <div className="flex items-center gap-2 border-b border-bd px-3.5">
           <Icon name="search" className="size-4 flex-none text-mut" />
