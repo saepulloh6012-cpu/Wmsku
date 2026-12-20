@@ -326,3 +326,23 @@
     .big{font-size:24px!important}
   }
 }
+
+/* ---- Tablet sentuh (>=768px): tampilan datar yang sama dengan desktop, kontrol tetap 44px; ruang dipakai lebih efisien ---- */
+@layer components {
+  @media (min-width:768px) and (pointer:coarse){
+    #ab{background:var(--cd);border-color:var(--bd);box-shadow:none}
+    #ab .hdrow,#ab .hdrow h1{color:var(--tx)} #ab .hdrow .text-mut{color:var(--mut)!important}
+    #ab .hdrow button:not(.btn){color:var(--mut)!important} #ab .hdrow button:not(.btn):hover,#ab .hdrow button:not(.btn):active{background:var(--sub)!important;color:var(--tx)!important}
+    #ab .hdrow .btn.s{background:var(--cd);border-color:var(--bd2);color:var(--tx2)} #ab .hdrow .btn.s:hover{background:var(--sub)}
+    #ab .av{box-shadow:none}
+    #nav{background:linear-gradient(#0d1a35,#0d1a35);box-shadow:none} #nav em{box-shadow:0 0 0 2px #0d1a35}
+    #nav button[data-tab][aria-current=page]{box-shadow:none!important} #nav button[data-tab][aria-current=page] svg{transform:none}
+    .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
+    .w:not(.tg){padding-block:12px!important;max-width:1440px;padding-inline:20px}
+    #ab .hdrow{min-height:52px!important}
+    .cd-b{padding:10px 16px!important}
+    .tr{padding-block:7px!important} .th{padding-block:6px!important}
+    .gr{margin-block:8px} .al{margin-bottom:8px}
+    h2{margin-top:16px;margin-bottom:6px}
+  }
+}
