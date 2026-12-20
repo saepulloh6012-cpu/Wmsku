@@ -174,7 +174,7 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - **Masuk otomatis tanpa form (opsional)**: isi env `SUPABASE_AUTO_EMAIL` + `SUPABASE_AUTO_PASSWORD` di Vercel (atau `auto: {e, p}` di `supabase-config.json`). Perangkat tersambung sendiri saat dibuka dan masuk ulang bila penyimpanan browser dibersihkan; pengguna tinggal memilih nama + PIN. Bila akun salah, form login biasa muncul. **Nilai ini terkirim ke browser** (terbaca siapa pun yang membuka alamat aplikasi): pakai akun khusus yang hanya ada di `so_members`, aktifkan Vercel Deployment Protection bila perlu, ganti sandinya di Supabase bila bocor. RLS `so_is_member()` tetap berlaku.
 
 ## Mode terbuka (tanpa akun tim)
-- `SUPABASE_OPEN=1` (env build) → `supabase-config.json` berisi `open:true`. Klien memakai sesi tiruan, tidak menampilkan login tim, dan hanya mengirim header `apikey` (tanpa `Authorization`). Login tetap nama + PIN di aplikasi.
+- Default AKTIF (config bawaan `open:true`; gen-config menambah `open:true` kecuali `SUPABASE_OPEN=0`). Semula `SUPABASE_OPEN=1` (env build) → `supabase-config.json` berisi `open:true`. Klien memakai sesi tiruan, tidak menampilkan login tim, dan hanya mengirim header `apikey` (tanpa `Authorization`). Login tetap nama + PIN di aplikasi.
 - Database: `supabase/open.sql` memberi `anon` select/insert/update pada `so_docs` (tanpa hapus). Sudah dijalankan di proyek `wmsku-so-rak`.
 - RISIKO: siapa pun yang tahu alamat aplikasi/kunci publik dapat membaca & menulis data SO. Cabut: bagian CABUT di `open.sql` + hapus `SUPABASE_OPEN`.
 - Tes: blok "mode terbuka" di `tests/cloud.cjs`.

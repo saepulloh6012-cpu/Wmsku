@@ -2,5 +2,6 @@
   "url": "https://gmpbmzmahoimbuwlvqkf.supabase.co",
   "anonKey": "sb_publishable_6QEoZi4COUh54EzG4WOGjA_XjKppMSY",
   "table": "items_master",
-  "sync": true
+  "sync": true,
+  "open": true
 }
