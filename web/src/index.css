@@ -281,3 +281,35 @@
     #nav em{box-shadow:0 0 0 2px #0e1c3b}
   }
 }
+
+/* ---- Desktop padat (SaaS enterprise): datar, tanpa gradasi/glow, baris dan kartu lebih rapat. Hanya layar >=768px dengan mouse; HP/tablet sentuh tidak berubah. ---- */
+@layer components {
+  @media (min-width:768px) and (pointer:fine){
+    :root{--sh1:0 0 0 transparent}
+    /* header: putih datar dengan garis bawah tipis */
+    #ab{background:var(--cd);border-color:var(--bd);box-shadow:none}
+    #ab .hdrow,#ab .hdrow h1{color:var(--tx)} #ab .hdrow .text-mut{color:var(--mut)!important}
+    #ab .hdrow button:not(.btn){color:var(--mut)!important} #ab .hdrow button:not(.btn):hover{background:var(--sub)!important;color:var(--tx)!important}
+    #ab .hdrow .btn.s{background:var(--cd);border-color:var(--bd2);color:var(--tx2)} #ab .hdrow .btn.s:hover{background:var(--sub);border-color:var(--bd2)}
+    #ab .av{box-shadow:none}
+    /* sidebar: satu warna navy, item 34px */
+    #nav{background:linear-gradient(#0d1a35,#0d1a35);box-shadow:none}
+    #nav button[data-tab]{min-height:34px!important;padding-block:5px!important;font-size:13px!important;gap:10px!important;box-shadow:none!important}
+    #nav button[data-tab][aria-current=page]{box-shadow:none!important}
+    #nav button[data-tab] svg{transform:none!important}
+    #nav em{box-shadow:0 0 0 2px #0d1a35}
+    /* tombol: datar */
+    .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn:active{transform:none}
+    .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
+    .btn{@apply px-3 text-[13px]} .btn.lg{@apply text-sm}
+    /* kartu, tabel, peringatan */
+    .w:not(.tg){@apply py-3}
+    .cd-b{@apply px-3.5 py-2.5}
+    .tr{@apply min-h-9 py-1.5} .th{@apply py-1.5}
+    .gr>div,.gr>.gt{@apply py-1.5} .gr{@apply my-2} .gr>.gt{@apply min-h-12}
+    .al{@apply mb-2 py-2}
+    h2{@apply mt-4 mb-1.5}
+    label{@apply mt-2 mb-0.5}
+    .chip{@apply min-h-[30px]}
+  }
+}

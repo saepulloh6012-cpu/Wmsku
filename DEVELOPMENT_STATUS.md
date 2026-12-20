@@ -178,3 +178,7 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Database: `supabase/open.sql` memberi `anon` select/insert/update pada `so_docs` (tanpa hapus). Sudah dijalankan di proyek `wmsku-so-rak`.
 - RISIKO: siapa pun yang tahu alamat aplikasi/kunci publik dapat membaca & menulis data SO. Cabut: bagian CABUT di `open.sql` + hapus `SUPABASE_OPEN`.
 - Tes: blok "mode terbuka" di `tests/cloud.cjs`.
+
+## Desktop padat gaya SaaS enterprise
+- Lapisan CSS di akhir `src/index.css` (hanya layar >=768px + mouse; HP/tablet sentuh tidak berubah): header putih datar, sidebar navy satu warna dengan item 34px, tombol datar tanpa gradasi/glow, baris tabel 36px, kartu/peringatan/label lebih rapat.
+- Tes pengukuran (`filter.cjs`, `tablet.cjs`) tetap jadi acuan: chip 30px, tab 40px.
