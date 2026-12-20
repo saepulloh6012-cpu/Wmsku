@@ -40,12 +40,12 @@ const WHO = { admin: "Admin Demo", pic: "Andi" };
         return { ctl, cut, fonts, chips, tabs, clipped };
       });
       assert.ok(info.ctl.length, `${t}: ada kontrol filter`);
-      for (const c of info.ctl) { assert.equal(c.h, phone ? 44 : 36, `${t}: tinggi ${c.c} = ${c.h}`); assert.ok(c.l >= 0 && c.r <= w, `${t}: ${c.c} di dalam layar`); }
+      for (const c of info.ctl) { assert.equal(c.h, phone ? 44 : 32, `${t}: tinggi ${c.c} = ${c.h}`); assert.ok(c.l >= 0 && c.r <= w, `${t}: ${c.c} di dalam layar`); }
       assert.deepEqual(info.cut, [], `${t}: label segmented tidak terpotong`);
       assert.equal(info.clipped, false, `${t}: kontrol tidak keluar dari kartu filter`);
       if (phone) for (const f of info.fonts) assert.ok(f >= 16, `${t}: font kontrol ${f}px >= 16px`);
-      for (const c of info.chips) assert.equal(c, phone ? 44 : 30, `${t}: tinggi chip ${c}`);
-      for (const c of info.tabs) assert.equal(c, phone ? 44 : 40, `${t}: tinggi tab ${c}`);
+      for (const c of info.chips) assert.equal(c, phone ? 44 : 28, `${t}: tinggi chip ${c}`);
+      for (const c of info.tabs) assert.equal(c, phone ? 44 : 36, `${t}: tinggi tab ${c}`);
     };
     const shot = (name) => p.screenshot({ path: resolve(web, `.test-build/filter-${tag}-${name}.png`) });
 

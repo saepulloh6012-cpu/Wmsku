@@ -311,5 +311,18 @@
     h2{@apply mt-4 mb-1.5}
     label{@apply mt-2 mb-0.5}
     .chip{@apply min-h-[30px]}
+    /* sangat padat: kontrol 32px, font 13px, header 48px */
+    body{font-size:13px}
+    select,input:not([type=checkbox]):not([type=file]){min-height:32px!important;padding-block:4px!important;font-size:13px!important}
+    .btn,.btn.lg{min-height:32px!important;padding-block:4px} .btn.sm{min-height:28px!important}
+    .seg,.fs,.fi{height:32px!important;min-height:32px!important}
+    .chip{min-height:28px!important} .tabs .chip{min-height:36px!important}
+    .tr{min-height:34px!important;padding-block:5px!important} .th{padding-block:5px!important}
+    .cd-b{padding:8px 14px!important}
+    .w:not(.tg){padding-block:10px!important;max-width:1440px}
+    #ab .hdrow{min-height:48px!important;padding-block:4px} #ab .hdrow h1{font-size:15px}
+    #nav>div:first-child{height:48px!important}
+    #nav button[data-tab]{min-height:32px!important;padding-block:4px!important}
+    .big{font-size:24px!important}
   }
 }

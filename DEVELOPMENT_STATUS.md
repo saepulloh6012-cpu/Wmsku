@@ -182,3 +182,4 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 ## Desktop padat gaya SaaS enterprise
 - Lapisan CSS di akhir `src/index.css` (hanya layar >=768px + mouse; HP/tablet sentuh tidak berubah): header putih datar, sidebar navy satu warna dengan item 34px, tombol datar tanpa gradasi/glow, baris tabel 36px, kartu/peringatan/label lebih rapat.
 - Tes pengukuran (`filter.cjs`, `tablet.cjs`) tetap jadi acuan: chip 30px, tab 40px.
+- Tahap "sangat padat" (desktop+mouse): kontrol 32px, chip 28px, tab 36px, baris 34px, font 13px, header 48px, lebar halaman maks 1440px. Tes `filter.cjs` diperbarui ke angka ini; HP/tablet tetap 44px.
