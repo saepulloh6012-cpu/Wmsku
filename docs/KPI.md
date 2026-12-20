@@ -54,3 +54,22 @@ Bagian **Tren per bulan** di Dashboard (Admin/Supervisor, hanya baca; kode `doma
 
 ## Tata letak Dashboard layar lebar
 Pada layar ≥1440 px Dashboard (Admin/Supervisor) memakai grid 12 kolom dan wadah halaman melebar sampai 1760 px: baris 1 Semua area | Ringkasan per area; baris 2 Detail per area | Tren per bulan (grafik + tabel); baris 3 Pareto per area | Pareto per item | Perkembangan 7 hari; baris 4 Rak pada siklus | Pengguna & area | 7 hari terakhir; baris 5 Deadline aktif | Progress per area. Di bawah 1440 px tampilan tetap bertumpuk seperti sebelumnya (HP, tablet, laptop kecil). CSS: `.dg`, `.dgc`, `.gc*` di `index.css`. Tes: `npm run test:trend` (menguji posisi kartu pada 1280/1600/390 px).
+
+## Analisis akurasi interaktif (Dashboard)
+Kartu **Analisis akurasi** (Admin/Supervisor, hanya baca; kode `domain/accuracy.ts`, `features/Accuracy.tsx`) ada di bawah Ringkasan per area. Memakai `done` dan tanggal posisi yang sama dengan kartu di atasnya, jadi **tanpa filter angkanya identik dengan "Semua area"** (diuji).
+
+**Dua jenis filter**
+| Jenis | Filter | Pengaruh |
+|---|---|---|
+| Cakupan | Area (boleh lebih dari satu), PIC | Mengubah persentase: rak sesuai ÷ total rak pada cakupan itu (total = master atau rak di data yang terbesar, rak belum dicek ikut jadi pembagi). PIC = pemilik area. |
+| Sorot | Status (Sesuai / Tidak sesuai / Belum dicek), Penyebab, Item, Cari (kode rak, kode atau nama item) | Hanya mempersempit daftar rak dan hitungan masalah. **Persentase tidak berubah**, karena menyaring rak buruk tidak boleh membuat akurasi terlihat lebih bagus atau lebih jelek. |
+
+Metrik: **Kesesuaian Item** atau **Stock per Bin** (rumus di atas). Mengganti metrik membuang filter Penyebab yang tidak berlaku (Qty kurang/lebih hanya memengaruhi Stock per Bin).
+
+**Penyebab baris** (konsisten dengan `kpi.ts`): Tidak ada di rak (sistem > 0, fisik 0), Ada fisik sistem 0, Barang di luar sistem, Qty kurang, Qty lebih. Rak tidak sesuai Item bila punya penyebab 1-3; tidak sesuai Bin bila punya penyebab apa pun.
+
+**Breakdown yang bisa diklik** (dimensi Area, PIC, Penyebab, Item): klik batang = pasang filter (klik lagi = lepas). Batang Area/PIC menampilkan akurasi di cakupan dimensi *lain* (dimensi sendiri dilewati supaya semua batang tetap terlihat) dan urut dari akurasi terendah; bila ada filter Sorot, muncul "n cocok filter". Batang Penyebab/Item menghitung rak dan baris bermasalah pada cakupan + sorotan lain.
+
+**Drill-down:** daftar rak (bermasalah dulu) → ketuk rak untuk melihat baris item: sistem → fisik, selisih, penyebab, pencatat, waktu SO. **Unduh hasil filter** menghasilkan Excel (CSV bila SheetJS tak tersedia) satu baris per baris bermasalah.
+
+Tes: `npm run test:acc` (`tests/accuracy.mjs`: 200 data acak membandingkan dengan `kpi.ts`; `tests/accuracy.cjs`: layar, ekspor, 320/390 px).

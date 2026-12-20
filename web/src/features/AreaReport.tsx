@@ -8,6 +8,7 @@ import { areaRows, buildReport, fmtPct as fmt, periodRange } from "../domain/rep
 import { copyReport } from "../store/report.ts";
 import { DEMO, R } from "../store/state.ts";
 import { ParetoBlock, TrendBlock } from "./MonthlyTrend.tsx";
+import { AccuracyExplorer } from "./Accuracy.tsx";
 import { Btn, Card, FilterBar, FilterSelect, Note, Seg } from "../components/ui.tsx";
 
 const longDay = (t: number) => new Date(t).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
@@ -123,6 +124,7 @@ export function AreaReport() {
       </Card>
 
       </div>
+      <div className="gc12"><AccuracyExplorer rows={rows} done={done} day={day} /></div>
       <div className="gc7">
       <h2 className="dg-h">Detail per area</h2>
       <section className="cd flush tbl area-tbl" style={{ "--cols": "minmax(0,1.1fr) 104px minmax(0,1.5fr) minmax(0,1.5fr)" } as any} aria-label="KPI per area">
