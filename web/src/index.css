@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Inter variabel (latin), disajikan sendiri agar tampil sama di semua perangkat dan tetap jalan offline */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("./fonts/inter-latin-wght-normal.woff2") format("woff2-variations")}
+
+
 /* Design system SO Rak WMS: permukaan putih, garis tipis, satu warna aksi (biru), warna semantik hanya untuk status.
    Selalu terang (tidak mengikuti mode gelap sistem).
    Ukuran: bawaan untuk sentuh (kontrol 44px, isian 16px agar iOS tidak zoom). Varian "compact" (layar >= 768px
@@ -28,7 +32,7 @@
 
 @layer base {
   [hidden]{display:none!important}
-  body{@apply bg-bg text-tx break-words;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+  body{@apply bg-bg text-tx break-words;font:15px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"cv11","ss03","calt";font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
   @media (min-width:768px) and (pointer:fine){body{font-size:14px}}
   html.lock{overflow:hidden}
   h1{@apply text-lg font-semibold}
@@ -345,4 +349,14 @@
     .gr{margin-block:8px} .al{margin-bottom:8px}
     h2{margin-top:16px;margin-bottom:6px}
   }
+}
+
+/* ---- Tipografi & skala ukuran (semua perangkat): Inter, angka sejajar (tabular), judul rapat dan tegas ---- */
+@layer base {
+  .num,.big,.gr b,table,.tr,.th,.tg{font-variant-numeric:tabular-nums}
+  h1,h2,.cd-t,.big{letter-spacing:-.011em}
+  h1{font-weight:650}
+  .th,.mut,.gr span{letter-spacing:.005em}
+  .th{text-transform:none;font-weight:550}
+  code,kbd,samp,textarea{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 }
