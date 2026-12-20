@@ -184,3 +184,4 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Tes pengukuran (`filter.cjs`, `tablet.cjs`) tetap jadi acuan: chip 30px, tab 40px.
 - Tahap "sangat padat" (desktop+mouse): kontrol 32px, chip 28px, tab 36px, baris 34px, font 13px, header 48px, lebar halaman maks 1440px. Tes `filter.cjs` diperbarui ke angka ini; HP/tablet tetap 44px.
 - Tablet sentuh (>=768px, pointer coarse): gaya datar sama dengan desktop (header putih, sidebar satu warna, tombol tanpa gradasi), halaman maks 1440px, kartu/baris dirapatkan; kontrol tetap 44px (tap-audit 0 pelanggaran).
+- Palet "SaaS enterprise modern": netral slate (latar #f3f5f8, garis #e2e8f0, teks #0f172a), aksen biru #2563eb, sidebar slate #0f172a; warna semantik (hijau/kuning/merah) tetap hanya untuk status. theme-color PWA disamakan.

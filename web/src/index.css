@@ -7,12 +7,12 @@
 @custom-variant compact (@media (min-width: 768px) and (pointer: fine));
 
 :root{
-  --bg:#edf0f5;--cd:#fff;--sub:#f4f6fa;--tx:#0a1222;--tx2:#2b374b;--mut:#516078;--bd:#d9dee8;--bd2:#c3cad8;--track:#e3e7ef;
-  --pri:#1558e6;--priH:#0f46bd;--pbg:#e8f0ff;--pbd:#b3ccff;--onp:#fff;
+  --bg:#f3f5f8;--cd:#fff;--sub:#f8fafc;--tx:#0f172a;--tx2:#334155;--mut:#546178;--bd:#e2e8f0;--bd2:#cbd5e1;--track:#e6eaf0;
+  --pri:#2563eb;--priH:#1d4ed8;--pbg:#eff5ff;--pbd:#bcd2fd;--onp:#fff;
   --ok:#067647;--okH:#05603a;--okbg:#ecfdf3;--okbd:#abefc6;
   --wa:#b54708;--wbg:#fffaeb;--wbd:#fedf89;
   --er:#b42318;--ebg:#fef3f2;--ebd:#fecdca;
-  --pri-d:#3b6cf0;--ok-d:#16a068;--wa-d:#e0a01b;--er-d:#dc3d30;--idle-d:#a4acb9;--chip:#eef1f5;
+  --pri-d:#3b6cf0;--ok-d:#16a068;--wa-d:#e0a01b;--er-d:#dc3d30;--idle-d:#a4acb9;--chip:#eef2f6;
   --sh1:0 1px 2px rgb(10 18 34/.07),0 0 0 .5px rgb(10 18 34/.03);--sh3:0 20px 40px -12px rgb(16 24 40/.22),0 0 0 1px rgb(16 24 40/.04);
   color-scheme:light
 }
@@ -265,20 +265,20 @@
 
 /* ---- Tema enterprise: sidebar navy, header putih tajam, aksen biru kuat ---- */
 @layer components {
-  #ab{background:linear-gradient(180deg,#112552,#0b1a38);border-color:#0b1a38;box-shadow:inset 0 -1px 0 rgb(255 255 255/.07),0 8px 20px -12px rgb(5 12 30/.7)}
-    #ab .hdrow{color:#fff} #ab .hdrow h1{color:#fff} #ab .hdrow .text-mut{color:#9fb0d3!important}
-  #ab .hdrow button:not(.btn){color:#d5def3!important} #ab .hdrow button:not(.btn):hover{background:rgb(255 255 255/.12)!important;color:#fff!important}
+  #ab{background:linear-gradient(180deg,#0f172a,#0f172a);border-color:#0f172a;box-shadow:inset 0 -1px 0 rgb(255 255 255/.07),0 8px 20px -12px rgb(5 12 30/.7)}
+    #ab .hdrow{color:#fff} #ab .hdrow h1{color:#fff} #ab .hdrow .text-mut{color:#9aa9bf!important}
+  #ab .hdrow button:not(.btn){color:#d3dbe8!important} #ab .hdrow button:not(.btn):hover{background:rgb(255 255 255/.12)!important;color:#fff!important}
   #ab .hdrow .btn.s{background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.20);color:#fff;box-shadow:none} #ab .hdrow .btn.s:hover{background:rgb(255 255 255/.16);border-color:rgb(255 255 255/.32)}
   #ab .av{box-shadow:0 0 0 2px rgb(255 255 255/.22),0 1px 2px rgb(0 0 0/.4)}
   .av{background:#2563eb;color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.2)}
   @media (min-width:768px){
-    #nav{background:linear-gradient(180deg,#0e1c3b,#0a1530);border-color:#0a1530;box-shadow:inset -1px 0 0 rgb(255 255 255/.04)}
+    #nav{background:linear-gradient(180deg,#0f172a,#0b1220);border-color:#0b1220;box-shadow:inset -1px 0 0 rgb(255 255 255/.04)}
     #nav>div:first-child{border-color:rgb(255 255 255/.09)} #nav b{color:#fff}
     #nav hr{border-color:rgb(255 255 255/.10)}
-    #nav button[data-tab]{color:#a6b4d1!important} #nav button[data-tab]:hover{background:rgb(255 255 255/.08);color:#fff!important}
+    #nav button[data-tab]{color:#a3b1c6!important} #nav button[data-tab]:hover{background:rgb(255 255 255/.08);color:#fff!important}
     #nav button[data-tab][aria-current=page]{background-color:#2563eb!important;color:#fff!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.18)}
-    #nav [data-act=nav-toggle]{color:#a6b4d1} #nav [data-act=nav-toggle]:hover{background:rgb(255 255 255/.10);color:#fff}
-    #nav em{box-shadow:0 0 0 2px #0e1c3b}
+    #nav [data-act=nav-toggle]{color:#a3b1c6} #nav [data-act=nav-toggle]:hover{background:rgb(255 255 255/.10);color:#fff}
+    #nav em{box-shadow:0 0 0 2px #0f172a}
   }
 }
 
@@ -293,11 +293,11 @@
     #ab .hdrow .btn.s{background:var(--cd);border-color:var(--bd2);color:var(--tx2)} #ab .hdrow .btn.s:hover{background:var(--sub);border-color:var(--bd2)}
     #ab .av{box-shadow:none}
     /* sidebar: satu warna navy, item 34px */
-    #nav{background:linear-gradient(#0d1a35,#0d1a35);box-shadow:none}
+    #nav{background:linear-gradient(#0f172a,#0f172a);box-shadow:none}
     #nav button[data-tab]{min-height:34px!important;padding-block:5px!important;font-size:13px!important;gap:10px!important;box-shadow:none!important}
     #nav button[data-tab][aria-current=page]{box-shadow:none!important}
     #nav button[data-tab] svg{transform:none!important}
-    #nav em{box-shadow:0 0 0 2px #0d1a35}
+    #nav em{box-shadow:0 0 0 2px #0f172a}
     /* tombol: datar */
     .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn:active{transform:none}
     .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
@@ -335,7 +335,7 @@
     #ab .hdrow button:not(.btn){color:var(--mut)!important} #ab .hdrow button:not(.btn):hover,#ab .hdrow button:not(.btn):active{background:var(--sub)!important;color:var(--tx)!important}
     #ab .hdrow .btn.s{background:var(--cd);border-color:var(--bd2);color:var(--tx2)} #ab .hdrow .btn.s:hover{background:var(--sub)}
     #ab .av{box-shadow:none}
-    #nav{background:linear-gradient(#0d1a35,#0d1a35);box-shadow:none} #nav em{box-shadow:0 0 0 2px #0d1a35}
+    #nav{background:linear-gradient(#0f172a,#0f172a);box-shadow:none} #nav em{box-shadow:0 0 0 2px #0f172a}
     #nav button[data-tab][aria-current=page]{box-shadow:none!important} #nav button[data-tab][aria-current=page] svg{transform:none}
     .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
     .w:not(.tg){padding-block:12px!important;max-width:1440px;padding-inline:20px}
