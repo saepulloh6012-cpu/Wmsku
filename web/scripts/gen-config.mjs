@@ -6,6 +6,8 @@
      MASUK OTOMATIS (opsional): SUPABASE_AUTO_EMAIL + SUPABASE_AUTO_PASSWORD = akun tim khusus aplikasi ini; perangkat tersambung tanpa form login.
        PERHATIAN: nilai ini ikut terkirim ke browser (terbaca siapa pun yang membuka alamat aplikasi). Pakai akun khusus yang hanya terdaftar di so_members;
        ganti sandinya di Supabase bila bocor. Tanpa dua variabel ini, perangkat meminta login akun tim seperti biasa.
+     TANPA AKUN (opsional): SUPABASE_OPEN=1 → tanpa login tim sama sekali; data bersama dibaca/ditulis lewat peran anon (jalankan bagian "MODE TERBUKA" di supabase/sync.sql).
+       PERHATIAN: siapa pun yang tahu alamat aplikasi dapat membaca/menulis data SO.
      DATA BERSAMA (opsional): SUPABASE_SYNC=1 mengaktifkan sinkronisasi hasil SO (jalankan supabase/sync.sql lebih dulu)
    Tanpa variabel sama sekali: tidak melakukan apa-apa (dist memakai public/supabase-config.json bawaan).
    KEAMANAN: build GAGAL bila kunci terlihat seperti service_role / secret. Kunci itu tidak boleh sampai ke browser.
@@ -39,5 +41,5 @@ if (key.startsWith("eyJ")) {
 const autoE = pick("SUPABASE_AUTO_EMAIL"), autoP = env.SUPABASE_AUTO_PASSWORD;
 if (!!autoE !== !!autoP) fail("Isi KEDUANYA: SUPABASE_AUTO_EMAIL dan SUPABASE_AUTO_PASSWORD.");
 mkdirSync(out, { recursive: true });
-writeFileSync(join(out, "supabase-config.json"), JSON.stringify({ url, anonKey: key, table, ...(/^(1|true)$/i.test(pick("SUPABASE_SYNC") || "") ? { sync: true } : {}), ...(autoE && autoP ? { auto: { e: autoE, p: autoP } } : {}) }, null, 2) + "\n");
+writeFileSync(join(out, "supabase-config.json"), JSON.stringify({ url, anonKey: key, table, ...(/^(1|true)$/i.test(pick("SUPABASE_SYNC") || "") ? { sync: true } : {}), ...(/^(1|true)$/i.test(pick("SUPABASE_OPEN") || "") ? { open: true } : {}), ...(autoE && autoP ? { auto: { e: autoE, p: autoP } } : {}) }, null, 2) + "\n");
 console.log(`gen-config: supabase-config.json dibuat (${new URL(url).host}, tabel ${table}, kunci ${key.startsWith("eyJ") ? "anon JWT" : "publishable"}).`);

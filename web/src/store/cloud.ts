@@ -38,13 +38,14 @@ function onState(s: CloudState, err: string) {
   const old = R.sync.state; R.sync.state = s; R.sync.err = err; if (s === "ok") R.sync.last = Date.now();
   if (old !== s) { if (s === "login" && old === "ok") notify("wa", "Perlu masuk lagi ke data bersama", { detail: err, key: "cloud" }); emit(); }
 }
-async function readConfig(): Promise<{ base: string; key: string; auto?: { e: string; p: string } } | null> {
+async function readConfig(): Promise<{ base: string; key: string; open?: boolean; auto?: { e: string; p: string } } | null> {
   try {
     const r = await fetch("./supabase-config.json", { cache: "no-store" }); if (!r.ok) return null;
     const c = await r.json(), base = String(c?.url ?? "").trim().replace(/\/+$/, ""), key = String(c?.anonKey ?? "").trim();
+    const open = c?.open === true;
     const auto = typeof c?.auto?.e === "string" && typeof c?.auto?.p === "string" && c.auto.e && c.auto.p ? { e: c.auto.e.trim(), p: c.auto.p } : undefined;
-    try { localStorage.setItem(SK + "_cfg", c?.sync === true ? JSON.stringify({ base, key, auto }) : ""); } catch { /* abaikan */ }
-    return c?.sync === true && /^https:\/\/[^\s/]+$/.test(base) && key ? { base, key, auto } : null;
+    try { localStorage.setItem(SK + "_cfg", c?.sync === true ? JSON.stringify({ base, key, auto, open }) : ""); } catch { /* abaikan */ }
+    return c?.sync === true && /^https:\/\/[^\s/]+$/.test(base) && key ? { base, key, auto, open } : null;
   } catch {
     /* dibuka saat offline: pakai konfigurasi terakhir agar antrean tetap terkirim begitu online */
     try { return JSON.parse(localStorage.getItem(SK + "_cfg") || "null"); } catch { return null; }

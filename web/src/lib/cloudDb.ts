@@ -3,7 +3,7 @@
    Perubahan diambil berkala: daftar (path, updated_at) yang baru, lalu isi dokumen yang berubah saja. Tanpa pustaka luar. */
 import { backoff } from "./net.ts";
 
-export interface CloudCfg { base: string; key: string }
+export interface CloudCfg { base: string; key: string; open?: boolean }
 export interface Session { access: string; refresh: string; exp: number; email: string; base: string }
 export type CloudState = "ok" | "offline" | "error" | "login";
 /* login: perlu masuk lagi · denied: akun tidak berhak · setup: tabel belum dibuat · net: jaringan/server */
@@ -37,7 +37,9 @@ export function createCloud(cfg: CloudCfg, o: CloudOpts) {
     const x = await r.json();
     return { access: x.access_token, refresh: x.refresh_token, exp: Date.now() + (+x.expires_in || 3600) * 1000, email: x.user?.email || "", base: cfg.base };
   }
-  const session = () => { const s = o.load(); return s && s.base === cfg.base && s.refresh ? s : null; };
+  /* mode terbuka: tanpa akun tim. Sesi tiruan tanpa token; hanya header apikey yang dikirim (kebijakan RLS untuk peran anon) */
+  const OPEN: Session = { access: "", refresh: "open", exp: 8.64e15, email: "", base: cfg.base };
+  const session = () => { if (cfg.open) return OPEN; const s = o.load(); return s && s.base === cfg.base && s.refresh ? s : null; };
   function renew(): Promise<Session> {
     return (refreshing = refreshing || (async () => {
       const s = session(); if (!s) throw new CloudError("login", "Belum masuk");
@@ -52,11 +54,11 @@ export function createCloud(cfg: CloudCfg, o: CloudOpts) {
   async function rest(query: string, init: RequestInit = {}, token?: string): Promise<any> {
     let s: Session | null = null;
     if (!token) { s = session(); if (!s) throw new CloudError("login", "Belum masuk"); if (s.exp - Date.now() < 60000) s = await renew(); }
-    const call = (t: string) => http(`${cfg.base}/rest/v1/${query}`, { ...init, headers: { apikey: cfg.key, Authorization: "Bearer " + t, Accept: "application/json", "Content-Type": "application/json", ...(init.headers as Record<string, string>) } });
+    const call = (t: string) => http(`${cfg.base}/rest/v1/${query}`, { ...init, headers: { apikey: cfg.key, ...(t ? { Authorization: "Bearer " + t } : {}), Accept: "application/json", "Content-Type": "application/json", ...(init.headers as Record<string, string>) } });
     let r = await call(token || s!.access);
-    if (r.status === 401 && !token) r = await call((await renew()).access);
+    if (r.status === 401 && !token && !cfg.open) r = await call((await renew()).access);
     if (r.status === 404) throw new CloudError("setup", "Tabel belum dibuat (jalankan supabase/sync.sql)");
-    if (r.status === 401 || r.status === 403) throw new CloudError("denied", "Akses ditolak: akun belum terdaftar di so_members");
+    if (r.status === 401 || r.status === 403) throw new CloudError("denied", cfg.open ? "Akses ditolak: kebijakan anon belum dipasang (jalankan supabase/sync.sql)" : "Akses ditolak: akun belum terdaftar di so_members");
     if (!r.ok) throw new CloudError("net", "Server menjawab HTTP " + r.status);
     if (r.status === 204) return null;
     const t = await r.text(); return t ? JSON.parse(t) : null; /* 201 return=minimal: isi kosong = berhasil */
