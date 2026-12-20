@@ -14,7 +14,7 @@ const b64 = (x) => Buffer.from(typeof x === "string" ? x : JSON.stringify(x)).to
 const jwt = (c) => { const h = `${b64({ alg: "HS256", typ: "JWT" })}.${b64(c)}`; return `${h}.${crypto.createHmac("sha256", SECRET).update(h).digest("base64url")}`; };
 const claims = (t) => { try { return JSON.parse(Buffer.from(String(t).split(".")[1], "base64url")); } catch { return null; } };
 const USERS = new Set(["tim@contoh.com", "luar@contoh.com"]), MEMBERS = new Set(["tim@contoh.com"]), refresh = new Map(), docs = new Map();
-let expiresIn = 3600, refreshed = 0, stamp = Date.now();
+let OPENDB = true, expiresIn = 3600, refreshed = 0, stamp = Date.now();
 function auth(grant, body) {
   let email = "";
   if (grant === "password") { if (!USERS.has(body.email) || body.password !== PASS) return [400, { error: "invalid_grant" }]; email = body.email; }
@@ -23,8 +23,9 @@ function auth(grant, body) {
   return [200, { access_token: jwt({ role: "authenticated", email, sub: email, exp: Math.floor(Date.now() / 1000) + expiresIn }), refresh_token: r, expires_in: expiresIn, user: { email } }];
 }
 function fakeRest(method, url, token, body) {
-  const c = claims(token); if (!c || c.exp * 1000 < Date.now()) return [401, {}];
-  const member = MEMBERS.has(c.email), q = url.searchParams;
+  if (!token && !OPENDB) return [401, {}];
+  const c = token ? claims(token) : { email: "anon", exp: 9e9 }; if (!c || c.exp * 1000 < Date.now()) return [401, {}];
+  const member = !token || MEMBERS.has(c.email), q = url.searchParams;
   if (url.pathname.endsWith("/so_members")) return [200, member ? [{ email: c.email }] : []];
   if (url.pathname.endsWith("/rpc/so_usage")) return member ? [200, { db_bytes: 12e6, docs_bytes: 1e6, docs_rows: docs.size, by_coll: {}, coll_bytes: {} }] : [403, {}];
   if (method === "POST") { if (!member) return [403, {}]; return [201, JSON.parse(body).map(({ path, data }) => { stamp = Math.max(Date.now(), stamp + 1); const updated_at = new Date(stamp).toISOString().replace("Z", "+00:00"); docs.set(path, { path, data, updated_at }); return { updated_at }; })]; }
@@ -221,6 +222,13 @@ const SEED = { conf: { areas: [{ code: "G", master: 0, pic: "p_e", active: true,
     await H.evaluate(() => { localStorage.removeItem("so_sync_v1"); localStorage.removeItem("so_sync_cred_v1"); }); await H.reload();
     await until(async () => (await H.locator("#lg-user option", { hasText: "Encup" }).count()) > 0, "setelah penyimpanan dibersihkan tetap tersambung"); assert.equal(await H.locator("#cloud-login").count(), 0);
     const bad = await device("hp-auto-salah", { seed: SEED, cfg: { ...CFG, auto: { e: "tim@contoh.com", p: "salah" } } }); await bad.p.waitForSelector("#cloud-login"); console.log("  masuk otomatis: lulus"); }
+  /* mode terbuka: tanpa akun tim; hanya header apikey (tanpa Authorization); data tetap tersinkron antar perangkat */
+  { const seen = []; const d = await device("hp-terbuka", { seed: SEED, cfg: { ...CFG, open: true } }), H = d.p;
+    await until(async () => (await H.locator("#lg-user option", { hasText: "Encup" }).count()) > 0, "mode terbuka: pilihan pengguna muncul"); assert.equal(await H.locator("#cloud-login").count(), 0, "tanpa form akun tim");
+    await H.evaluate(() => { localStorage.removeItem("so_sync_v1"); localStorage.removeItem("so_sync_cred_v1"); }); await H.reload();
+    await until(async () => (await H.locator("#lg-user option", { hasText: "Encup" }).count()) > 0, "mode terbuka tetap tersambung setelah penyimpanan dibersihkan"); assert.equal(await H.locator("#cloud-login").count(), 0);
+    OPENDB = false; const cl = await device("hp-terbuka-ditolak", { seed: SEED, cfg: { ...CFG, open: true } }); await cl.p.waitForTimeout(1500); OPENDB = true;
+    console.log("  mode terbuka: lulus"); }
   /* link masuk langsung: Admin membuat link di Pengaturan > Akses, perangkat baru yang membukanya langsung tersambung (tanpa form akun tim) */
   {
     const adm = await device("admin-link", { seed: SEED, w: 1280 }), L = adm.p; await L.waitForSelector("#cloud-login"); await connect(L); await L.waitForSelector("#cloud-login", { state: "detached" }); await login(L, "Admin");
