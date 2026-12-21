@@ -4,7 +4,8 @@ import { build, buildFrom, type AdjEntry, type AdjFile } from "../domain/adjust.
 import { activePics, areasOf, conf, cycle, dq, doneList, grupPic, hasDif, pname, primary, ringkas, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
 import { copyAdj, dlAdj, dlTgl, dlVerif, markTgl, warmFresh } from "../store/files.ts";
-import { cocok, dateGroups, diganti, lines, tglLabel, ulang, buildDate, type DateGroup } from "../domain/adjDate.ts";
+import { cocok, dateGroups, diganti, lines, tglLabel, ulang, buildDate, type DateGroup, type Line } from "../domain/adjDate.ts";
+import type { ReactNode } from "react";
 import { Chip } from "../components/ui.tsx";
 import { checkAdj } from "../domain/adjCheck.ts";
 import { Btn, Card, Empty, FilterBar, FilterSelect, Note, Seg, Table } from "../components/ui.tsx";
@@ -48,37 +49,67 @@ export function Diff() {
   );
 }
 /* ---- Admin: adjustment per tanggal SO, tidak digabung ---- */
-function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
+/* qty bertanda persis seperti di berkas (+ / −); warna: tambah hijau, kurang merah */
+const sq = (n: number) => (n > 0 ? "+" : "") + r6(n), qc = (n: number) => (n > 0 ? "text-ok" : n < 0 ? "text-er" : "text-mut");
+const Tile = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
+  <div className="min-w-0 rounded-lg border border-bd bg-sub px-3 py-2.5">
+    <div className="mut text-xs">{label}</div><div className="num text-lg leading-tight font-bold break-words">{value}</div>{sub && <div className="mut num text-xs break-words">{sub}</div>}
+  </div>
+);
+const TAHAP = { n0: { no: 1, judul: "Tahap 1 · NOL", ket: "item WMS yang salah dikeluarkan" }, st: { no: 2, judul: "Tahap 2 · Stock", ket: "selisih qty (− / +) dan item aktual baru" } } as const;
+/* satu tahap dalam kartu tanggal: judul, tombol Unduh, dan baris pemeriksaan (rak, item, sistem → aktual, adjust) dalam urutan berkas */
+function Seksi({ date, k, rows, ul, aksi }: { date: string; k: AdjFile; rows: Line[]; ul: Map<string, unknown>; aksi: ReactNode; key?: string }) {
+  const [shown, setShown] = useState(10), n = rows.length, T = TAHAP[k];
+  return (
+    <section className="border-t border-bd" data-seksi={`${date}:${k}`}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-2.5 compact:px-4">
+        <span className="grid size-7 flex-none place-items-center rounded-full bg-pbg text-sm font-bold text-pri" aria-hidden="true">{T.no}</span>
+        <div className="min-w-0 flex-1"><h3 className="m-0 text-[15px] font-semibold">{T.judul}</h3><div className="mut text-xs">{T.ket}</div></div>
+        <span className={`tg num ${n ? "ip" : ""}`}>{n ? `${n} baris` : "Kosong"}</span>
+        {n > 0 && <div className="flex w-full sm:w-auto">{aksi}</div>}
+      </div>
+      {n === 0 ? <div className="mut px-3.5 pb-3 text-sm compact:px-4">Tidak ada baris, tahap ini dilewati.</div> : <>
+        <Table label={`Pemeriksaan ${date} · ${T.judul}`} cols="minmax(0,.9fr) minmax(0,2fr) 128px 84px" head={["Rak", "Item", ["Sistem → Aktual", "right"], ["Adjust", "right"]]}>
+          {rows.slice(0, shown).map((x, i) => (
+            <div className="tr" key={i}>
+              <span className="num truncate"><b>{x.rak}</b>{ul.has(x.rak) && <span className="tg w ml-1">Ulang</span>}</span>
+              <div className="dk truncate">{x.name} <span className="mut num">{x.sku}</span></div>
+              <span className="dk right num">{x.sys} → <b>{x.act}</b></span>
+              <b className={`end right num ${qc(x.adj)}`}>{sq(x.adj)}</b>
+              <span className="mb sub mut"><span className="num">{x.name} · {x.sku} · {x.sys} → <b>{x.act}</b></span></span>
+            </div>
+          ))}
+        </Table>
+        {n > shown && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-bd px-3.5 py-2.5 compact:px-4"><span className="mut text-sm">Menampilkan {shown} dari {n} baris</span><Btn cls="s" data-act={`more-${date}:${k}`} onClick={() => setShown(shown + 50)}>Tampilkan {Math.min(50, n - shown)} lagi</Btn></div>}
+      </>}
+    </section>
+  );
+}
+function TglCard({ g, semua, giliran }: { g: DateGroup; semua: boolean; giliran: boolean; key?: string }) {
   const list = semua ? g.all : g.pend, b = buildDate(list, g.date), ln = lines(list), beda = cocok(list, g.date);
   const masalah = [...checkAdj(b.st, b.bad), ...checkAdj(b.n0), ...beda];
   const ul = ulang(), dg = diganti(g.date), ulIni = list.filter(([c]) => ul.has(c)).map(([c]) => ul.get(c)!), lamaUp = ulIni.some((u) => u.prev.some((x) => x.up));
   const sts = !g.pend.length ? ["Sudah di-upload", "ok"] : g.done.length ? ["Sebagian di-upload", "w"] : ["Belum di-upload", "w"];
-  const n1 = ln.filter((x) => x.tahap === "1").length, n2 = ln.length - n1;
-  const dl = (k: AdjFile, t: string, n: number) => <Btn cls="flex-1" icon="down" disabled={!n || masalah.length > 0} data-dl={`${g.date}:${k}`} onClick={() => dlTgl(g.date, k, semua)}>{n ? `Unduh ${t} · ${n} baris` : `${t} kosong (dilewati)`}</Btn>;
+  const L1 = ln.filter((x) => x.tahap === "1"), L2 = ln.filter((x) => x.tahap === "2"), n1 = L1.length, n2 = L2.length;
+  const tambah = r6(L2.filter((x) => x.adj > 0).reduce((t, x) => t + x.adj, 0)), kurang = r6(L2.filter((x) => x.adj < 0).reduce((t, x) => t + x.adj, 0)), keluar = r6(L1.reduce((t, x) => t + x.adj, 0));
+  const dl = (k: AdjFile, t: string, n: number) => <Btn cls="flex-1" icon="down" disabled={!n || masalah.length > 0} data-dl={`${g.date}:${k}`} onClick={() => dlTgl(g.date, k, semua)}>Unduh {t} · {n} baris</Btn>;
   return (
-    <Card flush data-tgl={g.date} title={<span className="flex flex-wrap items-center gap-2">{tglLabel(g.date)}<span className={`tg ${sts[1]}`}>{sts[0]}</span></span>}
+    <Card flush data-tgl={g.date} title={<span className="flex flex-wrap items-center gap-2">{tglLabel(g.date)}<span className={`tg ${sts[1]}`}>{sts[0]}</span>{giliran && <span className="tg ip" data-giliran="1">Upload lebih dulu</span>}</span>}
       desc={`${g.all.length} rak selesai SO · ${g.pend.length} belum di-upload${g.done.length ? ` · ${g.done.length} sudah` : ""}`}>
       {ulIni.length > 0 && <div className="it"><Note kind="in" id={`ulang-${g.date}`}><b>SO ulang: {ulIni.length} rak memakai hasil terbaru.</b><br />{ulIni.slice(0, 6).map((u) => `${u.rak} (menggantikan SO ${u.prev.map((x) => tglLabel(x.date).split(", ")[1] || x.date).join(", ")}${u.prev.some((x) => x.up) ? " · sudah di-upload" : ""})`).join("; ")}{ulIni.length > 6 ? ` +${ulIni.length - 6} lagi` : ""}.<br />Berkas hanya memuat hasil terbaru tiap rak.{lamaUp ? " Hasil lama sudah di-upload: pastikan data WMS sudah di-import ulang sebelum SO ulang ini, supaya selisih dihitung dari stok WMS terbaru." : ""}</Note></div>}
       {dg.length > 0 && <div className="it"><Note kind="in" id={`diganti-${g.date}`}><b>{dg.length} rak diganti SO ulang di tanggal lain.</b><br />{dg.slice(0, 6).map((x) => `${x.rak} → ${tglLabel(x.ke).split(", ")[1] || x.ke}${x.up ? " (hasil lama sudah di-upload)" : ""}`).join("; ")}{dg.length > 6 ? ` +${dg.length - 6} lagi` : ""}. Rak ini tidak ada lagi di berkas tanggal ini.</Note></div>}
       {masalah.length > 0 && <div className="it"><Note kind="er"><b>Berkas tanggal ini tidak dibuat: {masalah.length} masalah.</b><br />{masalah.slice(0, 3).join("; ")}</Note></div>}
       {list.length === 0 ? <div className="it mut px-3.5 py-3">Semua rak tanggal ini sudah ditandai di-upload. Centang "termasuk yang sudah di-upload" untuk unduh ulang.</div> : <>
-        <Table label={`Pemeriksaan ${g.date}`} cols="minmax(0,1fr) minmax(0,2fr) 72px 72px 72px 80px" head={["Rak", "Item", ["Sistem", "right"], ["Aktual", "right"], ["Selisih", "right"], ["Adjust", "right"]]}>
-          {ln.length === 0 && <div className="tr"><span className="mut">Semua item sesuai, tidak ada yang perlu di-adjust.</span></div>}
-          {ln.map((x, i) => (
-            <div className="tr" key={i}>
-              <span className="num truncate"><b>{x.rak}</b>{ul.has(x.rak) && <span className="tg w ml-1">Ulang</span>}</span>
-              <div className="dk truncate">{x.name} <span className="mut num">{x.sku}</span> <span className="tg">T{x.tahap}</span></div>
-              <span className="dk right num">{x.sys}</span><b className="dk right num">{x.act}</b>
-              <span className="dk right num">{x.diff > 0 ? "+" : ""}{x.diff}</span>
-              <b className={`end right num ${x.adj > 0 ? "text-wa" : "text-er"}`}>{x.adj > 0 ? "+" : ""}{x.adj}</b>
-              <span className="mb sub mut">{x.name} · <span className="num">{x.sku}</span> <span className="tg">T{x.tahap}</span><br /><span className="num">sistem {x.sys} → aktual <b>{x.act}</b></span></span>
-            </div>
-          ))}
-        </Table>
-        <div className="it px-3.5 py-2.5 mut" data-cocok={beda.length ? "tidak" : "ya"}>{beda.length ? "✗ Tabel tidak cocok dengan berkas" : `✓ Cocok dengan berkas · T1: ${n1} baris · T2: ${n2} baris`}</div>
-        <div className="it flex flex-col gap-2 px-3.5 py-3 sm:flex-row">
-          {dl("n0", "Tahap 1 (NOL)", b.n0.length)}{dl("st", "Tahap 2 (Stock)", b.st.length)}
-        </div></>}
+        <div className="grid grid-cols-2 gap-2 px-3.5 py-3 compact:px-4" data-ringkas={g.date}>
+          <Tile label="Tahap 1 · NOL" value={`${n1} baris`} sub={n1 ? `Keluar ${sq(keluar)} Btg` : "Dilewati"} />
+          <Tile label="Tahap 2 · Stock" value={`${n2} baris`} sub={n2 ? `${sq(tambah)} / ${sq(kurang)} · bersih ${sq(r6(tambah + kurang))} Btg` : "Tidak ada selisih"} />
+        </div>
+        {ln.length === 0 && <div className="it mut px-3.5 py-2.5">Semua item sesuai, tidak ada yang perlu di-adjust.</div>}
+        {ln.length > 0 && <>
+          <Seksi key="n0" date={g.date} k="n0" rows={L1} ul={ul} aksi={dl("n0", "Tahap 1 (NOL)", b.n0.length)} />
+          <Seksi key="st" date={g.date} k="st" rows={L2} ul={ul} aksi={dl("st", "Tahap 2 (Stock)", b.st.length)} />
+        </>}
+        <div className="it px-3.5 py-2.5 mut" data-cocok={beda.length ? "tidak" : "ya"}>{beda.length ? "✗ Tabel tidak cocok dengan berkas" : `✓ Cocok dengan berkas · T1: ${n1} baris · T2: ${n2} baris`}</div></>}
       <div className="it flex flex-col gap-2 px-3.5 py-3 sm:flex-row">
         <Btn cls="s flex-1" icon="down" data-verif={g.date} onClick={() => dlVerif(g.date)}>Excel pemeriksaan</Btn>
         {g.pend.length > 0 && <Btn cls="flex-1" icon="check" data-mark={g.date} onClick={() => markTgl(g.date)}>Tandai sudah di-upload</Btn>}
@@ -88,15 +119,15 @@ function TglCard({ g, semua }: { g: DateGroup; semua: boolean; key?: string }) {
   );
 }
 function PerTanggal() {
-  const [pilih, setSemua] = useState(false), gs = dateGroups(), pend = gs.reduce((n, g) => n + g.pend.length, 0), adaDone = gs.some((g) => g.done.length > 0), semua = pilih && adaDone;
+  const [pilih, setSemua] = useState(false), gs = dateGroups(), pend = gs.reduce((n, g) => n + g.pend.length, 0), pertama = gs.find((g) => g.pend.length > 0)?.date, adaDone = gs.some((g) => g.done.length > 0), semua = pilih && adaDone;
   if (!gs.length) return <><ResultFilters /><div className="cd"><Empty icon="file" title="Belum ada rak yang selesai SO pada siklus ini.">Hasil muncul per tanggal setelah ada rak yang selesai.</Empty></div></>;
   return (
     <>
       <ResultFilters />
       <Card title={`${gs.length} tanggal · ${pend} rak belum di-upload`} desc="Proses dari tanggal terlama ke terbaru." />
-      <Note>Tiap tanggal = satu paket, tidak digabung; kolom <b>Tanggal</b> di berkas = tanggal SO. Urutan: periksa tabel → unduh <b>Tahap 1</b> → <b>Tahap 2</b> → upload ke WMS → <b>Tandai sudah di-upload</b>.</Note>
-      {adaDone && <div className="my-2"><Chip on={semua} onClick={() => setSemua(!semua)}>Termasuk yang sudah di-upload (unduh ulang)</Chip></div>}
-      {gs.map((g) => <TglCard key={g.date} g={g} semua={semua} />)}
+      <Note kind="in" id="adj-alur">Tiap tanggal = satu paket, tidak digabung; kolom <b>Tanggal</b> di berkas = tanggal SO. Urutan: periksa tabel → unduh <b>Tahap 1</b> → <b>Tahap 2</b> → upload ke WMS → <b>Tandai sudah di-upload</b>.</Note>
+      {adaDone && <div className="my-2"><Chip cls="max-w-full whitespace-normal! py-1.5 text-left" on={semua} onClick={() => setSemua(!semua)}>Termasuk yang sudah di-upload (unduh ulang)</Chip></div>}
+      {gs.map((g) => <TglCard key={g.date} g={g} semua={semua} giliran={g.date === pertama && gs.length > 1} />)}
     </>
   );
 }
