@@ -14,6 +14,8 @@ const sg = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n));
 const tgl = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const TG: Record<ReconSt, [string, string]> = { ok: ["Sesuai", "ok"], selisih: ["Selisih", "w"], wms: ["Hanya di WMS", "od"], qad: ["Hanya di QAD", "od"] };
 const TONE = { ok: "ok", wa: "w", er: "od", none: "" } as const;
+/* Penanda "perlu adjustment": ikon yang SAMA dengan menu Adjustment, tampil di mana pun ada selisih (SPM tidak sesuai). Hanya penanda, bukan tombol. */
+const AdjMark = ({ cls = "" }: { cls?: string }) => <span role="img" aria-label="Perlu adjustment" title="Perlu adjustment" data-rc-adj className={`inline-grid size-6 flex-none place-items-center rounded-md border border-bd bg-sub text-wa ${cls}`}><Icon name="adj" className="size-4" /></span>;
 const FOCUS = "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-pri";
 function FileBtn({ id, label, onFile }: { id: string; label: string; onFile: (f?: File) => void }) {
   return (
@@ -80,13 +82,14 @@ export function Recon() {
               {([
                 [<span data-rc="kpi" className={tn === "er" ? "text-er" : tn === "wa" ? "text-wa" : "text-ok"}>{pctText(s.kpi)}</span>, "SPM sesuai"],
                 [<span data-rc="ok">{s.ok}/{s.n}</span>, "SPM sesuai / total"],
-                [<span className={s.tidak ? "text-wa" : ""}>{s.tidak}</span>, "SPM tidak sesuai"],
+                [<span className={`inline-flex items-center gap-1.5 ${s.tidak ? "text-wa" : ""}`}>{s.tidak > 0 && <AdjMark />}{s.tidak}</span>, "SPM tidak sesuai"],
                 [nf(s.wms), "Qty WMS"], [nf(s.qad), "Qty QAD"],
                 [<span className={s.selisih ? "text-wa" : ""}>{sg(s.selisih)}</span>, "Selisih Qty"],
               ] as [ReactNode, string][]).map(([v, l], i) => (
                 <div key={i} className="bg-cd px-3 py-2"><div className="num text-[17px] font-semibold leading-6">{v}</div><div className="mut truncate text-xs">{l}</div></div>
               ))}
             </div>
+            {s.tidak > 0 && <div className="mt-2 flex items-center gap-2 text-sm" data-rc="adj-note"><AdjMark /><span><b>{s.tidak} SPM perlu adjustment</b><span className="mut num"> · selisih Qty {sg(s.selisih)}</span></span></div>}
             {(s.wmsSaja > 0 || s.qadSaja > 0) && <div className="mut mt-2 text-xs num">{s.wmsSaja > 0 ? `${s.wmsSaja} SPM hanya di WMS` : ""}{s.wmsSaja > 0 && s.qadSaja > 0 ? " · " : ""}{s.qadSaja > 0 ? `${s.qadSaja} SPM hanya di QAD` : ""} · target {T.target}%</div>}
           </Card>
           <Card id="rc-days" flush title="Ringkasan harian" desc="Ketuk satu tanggal untuk melihat rincian SPM">
@@ -95,12 +98,12 @@ export function Recon() {
                 <button type="button" key={d.id} data-rc-day={d.date} aria-pressed={d.date === cur.date} onClick={() => setRcDay(d.date)} className={`tr w-full cursor-pointer text-left @min-[640px]:min-h-10! @min-[640px]:py-1.5! ${d.date === cur.date ? "bg-pbg" : ""}`}>
                   <b>{tgl(d.date)}</b>
                   <span className="dk right num">{x.n}</span>
-                  <span className={`dk right num ${x.tidak ? "font-semibold text-wa" : ""}`}>{x.tidak}</span>
+                  <span className={`dk right num ${x.tidak ? "font-semibold text-wa" : ""}`}><span className="inline-flex items-center justify-end gap-1.5">{x.tidak > 0 && <AdjMark />}{x.tidak}</span></span>
                   <span className="end right"><span className={`tg num whitespace-nowrap! ${TONE[tone(pct(x.ok, x.n), T)]}`}>{pctText(x.kpi)}<span className="mo"> sesuai</span></span></span>
                   <span className="dk right num">{nf(x.wms)}</span>
                   <span className="dk right num">{nf(x.qad)}</span>
                   <span className="dk right num">{pctText(x.pct, 2)}</span>
-                  <span className="sub mb mut num">{x.n} SPM · {x.tidak} tidak sesuai · WMS {nf(x.wms)} · QAD {nf(x.qad)} · {pctText(x.pct, 2)}</span>
+                  <span className="sub mb mut num">{x.tidak > 0 && <AdjMark cls="mr-1.5 align-middle" />}{x.n} SPM · {x.tidak} tidak sesuai · WMS {nf(x.wms)} · QAD {nf(x.qad)} · {pctText(x.pct, 2)}</span>
                 </button>
               ))}
             </Table>
@@ -108,14 +111,14 @@ export function Recon() {
           <Card id="rc-list" flush title="Rincian SPM" actions={<Seg label="Tampilkan" value={RC.only ? "bad" : "all"} options={[["bad", `Tidak sesuai (${s.tidak})`], ["all", `Semua (${s.n})`]]} onChange={(v) => { RC.only = v === "bad"; repaint(); }} />}>
             <div className="px-3 pt-2.5 pb-2 sm:max-w-sm"><SearchBox id="rc-q" value={RC.q} onChange={(v) => { RC.q = v; repaint(); }} placeholder="Cari nomor SPM atau pelanggan" label="Cari SPM" /></div>
             {list.length === 0 ? <Empty icon="check" title={RC.only && !q ? "Semua SPM sesuai" : "Tidak ada SPM yang cocok"} /> : (
-              <Table cols="minmax(220px,2.4fr) 100px 100px 90px 120px" head={["No SPM", ["Qty WMS", "right"], ["Qty QAD", "right"], ["Selisih", "right"], "Status"]} label="Rincian SPM">
+              <Table cols="minmax(220px,2.4fr) 100px 100px 90px 156px" head={["No SPM", ["Qty WMS", "right"], ["Qty QAD", "right"], ["Selisih", "right"], "Status"]} label="Rincian SPM">
                 {list.map((r) => { const st = stOf(r), g = gapOf(r); return (
                   <div className="tr @min-[640px]:min-h-10! @min-[640px]:py-1.5!" key={r.s} data-rc-spm={r.s} data-rc-st={st}>
                     <span className="min-w-0 @min-[640px]:flex @min-[640px]:items-baseline @min-[640px]:gap-3"><b className="num block">{r.s}</b>{r.c && <span className="mut block truncate">{r.c}</span>}</span>
                     <span className="dk right num">{r.w === null ? "–" : nf(r.w)}</span>
                     <span className="dk right num">{r.q === null ? "–" : nf(r.q)}</span>
                     <b className={`dk right num ${g ? "text-wa" : ""}`}>{r.w === null || r.q === null ? "–" : g ? sg(g) : "0"}</b>
-                    <span className="end"><span className={`tg whitespace-nowrap! ${TG[st][1]}`}>{TG[st][0]}</span></span>
+                    <span className="end inline-flex items-center gap-1.5">{st !== "ok" && <AdjMark />}<span className={`tg whitespace-nowrap! ${TG[st][1]}`}>{TG[st][0]}</span></span>
                     <span className="sub mb mut num">WMS {r.w === null ? "–" : nf(r.w)} · QAD {r.q === null ? "–" : nf(r.q)}{r.w !== null && r.q !== null && g ? <> · selisih <b className="text-wa">{sg(g)}</b></> : null}</span>
                   </div>
                 ); })}
