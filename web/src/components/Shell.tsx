@@ -236,8 +236,8 @@ function DialogBody() {
           {o.file && (
             <div className="mt-3 grid gap-2">
               {/* tautan sungguhan yang diketuk pengguna: satu-satunya cara unduh yang diterima semua browser tablet, termasuk browser dalam aplikasi */}
-              <a className="btn" href={o.file.url} download={o.file.name} rel="noopener" data-dlg="file"><Icon name="down" className="size-4" />Simpan file</a>
-              {o.file.canShare && <button type="button" className="btn s" data-dlg="share" onClick={() => o.file!.share()}>Bagikan / Simpan ke File</button>}
+              <a className="btn" href={o.file.url} download={o.file.name} rel="noopener" data-dlg="file" onClick={() => o.file!.onSave?.()}><Icon name="down" className="size-4" />Simpan file</a>
+              {o.file.canShare && <button type="button" className="btn s" data-dlg="share" onClick={() => { o.file!.share(); o.file!.onSave?.(); }}>Bagikan / Simpan ke File</button>}
             </div>
           )}
           {o.pick && <PickList list={o.pick} onPick={(c) => d.done(c)} />}

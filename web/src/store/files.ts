@@ -5,7 +5,7 @@ import { dq, entries, me, pname, role, scope } from "../domain/derive.ts";
 import { today } from "../lib/util.ts";
 import { adjXlsx, verifyXlsx } from "../lib/xlsxAdj.ts";
 import { freshRecently, isOutdated } from "../lib/version.ts";
-import { D, R, S, emit } from "./state.ts";
+import { D, R, S, emit, save } from "./state.ts";
 import { addLog } from "./rack.ts";
 import { buildDate, cocok, fileOf, lines, dateGroups, tglLabel } from "../domain/adjDate.ts";
 import { UI, ask, notify } from "./ui.ts";
@@ -37,21 +37,21 @@ const gagalSimpan = (nama: string) => notify("er", "Gagal menyimpan file", { det
    padahal pemberitahuan "berhasil" tetap muncul. Jadi berkas dibuat dulu, lalu pengguna mengetuk tautan unduh sungguhan (atau Bagikan). */
 const sentuh = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
 const ukuran = (n: number) => (n < 1024 ? `${n} B` : `${Math.max(1, Math.round(n / 1024))} KB`);
-async function browserSave(filename: string, data: any) {
+async function browserSave(filename: string, data: any, onSaved?: () => void, paksaLink = false) {
   const ext = filename.split(".").pop()!.toLowerCase(), blob = new Blob([data], { type: MIME[ext] || "application/octet-stream" }), url = URL.createObjectURL(blob);
-  if (sentuh()) {
+  if (sentuh() || paksaLink) {
     const nav: any = navigator, f = new File([blob], filename, { type: blob.type }), canShare = !!(nav.canShare && nav.canShare({ files: [f] }));
-    await ask(`File siap: ${filename} (${ukuran(blob.size)})\n\nKetuk "Simpan file" lalu cek folder Unduhan. Kalau tidak muncul, pakai "Bagikan / Simpan ke File", atau buka aplikasi ini lewat Chrome/Safari (bukan browser di dalam aplikasi lain).`,
-      { info: true, ok: "Tutup", file: { name: filename, url, canShare, share: () => { nav.share({ files: [f], title: filename }).catch(() => {}); } } });
+    await ask(`File siap: ${filename} (${ukuran(blob.size)})\n\n${paksaLink ? "Kalau Chrome memblokir unduhan: klik ikon unduhan di ujung kanan address bar lalu pilih Izinkan (unduhan berganda). " : ""}Ketuk "Simpan file" lalu cek folder Unduhan. Kalau tidak muncul, pakai "Bagikan / Simpan ke File", atau buka aplikasi ini lewat Chrome/Safari (bukan browser di dalam aplikasi lain).`,
+      { info: true, ok: "Tutup", file: { name: filename, url, canShare, share: () => { nav.share({ files: [f], title: filename }).catch(() => {}); }, onSave: onSaved } });
     setTimeout(() => URL.revokeObjectURL(url), 10000); return;
   }
   const a = document.createElement("a");
   a.href = url; a.download = filename; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 30000); notify("ok", "File diunduh", { detail: `${filename} · cek folder Unduhan`, key: "file" });
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 30000); notify("ok", "File diunduh", { detail: `${filename} · cek folder Unduhan`, key: "file" }); onSaved?.();
 }
-export async function saveFile(filename: string, data: any) {
-  if (!R.dl) { try { await browserSave(filename, data); } catch (e) { console.error(e); gagalSimpan(filename); } return; }
-  try { await R.dl.save({ filename, data }); notify("ok", "File siap", { detail: filename, key: "file" }); } catch (e: any) { if (e && e.code !== "declined") gagalSimpan(filename); }
+export async function saveFile(filename: string, data: any, onSaved?: () => void, paksaLink = false) {
+  if (!R.dl) { try { await browserSave(filename, data, onSaved, paksaLink); } catch (e) { console.error(e); gagalSimpan(filename); } return; }
+  try { await R.dl.save({ filename, data }); notify("ok", "File siap", { detail: filename, key: "file" }); onSaved?.(); } catch (e: any) { if (e && e.code !== "declined") gagalSimpan(filename); }
 }
 /* Berkas adjustment hanya boleh dibuat dari versi aplikasi terbaru: logikanya bisa berubah (mis. Qty file NOL). Gagal cek (offline) = lanjut. */
 export async function freshOrReload(): Promise<boolean> {
@@ -68,11 +68,23 @@ function gerbang(k: AdjFile) {
   if (masalah.length) { notify("er", "Berkas adjustment TIDAK dibuat", { detail: `${masalah.length} masalah. ${masalah.slice(0, 3).join("; ")}${masalah.length > 3 ? "; …" : ""}`, key: "file" }); return null; }
   return a;
 }
-export async function dlAdj(k: AdjFile) { if (!(await freshOrReload())) return; const a = gerbang(k); if (!a || !a.length) return;
+/* Tanda "sudah diunduh" (semua peran selain Admin). Kunci = tahap + isi kelompok yang sedang dipilih: bila isinya berubah (rak ditambah/dibatalkan), tanda otomatis hilang.
+   Disimpan per perangkat. Dipasang SESUDAH unduhan dipicu; bila Chrome memblokirnya, pengguna bisa memakai "Tidak terunduh?" (tautan unduh sungguhan) atau menghapus tandanya. */
+const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const dlKey = (k: AdjFile) => k + "|" + hash(scope().sel.map(([c, e]) => c + e.id).sort().join(","));
+export const diunduh = (k: AdjFile): number => (role() === "admin" ? 0 : D.dlm?.[dlKey(k)] || 0);
+function tandai(key: string, on: boolean) {
+  const m = (D.dlm = D.dlm || {}); if (on) m[key] = Date.now(); else delete m[key];
+  const ks = Object.keys(m); if (ks.length > 300) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - 300).forEach((x) => delete m[x]);
+  emit(); save();
+}
+export const hapusTanda = (k: AdjFile) => tandai(dlKey(k), false);
+export async function dlAdj(k: AdjFile, paksaLink = false) { if (!(await freshOrReload())) return; const a = gerbang(k); if (!a || !a.length) return;
   const buf = adjXlsx(HEAD, a), salah = verifyXlsx(buf, HEAD, a); /* baca ulang berkas yang baru dibuat dan cocokkan tiap sel dengan sumbernya */
   if (salah.length) { console.error("verifikasi berkas gagal", salah); notify("er", "Berkas adjustment TIDAK dibuat", { detail: `Pemeriksaan isi berkas gagal (${salah[0]}). Muat ulang aplikasi lalu coba lagi; jika berulang, hubungi pengelola.`, key: "file" }); return; }
   const sc = scope(), who = sc.who; const b = sc.batch, jam = b ? "_" + new Date(b.m.t).toTimeString().slice(0, 5).replace(":", "") : ""; /* beberapa simpanan sehari: nama berbeda */
-  return saveFile(`${NM[k]}_${who.replace(/[^\w]+/g, "")}_${today()}${jam}.xlsx`, buf); }
+  const key = dlKey(k);
+  return saveFile(`${NM[k]}_${who.replace(/[^\w]+/g, "")}_${today()}${jam}.xlsx`, buf, role() === "admin" ? undefined : () => tandai(key, true), paksaLink); }
 const LABEL: Record<AdjFile, string> = { n0: "Tahap 1 · NOL", st: "Tahap 2 · Stock" };
 /* teks tab-separated; mengembalikan null bila sudah tersalin, atau teks untuk disalin manual */
 export async function copyAdj(k: AdjFile): Promise<string | null> {

@@ -3,7 +3,7 @@ import { fdl, fdt, r6 } from "../lib/util.ts";
 import { build, buildFrom, type AdjEntry, type AdjFile } from "../domain/adjust.ts";
 import { activePics, areasOf, conf, cycle, dq, doneList, grupPic, hasDif, pname, primary, ringkas, role, scope } from "../domain/derive.ts";
 import { S, repaint } from "../store/state.ts";
-import { copyAdj, dlAdj, dlTgl, dlVerif, markTgl, warmFresh } from "../store/files.ts";
+import { copyAdj, diunduh, dlAdj, hapusTanda, dlTgl, dlVerif, markTgl, warmFresh } from "../store/files.ts";
 import { cocok, dateGroups, diganti, lines, tglLabel, ulang, buildDate, type DateGroup, type Line } from "../domain/adjDate.ts";
 import type { ReactNode } from "react";
 import { Chip } from "../components/ui.tsx";
@@ -138,6 +138,7 @@ function AdminResults() {
     {S.hv === "tgl" ? <PerTanggal /> : <Gabungan />}
   </>);
 }
+const jam = (t: number) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 export { Results };
 function Gabungan() {
   const [copy, setCopy] = useState("");
@@ -153,17 +154,19 @@ function Gabungan() {
     ]} />
   </FilterBar>;
   if (semua ? !sc.list.length : !b.cs && !b.ci) return <><ResultFilters /><div className="cd"><Empty icon="file" title="Belum ada rak yang selesai SO pada siklus ini.">File adjustment muncul setelah ada rak yang disimpan.</Empty></div></>;
-  const file = (k: AdjFile, t: string, d: string, n: number, cl: string) => (
+  const file = (k: AdjFile, t: string, d: string, n: number, cl: string) => { const du = diunduh(k); return (
     <div className="it flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-3 compact:px-4">
       <span className="hidden size-9 flex-none place-items-center rounded-lg border border-bd bg-sub text-mut sm:grid"><Icon name="file" className="size-4.5" /></span>
       <div className="min-w-52 flex-1"><b>{t}</b><div className="mut">{d}</div></div>
       <span className={`tg num ${n ? "" : "text-mut!"}`}>{n ? `${n} baris adjust` : "Tanpa adjust"}</span>
-      <div className="flex w-full gap-2 sm:w-auto">
-        <Btn cls={`${cl} flex-1`} icon="down" disabled={!n || masalah.length > 0} data-dl={k} aria-label={`Unduh ${t}`} onClick={() => dlAdj(k)}>Unduh</Btn>
+      {du > 0 && <span className="tg ok" data-dl-ok={k} title="Sudah diunduh di perangkat ini"><Icon name="check" className="mr-1 inline size-3.5" />Sudah diunduh · {jam(du)}</span>}
+      <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+        <Btn cls={`${du > 0 ? "s" : cl} flex-1`} icon={du > 0 ? "refresh" : "down"} disabled={!n || masalah.length > 0} data-dl={k} aria-label={`${du > 0 ? "Unduh ulang" : "Unduh"} ${t}`} onClick={() => dlAdj(k)}>{du > 0 ? "Unduh ulang" : "Unduh"}</Btn>
         <Btn cls="s flex-1" icon="copy" disabled={!n || masalah.length > 0} data-copy={k} onClick={async () => { const tx = await copyAdj(k); if (tx !== null) { setCopy(tx); setTimeout(() => (document.getElementById("cp") as HTMLTextAreaElement | null)?.select(), 0); } }}>Salin</Btn>
+        {du > 0 && <><Btn cls="g sm" data-dl-link={k} onClick={() => dlAdj(k, true)}>Tidak terunduh?</Btn><Btn cls="g sm" data-dl-unmark={k} onClick={() => hapusTanda(k)}>Hapus tanda</Btn></>}
       </div>
     </div>
-  );
+  ); };
   /* catatan + dua berkas untuk kelompok yang sedang dipilih (dipakai PIC di bawah ringkasan, dan Admin/Supervisor di dalam baris kelompok terpilih) */
   const panel = (
     <>

@@ -47,6 +47,8 @@ export interface Hist { t: string; by: string; sec: string; text: string }
 export interface LocalData {
   dev: string; installed: number; racks: Record<string, Rack>; rackUpd: Record<string, number>;
   names: Record<string, string>; log: Entry[]; conf: Conf; hist: Hist[]; who: string; dc?: DcCheck[]; recon?: ReconDay[];
+  /* tanda "sudah diunduh" berkas adjustment (bukan Admin), per perangkat: kunci = tahap + isi kelompok, nilai = waktu unduh */
+  dlm?: Record<string, number>;
 }
 export interface Period { start: number; end: number; due: number; begins: number }
 export type DoneMap = Record<string, { e: Entry; first: number }>;

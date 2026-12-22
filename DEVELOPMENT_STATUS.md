@@ -194,3 +194,9 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - **Konsekuensi (dijelaskan di dialog):** area yang baru disimpan perlu import data WMS terbaru sebelum rak dihitung lagi; progres/KPI rak turun sampai SO ulang selesai. Hasil SO ulang jadi hasil baru yang terpisah (belum disimpan).
 - Batasan: hasil lama yang dipertahankan muncul di tampilan **Per PIC / simpanan**; tampilan **Per tanggal** hanya menampilkan hasil terbaru.
 - Tes: `npm run test:resetrak` (`tests/resetrak.mjs` logika, `tests/resetrak.cjs` UI HP + desktop). `nav.cjs` diperbarui (menu Admin).
+
+## Tanda "Sudah diunduh" berkas adjustment (22 Des 2026)
+- Untuk semua peran **kecuali Admin**: setelah Tahap 1 / Tahap 2 diunduh, kartunya menampilkan tag hijau "Sudah diunduh · jam" dan tombol berubah jadi "Unduh ulang". Admin tidak berubah (ia punya tanda "sudah di-upload" sendiri per tanggal).
+- Kunci tanda = tahap + isi kelompok yang dipilih (`D.dlm`, per perangkat, bertahan setelah muat ulang). Bila isi kelompok berubah (rak dibatalkan/ditambah), tanda hilang sendiri. Tidak disinkronkan antar perangkat.
+- **Chrome memblokir unduhan:** browser tidak memberi tahu aplikasi bila unduhan diblokir, jadi tanda dipasang saat unduhan dipicu. Dua jalan keluar di kartu yang sudah bertanda: **Tidak terunduh?** (dialog dengan tautan "Simpan file" sungguhan + petunjuk izinkan unduhan berganda; tanda dipasang saat tautan diklik) dan **Hapus tanda**.
+- Tes: `npm run test:tandaunduh` (`tests/tandaunduh.cjs`, HP + desktop, 12 pemeriksaan).
