@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { VirtualList } from "./VirtualList.tsx";
 import type { Role } from "../lib/types.ts";
 import { ROLE } from "../domain/config.ts";
@@ -152,10 +152,10 @@ function Drawer({ role, badgeOf }: { role: Role; badgeOf: (k: string) => number 
           <button type="button" data-act="menu-close" aria-label="Tutup menu" onClick={() => setNav(false)} className="grid size-11 cursor-pointer place-items-center rounded-lg text-mut hover:bg-bg hover:text-tx"><Icon name="x" className="size-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-2">
-          {tabsOf(role).map(([k, l]) => {
+          {tabsOf(role).map(([k, l], i) => {
             const on = S.tab === k, b = badgeOf(k);
             return (
-              <div key={k}>
+              <div key={k} className="stg" style={{ "--i": Math.min(i, 8) } as CSSProperties}>
                 {startsGroup(role, k) && <hr aria-hidden="true" className="mx-2 my-1.5 border-bd" />}
                 <button type="button" data-tab={k} aria-current={on ? "page" : undefined} onClick={() => go(k)}
                   className={`mb-0.5 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[15px] font-medium transition-colors ${on ? "bg-pbg font-semibold text-pri" : "text-tx2 hover:bg-bg"}`}>
