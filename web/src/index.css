@@ -21,6 +21,9 @@
   color-scheme:light
 }
 
+/* Gerak: semua ease-out, 200-300 ms. --press = kembali dari tekan dengan sedikit pantul (spring). */
+@theme { --default-transition-duration:200ms; --default-transition-timing-function:cubic-bezier(.16,1,.3,1); }
+:root{--out:cubic-bezier(.16,1,.3,1);--press:cubic-bezier(.34,1.56,.64,1);--stg:50ms}
 @theme inline {
   --color-bg: var(--bg); --color-cd: var(--cd); --color-sub: var(--sub); --color-tx: var(--tx); --color-tx2: var(--tx2); --color-mut: var(--mut);
   --color-bd: var(--bd); --color-bd2: var(--bd2); --color-track: var(--track);
@@ -73,10 +76,10 @@
   /* ---- tombol ---- */
   /* gaya SaaS: gradasi halus + sorot tipis di tepi atas, bayangan berwarna saat hover, tekan mengecil sedikit, cincin fokus lembut.
      --glow = warna aksen tombol (r g b) untuk bayangan dan cincin fokus */
-  .btn{--glow:21 88 230;box-shadow:0 1px 2px rgb(10 18 34/.20),inset 0 1px 0 rgb(255 255 255/.16);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .2s ease,transform .12s cubic-bezier(.2,.8,.2,1),opacity .15s ease;touch-action:manipulation;-webkit-user-select:none;
+  .btn{--glow:21 88 230;box-shadow:0 1px 2px rgb(10 18 34/.20),inset 0 1px 0 rgb(255 255 255/.16);transition:background-color .2s var(--out),border-color .2s var(--out),color .2s var(--out),box-shadow .2s var(--out),transform .3s var(--press),opacity .2s var(--out);touch-action:manipulation;-webkit-user-select:none;
     @apply relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-priH bg-pri px-4 py-2 text-center text-[15px] leading-tight font-semibold text-onp select-none hover:border-priH hover:bg-priH disabled:pointer-events-none disabled:cursor-default disabled:opacity-45 disabled:shadow-none compact:min-h-9 compact:px-3.5 compact:py-1.5 compact:text-sm}
   .btn:hover{box-shadow:0 1px 2px rgb(16 24 40/.16),inset 0 1px 0 rgb(255 255 255/.12)}
-  .btn:active{transform:scale(.975);box-shadow:inset 0 2px 4px rgb(16 24 40/.22);transition-duration:.06s}
+  .btn:active{transform:scale(.96);box-shadow:inset 0 2px 4px rgb(16 24 40/.22);transition:background-color .2s var(--out),border-color .2s var(--out),box-shadow .2s var(--out),transform .2s var(--out)}
   .btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:0 0 0 2px var(--cd),0 0 0 4px rgb(var(--glow,29 78 216)/.55)}
   .btn.block{@apply flex! w-full}
   .btn.s{background-image:linear-gradient(180deg,#fff,#f6f8fb);box-shadow:0 1px 2px rgb(10 18 34/.10);@apply border-bd2 bg-cd text-tx2 hover:border-bd2 hover:bg-sub hover:text-tx}
@@ -90,7 +93,7 @@
   .btn.lg{@apply min-h-13 text-base compact:min-h-11 compact:text-[15px]}
   .btn.icon{@apply w-11 flex-none px-0 compact:w-9}
   .btn[aria-busy=true]{@apply pointer-events-none;cursor:progress;opacity:.9}
-  .btn>svg{transition:transform .2s cubic-bezier(.2,.8,.2,1)} .btn:hover>svg{transform:scale(1.08)}
+  .btn>svg{transition:transform .2s var(--out)} .btn:hover>svg{transform:scale(1.08)}
   .spin{@apply inline-block size-4 flex-none animate-spin rounded-full border-2 border-current border-t-transparent}
   /* pemutar muncul hanya bila aksi benar-benar lama */
   .btn>.spin{animation:spin 1s linear infinite,appear .2s .15s both}
@@ -125,7 +128,7 @@
   .al.ok{@apply border-okbd bg-okbg text-tx2} .al.ok>svg{@apply text-ok}
 
   /* ---- notifikasi ---- */
-  .note{@apply flex flex-col gap-0.5 rounded-xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .22s cubic-bezier(.2,.8,.2,1)}
+  .note{@apply flex flex-col gap-0.5 rounded-xl border border-bd bg-cd px-4 py-3 text-sm text-tx shadow-(--sh3);animation:note .25s var(--out)}
   .note-h{@apply mb-0.5 flex items-center gap-1.5 text-xs font-medium text-mut}
   .note-i{@apply grid size-5 flex-none place-items-center rounded-full bg-pri text-white}
   .note.ok .note-i{@apply bg-ok} .note.wa .note-i{@apply bg-wa} .note.er .note-i{@apply bg-er}
@@ -183,7 +186,7 @@
 
   /* ---- pilihan chip ---- */
   .chips{@apply mb-2 flex flex-wrap gap-1.5}
-  .chip{@apply min-h-11 cursor-pointer rounded-lg border border-bd2 bg-cd px-3 text-[13px] font-medium whitespace-nowrap text-tx2 transition-[background-color,border-color,color,box-shadow,transform] duration-150 hover:bg-sub hover:text-tx active:scale-[.97] compact:min-h-7.5} .chip.on{@apply border-pri bg-pbg font-semibold text-pri hover:bg-pbg hover:text-pri}
+  .chip{@apply min-h-11 cursor-pointer rounded-lg border border-bd2 bg-cd px-3 text-[13px] font-medium whitespace-nowrap text-tx2 transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:bg-sub hover:text-tx active:scale-[.96] compact:min-h-7.5} .chip.on{@apply border-pri bg-pbg font-semibold text-pri hover:bg-pbg hover:text-pri}
 
   /* ---- toolbar filter: tinggi kontrol seragam ---- */
   .fb{@apply mb-3 flex flex-wrap items-center gap-2}
@@ -222,15 +225,15 @@
   .opt{@apply flex-1 whitespace-normal py-2 text-left leading-snug}
 
   /* ---- panel & dialog ---- */
-  .ov{@apply fixed inset-0 z-9 flex items-end bg-[rgb(16_24_40/.45)] md:items-stretch md:justify-end;animation:fade .15s ease-out}
-  .pn{@apply flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-cd shadow-(--sh3) outline-none md:h-full md:max-h-none md:w-[500px] md:rounded-none;animation:up .2s cubic-bezier(.2,.8,.2,1)}
-  @media (min-width:768px){.pn{animation-name:left}}
+  .ov{@apply fixed inset-0 z-9 flex items-end bg-[rgb(16_24_40/.45)] md:items-stretch md:justify-end;animation:fade .2s var(--out)}
+  .pn{@apply flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-cd shadow-(--sh3) outline-none md:h-full md:max-h-none md:w-[500px] md:rounded-none;animation:up .3s var(--out);transform-origin:var(--ox,50%) var(--oy,100%)}
+  @media (min-width:768px){.pn{animation-name:left;transform-origin:var(--ox,100%) var(--oy,50%)}}
   .sh-h{@apply flex flex-none items-start justify-between gap-3 border-b border-bd px-4 py-3 md:px-5}
   .sb{@apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 md:px-5}
   .sf{@apply flex flex-none flex-wrap gap-2 border-t border-bd bg-cd px-4 pt-3 md:px-5;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
   .sf>.btn{@apply flex-1}
   .ov.dlg{@apply z-12 items-center justify-center p-4 md:items-center md:justify-center}
-  .dlg .pn{@apply h-auto max-h-[90dvh] max-w-[420px] rounded-xl md:h-auto md:w-full md:rounded-xl;animation:pop .15s ease-out}
+  .dlg .pn{@apply h-auto max-h-[90dvh] max-w-[420px] rounded-xl md:h-auto md:w-full md:rounded-xl;animation:pop .25s var(--out);transform-origin:var(--ox,50%) var(--oy,50%)}
 
   .av{@apply grid size-8 flex-none place-items-center rounded-full bg-pbg text-xs font-semibold text-pri}
   .skel{@apply rounded-md bg-track;animation:pulse 1.4s ease-in-out infinite}
@@ -252,19 +255,24 @@
 @keyframes note{from{transform:translateY(-8px);opacity:0}}
 @keyframes appear{from{opacity:0;width:0;margin-right:-8px}}
 @keyframes pgin{from{opacity:0;transform:translateY(6px)}}
-.page-in{animation:pgin .2s cubic-bezier(.2,.8,.2,1)}
+.page-in{animation:pgin .25s var(--out)}
 @keyframes spin{to{transform:rotate(1turn)}}
-@keyframes up{from{transform:translateY(24px);opacity:.6}}
-@keyframes left{from{transform:translateX(32px);opacity:.6}}
-@keyframes pop{from{transform:scale(.97);opacity:0}}
+@keyframes up{from{transform:scale(.9) translateY(16px);opacity:0}}
+@keyframes left{from{transform:scale(.94) translateX(24px);opacity:0}}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+@keyframes stg{from{opacity:0;transform:translateY(8px)}}
+@keyframes pal{from{transform:scale(.92);opacity:0}}
 @keyframes pulse{50%{opacity:.5}}
-@keyframes drw{from{transform:translateX(-100%)}}
-.drw{animation:drw .2s cubic-bezier(.2,.8,.2,1)}.drb{animation:fade .2s ease-out}
+@keyframes drw{from{transform:scale(.82);opacity:0}}
+.drw{animation:drw .3s var(--out);transform-origin:var(--ox,0) var(--oy,0)}.drb{animation:fade .25s var(--out)}
+/* stagger: tiap item daftar masuk berurutan, jeda 50 ms (--i = urutan, dibatasi 8 oleh komponen) */
+.stg{animation:stg .25s var(--out) both;animation-delay:calc(var(--i,0)*var(--stg))}
+.pal-in{animation:pal .25s var(--out);transform-origin:var(--ox,50%) var(--oy,0)}
 /* menu bawah/samping: ikon aktif sedikit membesar, tekan memberi umpan balik */
 #nav [data-tab]{touch-action:manipulation}
-#nav [data-tab] svg{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#nav [data-tab] svg{transition:transform .3s var(--press)}
 #nav [data-tab][aria-current=page] svg{transform:scale(1.1)}
-#nav [data-tab]:active svg{transform:scale(.9)}
+#nav [data-tab]:active svg{transform:scale(.96);transition:transform .2s var(--out)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.spin{animation-duration:1.6s!important}}
 
 /* ---- Tema enterprise: sidebar navy, header putih tajam, aksen biru kuat ---- */
@@ -303,7 +311,7 @@
     #nav button[data-tab] svg{transform:none!important}
     #nav em{box-shadow:0 0 0 2px #0f172a}
     /* tombol: datar */
-    .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn:active{transform:none}
+    .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none}
     .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
     .btn{@apply px-3 text-[13px]} .btn.lg{@apply text-sm}
     /* kartu, tabel, peringatan */
@@ -372,3 +380,7 @@
     .btn,.btn:hover,.btn:active{box-shadow:none;background-image:none} .btn.s,.btn.s:hover{background-image:none;box-shadow:none}
   }
 }
+
+/* segmen: tekan 0.96 lalu pantul kembali (sama seperti tombol dan chip) */
+.seg button{transition:background-color .2s var(--out),border-color .2s var(--out),color .2s var(--out),box-shadow .2s var(--out),transform .3s var(--press)}
+.seg button:active{transform:scale(.96);transition-duration:.2s;transition-timing-function:var(--out)}

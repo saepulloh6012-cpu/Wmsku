@@ -9,8 +9,10 @@ import { watchVersion } from "./lib/version.ts";
 import { UI, notify } from "./store/ui.ts";
 import { loadMaster, loadMasterCache } from "./store/master.ts";
 import { seedDemo } from "./store/demo.ts";
+import { initMotion } from "./lib/motion.ts";
 
 setOnStorageFull(() => notify("er", "Penyimpanan HP penuh", { detail: "Unduh cadangan di tab Data.", key: "storage", ms: 12000 }));
+initMotion();
 loadLocal();
 /* demo: data contoh terpisah, tanpa host Claude dan tanpa Supabase supaya data asli tidak tersentuh */
 if (DEMO) seedDemo(); else loadMasterCache();
