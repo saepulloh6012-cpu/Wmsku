@@ -162,9 +162,22 @@ export function doneList(): [string, Entry][] {
 /* ---- SO dicicil per hari (docs/SO_HARIAN.md) ---- */
 export const saves = () => entries().filter((e) => e.a === "simpan");
 /* hasil siklus terpilih, dipisah: tiap simpanan (terbaru dulu) dan yang belum disimpan */
+/* Hasil lama yang dipertahankan Reset Rak (entri batal rs:1 menyimpan id-nya): tetap ikut di simpanan lamanya meski rak sudah di-reset/di-SO ulang,
+   supaya file adjustment hasil sebelumnya tidak hilang. Disaring sama seperti doneList (siklus terpilih, area, filter PIC). */
+function keptList(): [string, Entry][] {
+  const rs = entries().filter((e) => e.a === "batal" && e.rs && e.ids?.length); if (!rs.length) return [];
+  const byId = new Map<string, Entry>(); entries().forEach((e) => { if (e.a === "ok") byId.set(e.id, e); });
+  const p = cycle(S.per), v = new Set(visibleAreas()), racks = allRacks(), out: [string, Entry][] = [], seen = new Set<string>();
+  for (const r of rs) for (const id of r.ids!) {
+    const e = byId.get(id); if (!e || seen.has(id)) continue; const t = ts(e); if (!(t >= p.start && t < p.end)) continue;
+    const area = racks[e.rack]?.area || e.area; if (role() === "pic" ? !v.has(area) : S.hpic && owner(area)?.id !== S.hpic) continue;
+    seen.add(id); out.push([e.rack, e]);
+  }
+  return out;
+}
 export function batches() {
-  const list = doneList(), saved = new Set<string>();
-  const items = saves().map((m) => { const ids = new Set(m.ids); ids.forEach((i) => saved.add(i)); return { m, list: list.filter(([, e]) => ids.has(e.id)) }; }).filter((b) => b.list.length).reverse();
+  const list = doneList(), saved = new Set<string>(), kept = keptList();
+  const items = saves().map((m) => { const ids = new Set(m.ids); ids.forEach((i) => saved.add(i)); const l = list.filter(([, e]) => ids.has(e.id)), k = kept.filter(([, e]) => ids.has(e.id)); return { m, list: k.length ? [...l, ...k].sort((a, b) => nat(a[0], b[0]) || (a[1].t < b[1].t ? -1 : 1)) : l }; }).filter((b) => b.list.length).reverse();
   return { list, items, fresh: list.filter(([, e]) => !saved.has(e.id)) };
 }
 /* Isi halaman dan file Hasil. S.batch: "" = otomatis, "all", "new", "new:<id PIC>" (belum disimpan milik satu PIC), atau id simpanan.

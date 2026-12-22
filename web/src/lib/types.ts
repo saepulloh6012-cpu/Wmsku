@@ -31,6 +31,8 @@ export interface Entry {
   ids?: string[]; upd?: Record<string, number>;
   /* a = "adj" (Admin menandai hasil per tanggal sudah di-upload ke WMS): ids = id hasil rak; dt = tanggal SO (YYYY-MM-DD); un = 1 membatalkan tanda */
   dt?: string; un?: 1;
+  /* a = "batal" dengan rs = 1: Reset Rak (Admin) supaya rak di-SO ulang. ids = id hasil lama yang dipertahankan di simpanannya (tetap bisa diunduh). */
+  rs?: 1;
 }
 /* DC (Daily Check): satu item dihitung di semua lokasinya, dibandingkan dengan stok WMS (QAD) hasil import. Data sendiri, terpisah dari SO rak (tidak masuk KPI).
    lines: per lokasi, sys = stok WMS di lokasi itu saat DC (acuan adjustment), act = hasil hitung. w = versi data WMS saat DC. m = waktu ubah terakhir (menang yang terbaru).

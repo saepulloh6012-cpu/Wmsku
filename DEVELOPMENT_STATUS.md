@@ -187,3 +187,10 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Palet "SaaS enterprise modern": netral slate (latar #f3f5f8, garis #e2e8f0, teks #0f172a), aksen biru #2563eb, sidebar slate #0f172a; warna semantik (hijau/kuning/merah) tetap hanya untuk status. theme-color PWA disamakan.
 - Tipografi: Inter variabel (latin) disajikan sendiri dari `src/fonts/` (jalan offline, tanpa CDN; dependensi `@fontsource-variable/inter` hanya sumber berkas), angka tabular, judul letter-spacing -0.011em, fallback system-ui. Skala: 15px (sentuh) / 13px (desktop), keterangan 12–13px.
 - Header HP kini putih datar (sama seperti tablet/desktop) agar konsisten lintas perangkat.
+
+## Reset Rak untuk SO ulang (22 Des 2026)
+- **Menu baru "Reset Rak"** (tab `rst`, hanya Admin): pilih rak yang sudah selesai SO pada siklus berjalan (filter area, cari rak/PIC, status Tersimpan/Belum disimpan, "Pilih semua yang tampil"), lalu **Reset**. Rak kembali "belum SO" dan bisa dihitung lagi. Dipakai untuk kasus kondisional di luar jadwal.
+- **Hasil sebelumnya tidak hilang:** (1) hasil yang belum disimpan otomatis disimpan lebih dulu (entri `simpan` atas nama Admin), (2) entri `batal` dengan `rs:1` menyimpan `ids` hasil lama, dan `batches()` (derive.ts) tetap memasukkannya ke simpanan lamanya sehingga file adjustment-nya tetap bisa diunduh, (3) log/riwayat tidak dihapus (tercatat "Reset untuk SO ulang"). Batal biasa (tombol "Batalkan SO") tidak berubah: hasilnya tetap dibuang dari simpanan lama.
+- **Konsekuensi (dijelaskan di dialog):** area yang baru disimpan perlu import data WMS terbaru sebelum rak dihitung lagi; progres/KPI rak turun sampai SO ulang selesai. Hasil SO ulang jadi hasil baru yang terpisah (belum disimpan).
+- Batasan: hasil lama yang dipertahankan muncul di tampilan **Per PIC / simpanan**; tampilan **Per tanggal** hanya menampilkan hasil terbaru.
+- Tes: `npm run test:resetrak` (`tests/resetrak.mjs` logika, `tests/resetrak.cjs` UI HP + desktop). `nav.cjs` diperbarui (menu Admin).
