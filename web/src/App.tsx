@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useSyncExternalStore, type ComponentType } from "react";
+import { Suspense, lazy, useEffect, useState, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { alerts, identity, progress, siapDi } from "./domain/derive.ts";
 import { R, S, getVersion, isWide, repaint, subscribe } from "./store/state.ts";
 import { startSO } from "./store/rack.ts";
@@ -48,6 +48,12 @@ const Waiting = () => (
 /* tampil hanya bila potongan halaman belum selesai diunduh */
 const Loading = () => <div className="cd" role="status" aria-live="polite"><div className="mut">Memuat…</div><div className="skel mt-3 h-10" /><div className="skel mt-2 h-10" /></div>;
 
+/* Halaman: kelas stg (stagger) hanya aktif sebentar saat halaman baru tampil, jadi isi yang muncul belakangan (hasil saring, catatan, dll.) tidak ikut beranimasi ulang */
+function Page({ children }: { children: ReactNode }) {
+  const [enter, setEnter] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setEnter(false), 900); return () => clearTimeout(t); }, []);
+  return <main className={`w${enter ? " page-in stg" : ""}`}>{children}</main>;
+}
 export function App() {
   useSyncExternalStore(subscribe, getVersion);
   useKeys(); usePaletteKeys();
@@ -94,12 +100,12 @@ export function App() {
       {/* HP: ruang untuk bilah tab bawah (dan tombol mengambang). Tablet/desktop: konten bergeser selebar sidebar (rail atau penuh) */}
       <div data-dash={S.tab === "dash" && p?.role !== "pic" ? "" : undefined} className={p ? `${fab ? "pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]" : "pb-[calc(3.6rem+env(safe-area-inset-bottom,0px))]"} transition-[padding] duration-200 md:pb-6 md:pl-19 ${S.nav ? "lg:pl-58" : "lg:pl-19"}` : ""}>
         <Header />
-        <main className="w page-in" key={S.tab}>
+        <Page key={S.tab}>
           {p ? <>
             {R.sync.on && R.sync.state === "login" ? <CloudLogin /> : ["mon", "dash", "sel", "adj", "rec"].includes(S.tab) && p.role !== "pic" ? <LiveStatus /> : null}
             <ErrorBoundary key={S.tab}><Suspense fallback={<Loading />}>{page()}</Suspense></ErrorBoundary>
           </> : who.wait ? <Waiting /> : who.block ? <div className="cd mx-auto max-w-md"><b>Akses belum tersedia</b><div className="mut mt">{who.block}</div></div> : <Login />}
-        </main>
+        </Page>
       </div>
       {fab && <Btn cls="o lg fixed! right-4 bottom-[calc(72px+env(safe-area-inset-bottom,0px))] z-4 rounded-full! px-5 shadow-(--sh3)! md:bottom-5" id="fab" icon="check" onClick={startSO}>Mulai SO</Btn>}
       <SheetHost />

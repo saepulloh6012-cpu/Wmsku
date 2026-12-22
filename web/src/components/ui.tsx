@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { originOf } from "../lib/origin.ts";
 import type { Alert, Eval } from "../lib/types.ts";
 import { ST } from "../domain/config.ts";
 import { UI, notify } from "../store/ui.ts";
@@ -105,6 +106,7 @@ export const Check = ({ checked, onChange, children }: { checked: boolean; onCha
 const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 export function useModal<T extends HTMLElement>() {
   const ref = useRef<T>(null);
+  useLayoutEffect(() => { originOf(ref.current); }, []); /* gerak tumbuh dari tombol yang diketuk (lib/origin.ts) */
   useEffect(() => {
     const el = ref.current; if (!el) return;
     const before = document.activeElement as HTMLElement | null;

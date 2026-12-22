@@ -151,7 +151,7 @@ function Drawer({ role, badgeOf }: { role: Role; badgeOf: (k: string) => number 
           <div className="flex min-w-0 items-center gap-2.5"><Logo /><b className="truncate text-[15px]">SO Rak WMS</b></div>
           <button type="button" data-act="menu-close" aria-label="Tutup menu" onClick={() => setNav(false)} className="grid size-11 cursor-pointer place-items-center rounded-lg text-mut hover:bg-bg hover:text-tx"><Icon name="x" className="size-5" /></button>
         </div>
-        <div className="flex-1 overflow-y-auto p-2">
+        <div className="stg flex-1 overflow-y-auto p-2">
           {tabsOf(role).map(([k, l]) => {
             const on = S.tab === k, b = badgeOf(k);
             return (

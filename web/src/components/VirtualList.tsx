@@ -9,6 +9,8 @@ const scrollParent = (el: HTMLElement | null): HTMLElement | null => {
   return null;
 };
 export function VirtualList<T>({ items, keyOf, row, est = 72, overscan = 500 }: { items: T[]; keyOf: (t: T, i: number) => string; row: (t: T, i: number) => ReactNode; est?: number; overscan?: number }) {
+  const [intro, setIntro] = useState(true); /* stagger baris hanya saat daftar pertama tampil; baris yang muncul karena gulir/saring tidak beranimasi */
+  useEffect(() => { const t = setTimeout(() => setIntro(false), 700); return () => clearTimeout(t); }, []);
   const n = items.length, box = useRef<HTMLDivElement>(null), hs = useRef(new Map<string, number>()), avg = useRef({ sum: 0, n: 0 });
   const [range, setRange] = useState<[number, number]>([0, Math.min(n, 24)]), [ver, bump] = useState(0), virt = n > MIN;
   const keys = useMemo(() => items.map(keyOf), [items]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -38,12 +40,12 @@ export function VirtualList<T>({ items, keyOf, row, est = 72, overscan = 500 }: 
     });
     if (changed) bump((v) => v + 1); else calc();
   });
-  if (!virt) return <>{items.map((t, i) => <div key={keys[i]} className="vr flow-root" data-last={i === n - 1 || undefined}>{row(t, i)}</div>)}</>;
+  if (!virt) return <>{items.map((t, i) => <div key={keys[i]} className={`vr flow-root${intro ? " rise" : ""}`} style={intro ? ({ "--i": Math.min(i, 8) } as React.CSSProperties) : undefined} data-last={i === n - 1 || undefined}>{row(t, i)}</div>)}</>;
   const s = Math.min(range[0], n), e = Math.min(Math.max(range[1], s), n);
   return (
-    <div ref={box} data-virtual={n}>
+    <div ref={box} data-virtual={n} className="stg-skip">
       <div style={{ height: offs[s] }} aria-hidden="true" />
-      {items.slice(s, e).map((t, j) => <div key={keys[s + j]} data-vk={keys[s + j]} className="vr flow-root" data-last={s + j === n - 1 || undefined}>{row(t, s + j)}</div>)}
+      {items.slice(s, e).map((t, j) => <div key={keys[s + j]} data-vk={keys[s + j]} className={`vr flow-root${intro ? " rise" : ""}`} style={intro ? ({ "--i": Math.min(j, 8) } as React.CSSProperties) : undefined} data-last={s + j === n - 1 || undefined}>{row(t, s + j)}</div>)}
       <div style={{ height: offs[n] - offs[e] }} aria-hidden="true" />
     </div>
   );
