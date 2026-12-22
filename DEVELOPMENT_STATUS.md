@@ -200,3 +200,8 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Kunci tanda = tahap + isi kelompok yang dipilih (`D.dlm`, per perangkat, bertahan setelah muat ulang). Bila isi kelompok berubah (rak dibatalkan/ditambah), tanda hilang sendiri. Tidak disinkronkan antar perangkat.
 - **Chrome memblokir unduhan:** browser tidak memberi tahu aplikasi bila unduhan diblokir, jadi tanda dipasang saat unduhan dipicu. Dua jalan keluar di kartu yang sudah bertanda: **Tidak terunduh?** (dialog dengan tautan "Simpan file" sungguhan + petunjuk izinkan unduhan berganda; tanda dipasang saat tautan diklik) dan **Hapus tanda**.
 - Tes: `npm run test:tandaunduh` (`tests/tandaunduh.cjs`, HP + desktop, 12 pemeriksaan).
+
+## Tipografi desktop gaya SaaS enterprise Inggris (22 Des 2026)
+- Hanya layar >=768px dengan mouse; HP dan tablet sentuh tetap Inter. Font **Geist** (OFL, variabel, 29 KB, disajikan sendiri di `src/fonts/`, lisensi `GEIST-OFL.txt`; jalan offline), Inter sebagai cadangan.
+- Skala (token `--fs-1..7` di blok terakhir `index.css`): teks isi 14px/1.5 (sebelumnya 13px), teks sekunder 13px, label tabel/tag/keterangan kecil 12px, judul halaman 15px di header, judul kartu 15px/600, angka besar 28px/600 tracking rapat, angka tabular. Tracking -0.006em untuk teks, makin rapat untuk judul.
+- Untuk mengganti font: ubah `@font-face "Geist"` dan satu baris `body{font-family}` di blok tersebut.
