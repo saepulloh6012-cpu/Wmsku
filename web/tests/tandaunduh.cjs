@@ -46,7 +46,9 @@ const SEED = {
 
     /* isi kelompok berubah → tanda hilang sendiri (rak dibatalkan dari simpanan) */
     await unduh("st"); await p.waitForSelector('[data-dl-ok="st"]');
-    await p.evaluate(() => { const D = JSON.parse(localStorage.getItem("so_rak_v3")); D.log.push({ id: "b9", t: "2026-12-01T03:00:00.000Z", a: "batal", rack: "A1-02", area: "A1", pic: "p1", name: "Andi", rows: [], from: Date.parse("2026-11-29T17:00:00Z"), s: 0 }); localStorage.setItem("so_rak_v3", JSON.stringify(D)); });
+    /* disuntikkan SEBELUM aplikasi dimuat (menyuntik lalu reload langsung berbalapan dengan penyimpanan saat halaman ditutup) */
+    await p.addInitScript(() => { if (sessionStorage.getItem("inj")) { sessionStorage.removeItem("inj"); const D = JSON.parse(localStorage.getItem("so_rak_v3")); D.log.push({ id: "b9", t: "2026-12-01T03:00:00.000Z", a: "batal", rack: "A1-02", area: "A1", pic: "p1", name: "Andi", rows: [], from: Date.parse("2026-11-29T17:00:00Z"), s: 0 }); localStorage.setItem("so_rak_v3", JSON.stringify(D)); } });
+    await p.evaluate(() => sessionStorage.setItem("inj", "1"));
     await p.reload(); await p.waitForSelector("#nav"); await tab("adj"); await p.waitForSelector('[data-dl="st"]'); assert.equal(await p.locator("[data-dl-ok]").count(), 0, "isi berubah = tanda hilang"); good(`${tag}: isi kelompok berubah → tanda hilang otomatis`);
 
     /* Admin: tanpa tanda */

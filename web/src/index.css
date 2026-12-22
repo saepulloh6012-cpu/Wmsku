@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 /* Inter variabel (latin), disajikan sendiri agar tampil sama di semua perangkat dan tetap jalan offline */
+@font-face{font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url("./fonts/geist-latin-wght-normal.woff2") format("woff2-variations")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("./fonts/inter-latin-wght-normal.woff2") format("woff2-variations")}
 
 
@@ -384,3 +385,24 @@
 /* segmen: tekan 0.96 lalu pantul kembali (sama seperti tombol dan chip) */
 .seg button{transition:background-color .2s var(--out),border-color .2s var(--out),color .2s var(--out),box-shadow .2s var(--out),transform .3s var(--press)}
 .seg button:active{transform:scale(.96);transition-duration:.2s;transition-timing-function:var(--out)}
+
+/* ---- Tipografi desktop (layar >=768px + mouse): gaya SaaS enterprise Inggris (Xero/Wise/Monzo Business): Geist (OFL, disajikan sendiri),
+   dasar 14px berjarak baris longgar, label kecil 12px, judul 600 dengan tracking rapat, angka tabular besar. HP/tablet sentuh tetap Inter. ---- */
+@layer components {
+  @media (min-width:768px) and (pointer:fine){
+    :root{--fs-1:12px;--fs-2:13px;--fs-3:14px;--fs-4:15px;--fs-5:17px;--fs-6:22px;--fs-7:28px}
+    body{font-family:"Geist","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--fs-3);line-height:1.5;letter-spacing:-.006em;font-feature-settings:"calt";font-optical-sizing:auto}
+    select,input:not([type=checkbox]):not([type=file]),textarea{font-size:var(--fs-3)!important;letter-spacing:-.006em}
+    .btn,.btn.lg{font-size:var(--fs-3)!important;font-weight:550;letter-spacing:-.006em} .btn.sm{font-size:var(--fs-2)!important}
+    .chip{font-size:var(--fs-2)!important;font-weight:500}
+    .mut{font-size:var(--fs-2)!important;line-height:1.45;letter-spacing:0} .text-xs{font-size:var(--fs-1)!important;line-height:1.45;letter-spacing:0}
+    .tg{font-size:var(--fs-1)!important;font-weight:550;letter-spacing:0}
+    .th{font-size:var(--fs-1)!important;font-weight:550;letter-spacing:.01em}
+    .tr{font-size:var(--fs-3)} .tr{min-height:36px!important}
+    h1{font-size:var(--fs-6);font-weight:600;letter-spacing:-.022em;line-height:1.25} #ab .hdrow h1{font-size:var(--fs-4);letter-spacing:-.014em}
+    h2,.cd-t{font-size:var(--fs-4);font-weight:600;letter-spacing:-.014em;line-height:1.35}
+    .big{font-size:var(--fs-7)!important;font-weight:600;letter-spacing:-.028em;line-height:1.15}
+    #nav button[data-tab]{font-size:var(--fs-3)!important;font-weight:500;letter-spacing:-.006em} #nav button[data-tab][aria-current=page],#nav button[data-tab].on{font-weight:600}
+    code,kbd,samp,textarea.font-mono{font-size:var(--fs-2)}
+  }
+}
