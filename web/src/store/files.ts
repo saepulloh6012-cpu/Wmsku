@@ -111,7 +111,7 @@ export async function markTgl(date: string, un = false) {
 }
 export const histList = () => (R.db ? R.hist : D.hist);
 export async function dlWork() {
-  const rows = entries().map((e) => { const so = e.a === "ok"; return [new Date(e.t).toLocaleString("id-ID"), e.a === "simpan" || e.a === "adj" ? `${e.ids?.length || 0} rak` : e.rack, e.area, pname(e.pic) || e.name, e.a === "batal" ? "Batal" : so ? "Selesai" : e.a === "adj" ? "Tanda upload WMS" : "Simpan SO harian", so ? e.type : "", so ? dq(e) : ""]; });
+  const rows = entries().map((e) => { const so = e.a === "ok"; return [new Date(e.t).toLocaleString("id-ID"), e.a === "simpan" || e.a === "adj" ? `${e.ids?.length || 0} rak` : e.rack, e.area, pname(e.pic) || e.name, e.a === "batal" ? (e.rs ? "Reset rak" : "Batal") : so ? "Selesai" : e.a === "adj" ? "Tanda upload WMS" : "Simpan SO harian", so ? e.type : "", so ? dq(e) : ""]; });
   return saveFile(`riwayat_so_${today()}.xlsx`, await sheetFile(["Waktu","Rak","Area","PIC","Aksi","Tipe koreksi","Selisih Btg"], rows, "Pekerjaan"));
 }
 export async function dlHist() { return saveFile(`riwayat_pengaturan_${today()}.xlsx`, await sheetFile(["Waktu","Oleh","Bagian","Perubahan"], histList().map((x) => [new Date(x.t).toLocaleString("id-ID"), x.by, x.sec, x.text]), "Perubahan")); }

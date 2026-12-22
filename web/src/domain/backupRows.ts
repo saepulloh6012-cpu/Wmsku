@@ -13,7 +13,7 @@ export function buildSheets(list: Entry[], pic: PicName): Sheet[] {
   for (const e of list) {
     const tipe = e.type === "item" ? "Item" : "Stock", who = pic(e.pic, e.name);
     if (e.a === "ok" || e.a === "batal") {
-      const aksi = e.a === "ok" ? "Selesai" : "Batal";
+      const aksi = e.a === "ok" ? "Selesai" : e.rs ? "Reset rak" : "Batal";
       if (!e.rows.length) so.push([`${e.id}#0`, ymd(e.t), jam(e.t), e.rack, e.area, who, aksi, e.a === "ok" ? tipe : "", "", "", "", "", "", ""]);
       e.rows.forEach((x, i) => so.push([`${e.id}#${i}`, ymd(e.t), jam(e.t), e.rack, e.area, who, aksi, tipe, String(x.sku), x.name, +x.sys, +x.act, r6(+x.act - +x.sys), x.x ? "Ya" : ""]));
     }
