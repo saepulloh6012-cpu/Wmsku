@@ -29,13 +29,14 @@ const Diff = lazyPage(() => import("./features/Results.tsx"), (m) => m.Diff);
 const Results = lazyPage(() => import("./features/Results.tsx"), (m) => m.Results);
 const History = lazyPage(() => import("./features/History.tsx"), (m) => m.History);
 const Dc = lazyPage(() => import("./features/Dc.tsx"), (m) => m.Dc);
+const Priority = lazyPage(() => import("./features/Priority.tsx"), (m) => m.Priority);
 const ResetRak = lazyPage(() => import("./features/ResetRak.tsx"), (m) => m.ResetRak);
 const Recon = lazyPage(() => import("./features/Recon.tsx"), (m) => m.Recon);
 const DataPage = lazyPage(() => import("./features/DataPage.tsx"), (m) => m.DataPage);
 const Settings = lazyPage(() => import("./features/settings/Settings.tsx"), (m) => m.Settings);
 const idle = (f: () => void) => ((globalThis as any).requestIdleCallback || ((g: () => void) => setTimeout(g, 1500)))(f);
 let warmed = false;
-function warmPages() { if (warmed) return; warmed = true; idle(() => [Monitor, Dashboard, Diff, Results, History, DataPage, Settings, Dc, Recon, ResetRak].forEach((pg) => pg.preload().catch(() => { warmed = false; }))); }
+function warmPages() { if (warmed) return; warmed = true; idle(() => [Monitor, Dashboard, Diff, Results, History, DataPage, Settings, Dc, Recon, ResetRak, Priority].forEach((pg) => pg.preload().catch(() => { warmed = false; }))); }
 
 /* kerangka sementara selagi menunggu sambungan ke penyimpanan bersama */
 const Waiting = () => (
@@ -87,6 +88,7 @@ export function App() {
       case "dc": return <Dc />;
       case "rec": return <Recon />;
       case "rst": return <ResetRak />;
+      case "pri": return <Priority />;
       default: return <Settings />;
     }
   };

@@ -205,3 +205,12 @@ Semua yang bisa diketuk di HP minimal 44 px (tombol utama 52; chip, filter, dan 
 - Hanya layar >=768px dengan mouse; HP dan tablet sentuh tetap Inter. Font **IBM Plex Sans** (OFL, variabel, 45 KB, disajikan sendiri di `src/fonts/`, lisensi `IBM-PLEX-OFL.txt`; jalan offline), Inter sebagai cadangan.
 - Skala (token `--fs-1..7` di blok terakhir `index.css`): teks isi 14px/1.5 (sebelumnya 13px), teks sekunder 13px, label tabel/tag/keterangan kecil 12px, judul halaman 15px di header, judul kartu 15px/600, angka besar 28px/600 tracking rapat, angka tabular. Tracking -0.006em untuk teks, makin rapat untuk judul.
 - Untuk mengganti font: ubah `@font-face "IBM Plex Sans"` dan satu baris `body{font-family}` di blok tersebut.
+
+## Prioritas SO (menu baru)
+
+Menu **Prioritas SO** (Admin, Supervisor, PIC; PIC hanya area miliknya) mengurutkan rak yang paling layak dihitung lebih dulu. Hanya baca, tidak mengubah data.
+
+- Skor 0–100 per rak (`web/src/domain/priority.ts`): selisih pada SO terakhir 35, selisih berulang dalam 180 hari 25, lama tidak dihitung (jenuh 60 hari, belum pernah = penuh) 25, volume stok 15. Tinggi ≥ 60, Sedang 35–59, Rendah < 35.
+- Riwayat dari entri `ok`; `batal` biasa membuang hasilnya, `batal` reset rak (`rs`) mempertahankan hasil lama sebagai riwayat.
+- UI (`web/src/features/Priority.tsx`): ringkasan per tingkat (bisa difilter), filter area, daftar berurut dengan alasan, tombol "Salin N teratas".
+- Tes: `npm run test:priority` (logika + UI HP/desktop); juga masuk `npm test` dan `test:ui`.

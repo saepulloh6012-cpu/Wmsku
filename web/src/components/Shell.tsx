@@ -18,9 +18,9 @@ import { RackSheet } from "../features/RackSheet.tsx";
 import { AreaSheet, DueSheet, PicSheet, RackCfgSheet } from "../features/settings/Sheets.tsx";
 
 export const TABS: Record<Role, [IconName, string][]> = {
-  pic: [["home","Beranda"],["rak","Rak"],["dc","DC"],["adj","Adjustment"],["data","Data"]],
-  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["dc","DC"],["rec","Rekonsiliasi"],["hist","Riwayat"]],
-  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["adj","Adjustment"],["rak","Rak"],["rst","Reset Rak"],["dc","DC"],["rec","Rekonsiliasi"],["data","Data"],["set","Pengaturan"]],
+  pic: [["home","Beranda"],["rak","Rak"],["dc","DC"],["adj","Adjustment"],["data","Data"],["pri","Prioritas SO"]],
+  supervisor: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["pri","Prioritas SO"],["adj","Adjustment"],["dc","DC"],["rec","Rekonsiliasi"],["hist","Riwayat"]],
+  admin: [["mon","Monitor"],["dash","Dashboard"],["sel","Selisih"],["pri","Prioritas SO"],["adj","Adjustment"],["rak","Rak"],["rst","Reset Rak"],["dc","DC"],["rec","Rekonsiliasi"],["data","Data"],["set","Pengaturan"]],
 };
 /* menu DC hanya tampil untuk pengguna yang diberi akses (Admin selalu) */
 export const tabsOf = (role: Role) => TABS[role].filter((t) => t[0] !== "dc" || dcOn(me()));
